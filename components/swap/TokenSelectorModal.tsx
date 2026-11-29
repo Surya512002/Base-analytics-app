@@ -26,6 +26,8 @@ import { isVerifiedBaseToken } from "@/lib/swap/verified-tokens";
 import { loadTokenCatalog, peekTokenCatalog } from "@/lib/swap/load-token-catalog";
 import VerifiedBadge from "@/components/ui/VerifiedBadge";
 import { knownCategories } from "@/lib/stocks/tokenized-stocks-registry";
+import { orderByLiquidity, poolStatus } from "@/lib/stocks/pool-order";
+import { useStockLiquidity } from "@/hooks/useStockLiquidity";
 
 const STOCK_CATEGORIES = ["All", ...knownCategories(COMMON_STOCK_TOKENS.map((t) => t.stockCategory))];
 
@@ -198,6 +200,8 @@ export default function TokenSelectorModal({
     return map;
   }, [holdings]);
 
+  const { live: liquidity, weight } = useStockLiquidity(open && activeTab === "stocks");
+
   // Filtered token lists
   const filteredTokens = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -259,7 +263,7 @@ export default function TokenSelectorModal({
       });
     }
 
-    return baseList
+    const matches = baseList
       .filter((t) => {
         if (excluded && t.address.toLowerCase() === excluded) return false;
         if (!q) return true;
@@ -269,9 +273,12 @@ export default function TokenSelectorModal({
           t.address.toLowerCase().includes(q) ||
           (t.underlyingTicker && t.underlyingTicker.toLowerCase().includes(q))
         );
-      })
-      .map(commonTokenToCounter);
-  }, [activeTab, stockCategory, query, excluded, holdings, catalog]);
+      });
+    // Stocks: deepest pool first, those without a pool at the bottom.
+    return (activeTab === "stocks" ? orderByLiquidity(matches, weight, q) : matches).map((t) => ({ ...commonTokenToCounter(t), name: t.name }));
+    // `weight` changes only with `liquidity`.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [activeTab, stockCategory, query, excluded, holdings, catalog, liquidity]);
 
   const showEth = useMemo(() => {
     if (activeTab === "stocks") return false;
@@ -430,7 +437,7 @@ export default function TokenSelectorModal({
 
             {/* Category Chips for Stocks */}
             {activeTab === "stocks" && STOCK_CATEGORIES.length > 1 && (
-              <div className="flex items-center gap-1.5 px-5 py-2 overflow-x-auto no-scrollbar border-b border-[var(--border-subtle)] bg-[var(--surface-2)]/50">
+              <div className="flex shrink-0 items-center gap-1.5 px-5 py-2 overflow-x-auto no-scrollbar border-b border-[var(--border-subtle)] bg-[var(--surface-2)]/50">
                 {STOCK_CATEGORIES.map((cat) => (
                   <button
                     key={cat}
@@ -511,6 +518,7 @@ export default function TokenSelectorModal({
                       counter={counter}
                       onSelect={() => handlePick(counter)}
                       holding={holding}
+                      pooledUsd={liquidity && counter.kind === "token" && counter.symbol.endsWith("c") ? (liquidity[counter.address.toLowerCase()] ?? 0) : null}
                     />
                   );
                 })
@@ -534,18 +542,23 @@ function TokenListItem({
   name,
   onSelect,
   holding,
+  pooledUsd = null,
 }: {
   counter: SwapCounter;
   name?: string;
   onSelect: () => void;
   holding?: TokenHolding;
+  /** Live pooled USD for a stock; null when not a stock or not read yet. */
+  pooledUsd?: number | null;
 }) {
   const sym = counterSymbol(counter);
   const displayName = name ?? (counter.name || (counter.kind === "token" ? sym : "Ethereum"));
-  const tradability =
+  const listed =
     counter.kind === "token" && counter.symbol.endsWith("c")
       ? getStockTradability(counter.address)
       : null;
+  // Live liquidity decides the label; a restriction still outranks it.
+  const tradability = listed && pooledUsd !== null && listed.status !== "restricted" ? { status: poolStatus(pooledUsd) } : listed;
 
   return (
     <button
@@ -595,6 +608,13 @@ function TokenListItem({
           </p>
         </div>
       </div>
+
+      {pooledUsd !== null && pooledUsd > 0 && !(holding && holding.balance > 0) && (
+        <div className="text-right shrink-0">
+          <p className="font-mono text-xs font-bold text-[var(--ink)] tabular-nums">{formatUsd(pooledUsd)}</p>
+          <p className="text-[11px] text-[var(--ink-muted)]">in pools</p>
+        </div>
+      )}
 
       {holding && holding.balance > 0 && (
         <div className="text-right shrink-0">

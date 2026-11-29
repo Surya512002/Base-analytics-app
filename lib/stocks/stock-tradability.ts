@@ -11,6 +11,10 @@ import {
   TOKENIZED_STOCKS_REGISTRY,
   getTokenizedStockByAddress,
 } from "./tokenized-stocks-registry";
+import { COINBASE_LIQUID_STOCKS } from "./live-stocks.generated";
+
+/** Stocks the sync script found with real Base DEX liquidity: far more than the hand-checked list below. */
+const LIQUID = new Set(COINBASE_LIQUID_STOCKS.map((a) => a.toLowerCase()));
 
 export type StockTradabilityStatus =
   | "tradable"
@@ -154,7 +158,8 @@ export function getStockTradability(addressOrSymbol: string): StockTradabilityIn
   }
 
   const normalized = stock.address.toLowerCase();
-  const poolInfo = STOCKS_WITH_POOLS[normalized];
+  const poolInfo: (typeof STOCKS_WITH_POOLS)[string] | undefined =
+    STOCKS_WITH_POOLS[normalized] ?? (LIQUID.has(normalized) ? { venues: [], primaryPool: "slipstream", pairs: [] } : undefined);
 
   // 1. Check if token status is paused or deprecated
   if (stock.status === "paused" || stock.status === "deprecated") {
@@ -229,7 +234,7 @@ export function getStockTradability(addressOrSymbol: string): StockTradabilityIn
     name: stock.name,
     address: stock.address,
     status: "tradable",
-    reason: `Tradable via ${poolInfo.venues.join(" & ")} (${poolInfo.pairs.join(", ")})`,
+    reason: poolInfo.venues.length ? `Tradable via ${poolInfo.venues.join(" & ")} (${poolInfo.pairs.join(", ")})` : "Tradable on Base DEXes",
     hasPool: true,
     dexVenues: poolInfo.venues,
   };

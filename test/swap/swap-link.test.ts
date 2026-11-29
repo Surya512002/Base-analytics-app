@@ -126,9 +126,10 @@ describe("Tokenized Stocks Tradability Classifier (Part 2)", () => {
     expect(coin.suggestedAction?.tab).toBe("lend");
     expect(coin.suggestedAction?.url).toContain("basescan.org/token/");
 
+    // INTCc has a real pool (it is on the generated liquid list), so it is not "no pool".
     const intc = getStockTradability("INTCc");
-    expect(intc.status).toBe("no_pool");
-    expect(intc.hasPool).toBe(false);
+    expect(intc.status).toBe("tradable");
+    expect(intc.hasPool).toBe(true);
   });
 
   it("handles unknown or unsupported assets gracefully", () => {
