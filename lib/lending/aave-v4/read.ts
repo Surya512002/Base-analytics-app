@@ -118,6 +118,8 @@ export type AaveV4Position = {
   debtUsdc: number;
   /** 1.0 is the liquidation line. null when there is no debt. */
   healthFactor: number | null;
+  /** The contract's extra charge for this account's collateral, percent of the base rate. */
+  riskPremiumPct: number;
   /** USDC still borrowable at the current collateral (before the liquidation line). */
   borrowableUsd: number;
 };
@@ -145,6 +147,7 @@ export async function readAaveV4Position(client: PublicClient, user: Addr, overv
     debtUsdc,
     // The contract reports a huge number when there is no debt
     healthFactor: debtUsdc > 0 && Number.isFinite(hf) && hf < 1e6 ? hf : null,
+    riskPremiumPct: Number(account.riskPremium) / 100,
     borrowableUsd: Math.max(0, borrowCapacity - debtUsdc),
   };
 }

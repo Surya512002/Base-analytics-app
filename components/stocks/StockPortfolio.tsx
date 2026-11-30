@@ -6,6 +6,8 @@ import { Loader2, PieChart, Plus, RefreshCw, Scale, Trash2, TrendingUp, Wallet }
 import { useWalletHoldings } from "@/hooks/useWalletHoldings";
 import ShareCount from "@/components/stocks/ShareCount";
 import IndexBorrowCard from "@/components/stocks/IndexBorrowCard";
+import { useIndexBorrow } from "@/hooks/useIndexBorrow";
+import { formatUnits } from "viem";
 import type { ConnectionType } from "@/lib/types/wallet";
 import { BASE_OFFICIAL_STOCKS } from "@/lib/stocks/base-verified";
 import { buildSwapLink } from "@/lib/swap/swap-link";
@@ -22,6 +24,7 @@ import {
   mixReturnPct,
   validateTargets,
   type Targets,
+  withLocked,
 } from "@/lib/stocks/portfolio-math";
 import type { AssetMarketRow } from "@/lib/lending/asset-row";
 import { signedPct, useStockReturns } from "@/hooks/useStockReturns";
@@ -98,8 +101,14 @@ export default function StockPortfolio({
   const byAddress = useMemo(() => new Map(BASE_OFFICIAL_STOCKS.map((s) => [s.address.toLowerCase(), s.symbol])), []);
   const rowBySymbol = useMemo(() => new Map(rows.map((r) => [r.symbol, r])), [rows]);
 
-  // Held stocks keyed by their official symbol (matched by address, so a look-alike symbol never counts).
-  const held = useMemo(() => {
+  const borrow = useIndexBorrow(walletAddress);
+  const refreshAll = () => {
+    void holdings.refresh?.();
+    void borrow.refresh();
+  };
+
+  // Wallet stocks keyed by their official symbol (matched by address, so a look-alike symbol never counts).
+  const walletStocks = useMemo(() => {
     const out: Array<{ symbol: string; address: `0x${string}`; balance: number; valueUsd: number; price: number | null; decimals: number }> = [];
     for (const t of holdings.allTokens) {
       if (!t.address || t.isSpam || t.balanceNumber <= 0) continue;
@@ -109,6 +118,18 @@ export default function StockPortfolio({
     }
     return out;
   }, [holdings.allTokens, byAddress]);
+
+  // Stocks locked as loan security still count as held; only the wallet part can be sold.
+  const held = useMemo(
+    () =>
+      withLocked(
+        walletStocks,
+        (borrow.account?.stocks ?? []).map((s) => ({ symbol: s.symbol, address: s.address, decimals: s.decimals, priceUsd: s.priceUsd, walletTokens: Number(formatUnits(s.walletRaw, s.decimals)), lockedTokens: Number(formatUnits(s.lockedRaw, s.decimals)) }))
+      ),
+    [walletStocks, borrow.account]
+  );
+  const lockedUsd = held.reduce((s, h) => s + h.lockedTokens * (h.price ?? 0), 0);
+  const sellableUsd = useMemo(() => Object.fromEntries(held.map((h) => [h.symbol, h.walletUsd])), [held]);
 
   const totalUsd = held.reduce((s, h) => s + (h.valueUsd > 0 ? h.valueUsd : 0), 0);
   const alloc = useMemo(() => allocation(held.map((h) => ({ symbol: h.symbol, valueUsd: h.valueUsd }))), [held]);
@@ -171,8 +192,8 @@ export default function StockPortfolio({
   const breaches = useMemo(() => (rules && targets ? limitBreaches(holdingsForMath, targets, rules) : []), [rules, targets, holdingsForMath]);
   const driftView = useMemo(() => (targets ? drift(holdingsForMath, targets, investCash) : null), [targets, holdingsForMath, investCash]);
   const plan = useMemo(
-    () => (targets ? planRebalance(holdingsForMath, targets, { extraCashUsd: investCash, force: breaches.map((b) => b.symbol) }) : null),
-    [targets, holdingsForMath, investCash, breaches]
+    () => (targets ? planRebalance(holdingsForMath, targets, { extraCashUsd: investCash, force: breaches.map((b) => b.symbol), sellableUsd }) : null),
+    [targets, holdingsForMath, investCash, breaches, sellableUsd]
   );
 
   const [confirming, setConfirming] = useState(false);
@@ -213,7 +234,7 @@ export default function StockPortfolio({
       if (floorOut === null) {
         setRun(null);
         setResult(`Stopped at step ${i + 1} of ${steps.length}: there is no market price for ${st.symbol} to check the trade against. ${i} step${i === 1 ? "" : "s"} done. Nothing else was traded.`);
-        void holdings.refresh?.();
+        refreshAll();
         return;
       }
       const ok = await onSwap({
@@ -232,13 +253,13 @@ export default function StockPortfolio({
       if (!ok) {
         setRun(null);
         setResult(`Stopped at step ${i + 1} of ${steps.length} (${st.kind === "sell" ? "sell" : "buy"} ${st.symbol}). ${i} step${i === 1 ? "" : "s"} done. Nothing else was traded. Refresh, then run it again to continue.`);
-        void holdings.refresh?.();
+        refreshAll();
         return;
       }
     }
     setRun(null);
     setResult(`Done: ${steps.length} trade${steps.length === 1 ? "" : "s"} completed.`);
-    void holdings.refresh?.();
+    refreshAll();
   };
 
   if (!walletAddress) {
@@ -269,11 +290,11 @@ export default function StockPortfolio({
           <div>
             <h2 className="text-base font-black text-[var(--ink)]">Holdings</h2>
             <p className="text-xs text-[var(--ink-muted)]">
-              {held.length === 0 ? "No tokenized stocks in this wallet yet." : `${held.length} stock${held.length === 1 ? "" : "s"} · ${usd(totalUsd)}`}
+              {held.length === 0 ? "No tokenized stocks in this wallet yet." : `${held.length} stock${held.length === 1 ? "" : "s"} · ${usd(totalUsd)}${lockedUsd > 0 ? ` · ${usd(lockedUsd)} locked as loan security` : ""}`}
             </p>
           </div>
         </div>
-        <button type="button" onClick={() => void holdings.refresh?.()} aria-label="Refresh holdings" className="flex h-9 w-9 items-center justify-center rounded-xl border border-[var(--border-subtle)] text-[var(--ink-muted)] hover:text-[var(--ink)]">
+        <button type="button" onClick={refreshAll} aria-label="Refresh holdings" className="flex h-9 w-9 items-center justify-center rounded-xl border border-[var(--border-subtle)] text-[var(--ink-muted)] hover:text-[var(--ink)]">
           <RefreshCw size={14} className={holdings.loading ? "animate-spin" : ""} />
         </button>
       </div>
@@ -299,7 +320,8 @@ export default function StockPortfolio({
                   <span className="min-w-[88px]">
                     <span className="block text-sm font-black text-[var(--ink)]">{a.symbol}</span>
                     <span className="block text-[11px] text-[var(--ink-muted)]">{usd(a.valueUsd)}</span>
-                    <ShareCount token={h.address} tokens={h.balance} className="block text-[11px] text-[var(--ink-muted)]" />
+                    {h.lockedTokens > 0 && <span className="block text-[11px] font-bold text-[var(--brand-text)]">{h.balance > 0 ? "Partly locked" : "Locked"}</span>}
+                    <ShareCount token={h.address} tokens={h.balance + h.lockedTokens} className="block text-[11px] text-[var(--ink-muted)]" />
                     {returns[a.symbol]?.[30] != null && (
                       <span className={`block text-[11px] font-bold ${(returns[a.symbol]![30] as number) >= 0 ? "text-emerald-600 dark:text-emerald-300" : "text-red-500"}`}>30d {signedPct(returns[a.symbol]![30] as number)}</span>
                     )}
@@ -325,7 +347,7 @@ export default function StockPortfolio({
                     )}
                     {row?.bestLendApy ? <span className="mt-0.5 block truncate">{row.bestLendProtocol}</span> : null}
                   </span>
-                  <span className="sr-only">{h.balance} tokens</span>
+                  <span className="sr-only">{h.balance + h.lockedTokens} tokens</span>
                 </li>
               );
             })}
@@ -471,11 +493,20 @@ export default function StockPortfolio({
               Your index keeps {pct(rules.cashPct)} as cash, so {usd(investCash)} of the added USDC is invested.
             </p>
           )}
-          {plan.totalUsd <= 0 ? (
+          {plan.lockedOut && borrow.account && (
+            <p className="rounded-xl border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-xs font-semibold text-[var(--ink)]">
+              {plan.lockedOut.join(", ")} {plan.lockedOut.length === 1 ? "is" : "are"} locked as loan security, so only what is in your wallet can be sold. Unlock below to rebalance fully.
+            </p>
+          )}
+          {!borrow.account ? (
+            <p role="status" className="rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-2)] px-3 py-2 text-xs font-semibold text-[var(--ink-muted)]">
+              {borrow.failed ? "Couldn't check for locked stocks, so rebalancing is paused. Press refresh to try again." : "Checking for locked stocks…"}
+            </p>
+          ) : plan.totalUsd <= 0 ? (
             <p className="rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-2)] px-3 py-2 text-xs font-semibold text-[var(--ink-muted)]">
               {holdings.loading ? "Reading your wallet…" : "You don't hold any of these stocks yet. Add USDC above to see what to buy."}
             </p>
-          ) : plan.balanced ? (
+          ) : plan.balanced && plan.lockedOut ? null : plan.balanced ? (
             <p className="rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-3 py-2 text-xs font-semibold text-emerald-700 dark:text-emerald-300">
               You are within 3 points of your target. Nothing to do.
             </p>
@@ -556,7 +587,7 @@ export default function StockPortfolio({
         </div>
       )}
 
-      <IndexBorrowCard walletAddress={walletAddress} connType={connType} preferred={targets ? Object.keys(targets) : null} />
+      <IndexBorrowCard walletAddress={walletAddress} connType={connType} preferred={targets ? Object.keys(targets) : null} borrow={borrow} />
     </section>
   );
 }

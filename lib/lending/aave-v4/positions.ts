@@ -1,7 +1,7 @@
 import type { PublicClient } from "viem";
 import type { UserProtocolPosition } from "@/lib/lending/user-positions";
 import { AAVE_V4_HUB, AAVE_V4_RESERVES, AAVE_V4_SPOKE } from "./constants";
-import { borrowPower, liquidationPrice } from "./math";
+import { borrowPower, liquidationPrice, withRiskPremium } from "./math";
 import { readAaveV4Overview, readAaveV4Position } from "./read";
 
 const fmt = (n: number, d = 2) => n.toLocaleString(undefined, { maximumFractionDigits: d });
@@ -71,7 +71,7 @@ export async function readAaveV4PositionRows(client: PublicClient, user: `0x${st
       suppliedUsd: 0,
       borrowedUsd: pos.debtUsdc,
       apy: 0,
-      apr: overview.usdc.borrowApr,
+      apr: withRiskPremium(overview.usdc.borrowApr, pos.riskPremiumPct),
       healthFactor: pos.healthFactor,
       ltv,
       liquidationPrice: null,

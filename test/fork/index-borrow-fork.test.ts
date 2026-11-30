@@ -7,6 +7,7 @@ import { createPublicClient, decodeFunctionResult, encodeFunctionData, erc20Abi,
 import { base } from "viem/chains";
 import { AAVE_V4_RESERVES, AAVE_V4_SPOKE, AAVE_V4_SPOKE_ABI } from "@/lib/lending/aave-v4/constants";
 import { buildIndexBorrowCalls, buildRepayAndUnlockCalls, previewBorrow } from "@/lib/lending/aave-v4/index-borrow";
+import { coveringRiskPremium } from "@/lib/lending/aave-v4/math";
 import { readAaveV4Overview } from "@/lib/lending/aave-v4/read";
 import { finalizeAppTransactionBatch } from "@/lib/utils/tx";
 
@@ -60,5 +61,34 @@ describe("Borrow against your index (real Base)", { timeout: 600_000 }, () => {
     expect(hf).toBeLessThan(2.1);
     expect(after.totalDebtValueRay).toBe(BigInt(0));
     balances.forEach((_, i) => expect(sim.results[sim.results.length - balances.length + i]!.data).toBe(sim.results[i]!.data));
+  });
+
+  // The interest the app shows depends on Aave's extra charge for riskier security.
+  it.each([
+    ["only the riskier stock", ["SPCXc"], 0.4],
+    ["a safe stock covering part of the loan", ["NVDAc", "SPCXc"], 0.4],
+    ["a safe stock covering all of it", ["AAPLc", "SPCXc"], 0.05],
+  ] as const)("matches the contract's risk premium with %s", async (_name, symbols, share) => {
+    const overview = await readAaveV4Overview(client as unknown as PublicClient);
+    const held = await Promise.all(
+      symbols.map(async (symbol) => {
+        const market = overview.stocks.find((s) => s.symbol === symbol)!;
+        const balance = await client.readContract({ address: market.address, abi: erc20Abi, functionName: "balanceOf", args: [USER] });
+        // A small slice of the safe stock, so a bigger loan has to rest partly on the riskier one.
+        const amountRaw = symbol === "NVDAc" ? balance / BigInt(100) : balance / BigInt(10);
+        return { market, amountRaw };
+      })
+    );
+    const lines = held.map((s) => ({ usd: (Number(s.amountRaw) / 1e8) * s.market.priceUsd, collateralFactor: s.market.collateralFactor, riskPremium: s.market.riskPremium, on: true }));
+    const { power } = previewBorrow(lines, 0, 0, overview.usdc.availableUsd);
+    const borrow = Math.floor(Math.min(power * share, overview.usdc.availableUsd));
+    const calls = buildIndexBorrowCalls({ user: USER, borrowRaw: parseUnits(String(borrow), 6), stocks: held.map((s) => ({ address: s.market.address, reserveId: s.market.reserveId, amountRaw: s.amountRaw, needsApproval: true, collateralAlreadyOn: false })) });
+    const account = { to: AAVE_V4_SPOKE, data: encodeFunctionData({ abi: AAVE_V4_SPOKE_ABI, functionName: "getUserAccountData", args: [USER] }) };
+    const sim = await client.simulateCalls({ account: USER, calls: [...calls, account].map((c) => ({ to: c.to, data: c.data, value: BigInt(0) })) });
+    sim.results.forEach((r, i) => expect(r.status, `step ${i}`).toBe("success"));
+    const onChain = Number(decodeFunctionResult({ abi: AAVE_V4_SPOKE_ABI, functionName: "getUserAccountData", data: sim.results.at(-1)!.data! }).riskPremium) / 100;
+    const estimate = coveringRiskPremium(lines, borrow);
+    console.info(`[premium] ${symbols.join("+")} borrow $${borrow}: estimate ${estimate.toFixed(2)}%, contract ${onChain.toFixed(2)}%`);
+    expect(Math.abs(estimate - onChain)).toBeLessThan(0.05);
   });
 });

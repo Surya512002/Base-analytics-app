@@ -11,7 +11,28 @@ export const SAFE_HEALTH_FACTOR = 1.5;
 /** An action that would leave the position below this is blocked. */
 export const MIN_HEALTH_FACTOR = 1.1;
 
-export type CollateralLine = { usd: number; collateralFactor: number /* percent */; on: boolean };
+export type CollateralLine = { usd: number; collateralFactor: number /* percent */; on: boolean; riskPremium?: number /* percent of the base rate */ };
+
+/**
+ * Aave's extra charge for riskier security, as a percent of the base rate. It counts the safest locked
+ * stocks first, by value, until they cover the debt, and averages the premium of what it counted.
+ */
+export function coveringRiskPremium(lines: readonly CollateralLine[], debtUsd: number): number {
+  let left = debtUsd;
+  let covered = 0;
+  let weighted = 0;
+  for (const l of lines.filter((x) => x.on).sort((a, b) => (a.riskPremium ?? 0) - (b.riskPremium ?? 0))) {
+    if (left <= 0) break;
+    const used = Math.min(l.usd, left);
+    left -= used;
+    covered += used;
+    weighted += used * (l.riskPremium ?? 0);
+  }
+  return covered > 0 ? weighted / covered : 0;
+}
+
+/** The yearly rate a borrower pays: a 10% premium on a 3.50% base is 3.85%, not 13.50%. */
+export const withRiskPremium = (baseApr: number, premiumPct: number): number => baseApr * (1 + premiumPct / 100);
 
 /** Σ value × collateral factor over the stocks that are switched on as collateral. */
 export function borrowPower(lines: readonly CollateralLine[]): number {

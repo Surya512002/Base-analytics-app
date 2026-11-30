@@ -21,7 +21,7 @@ const client = {} as PublicClient;
 
 describe("Aave V4 position rows", () => {
   it("makes no rows for an empty wallet", async () => {
-    mockPosition.current = { collateral: [], debtUsdc: 0, healthFactor: null, borrowableUsd: 0 };
+    mockPosition.current = { collateral: [], debtUsdc: 0, healthFactor: null, riskPremiumPct: 0, borrowableUsd: 0 };
     expect(await readAaveV4PositionRows(client, USER)).toEqual([]);
   });
 
@@ -32,6 +32,7 @@ describe("Aave V4 position rows", () => {
         { symbol: "AAPLc", reserveId: BigInt(0), tokens: 2, usd: 700, collateralOn: false, collateralFactor: 78 },
       ],
       debtUsdc: 400,
+      riskPremiumPct: 10,
       healthFactor: 1.75,
       borrowableUsd: 300,
     };
@@ -51,7 +52,7 @@ describe("Aave V4 position rows", () => {
     expect(debt.borrowedUsd).toBe(400);
     expect(debt.canRepay).toBe(true);
     expect(debt.marketId).toBe("aave_v4-equities-nvdac"); // repay opens from the biggest collateral
-    expect(debt.apr).toBe(3.39);
+    expect(debt.apr).toBeCloseTo(3.729, 8); // base 3.39 plus the contract's 10% premium
   });
 
   it("collateral without debt has no health factor and no liquidation price", async () => {

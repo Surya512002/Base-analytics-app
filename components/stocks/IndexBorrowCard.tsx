@@ -6,12 +6,12 @@ import { formatUnits, parseUnits, type Address } from "viem";
 import { AlertTriangle, HandCoins, Loader2 } from "lucide-react";
 import StockRiskModal from "@/components/compliance/StockRiskModal";
 import { useCompliance } from "@/hooks/useCompliance";
-import { readBorrowAccount, useIndexBorrow } from "@/hooks/useIndexBorrow";
+import { readBorrowAccount, type useIndexBorrow } from "@/hooks/useIndexBorrow";
 import { INDEX_HREF } from "@/lib/constants/destinations";
 import { AAVE_V4_RESERVES } from "@/lib/lending/aave-v4/constants";
 import type { AaveV4StockMarket } from "@/lib/lending/aave-v4/read";
 import { MIN_BORROW_USD, borrowProblem, buildIndexBorrowCalls, buildRepayAndUnlockCalls, previewBorrow, repayAmountRaw, stressTest } from "@/lib/lending/aave-v4/index-borrow";
-import { SAFE_HEALTH_FACTOR, healthLevel } from "@/lib/lending/aave-v4/math";
+import { SAFE_HEALTH_FACTOR, coveringRiskPremium, healthLevel, withRiskPremium } from "@/lib/lending/aave-v4/math";
 import { simulateBatchAtomically } from "@/lib/lending/aave-v4/simulate";
 import type { ConnectionType } from "@/lib/types/wallet";
 import { createBasePublicClient } from "@/lib/utils/base-rpc";
@@ -31,9 +31,9 @@ type Run = { kind: "idle" } | { kind: "working"; text: string } | { kind: "done"
  * signed: health factor, how far prices may fall, and a stress test. Repaying and unlocking is one
  * button too, and stays available where new borrowing isn't.
  */
-export default function IndexBorrowCard({ walletAddress, connType, preferred }: { walletAddress: string; connType: ConnectionType | null; preferred: string[] | null }) {
+export default function IndexBorrowCard({ walletAddress, connType, preferred, borrow: data }: { walletAddress: string; connType: ConnectionType | null; preferred: string[] | null; borrow: ReturnType<typeof useIndexBorrow> }) {
   const compliance = useCompliance();
-  const { overview, account, failed, refresh } = useIndexBorrow(walletAddress);
+  const { overview, account, failed, refresh } = data;
   const [unticked, setUnticked] = useState<string[] | null>(null);
   const [amount, setAmount] = useState<string | null>(null);
   const [accepted, setAccepted] = useState(false);
@@ -73,7 +73,7 @@ export default function IndexBorrowCard({ walletAddress, connType, preferred }: 
   const lines = account.stocks.map((s) => {
     const adding = chosen.some((c) => c.symbol === s.symbol);
     const raw = s.lockedRaw + (adding ? s.walletRaw : BigInt(0));
-    return { usd: tokens(raw, s.decimals) * s.priceUsd, collateralFactor: s.collateralFactor, on: raw > BigInt(0) && (adding || s.collateralOn) };
+    return { usd: tokens(raw, s.decimals) * s.priceUsd, collateralFactor: s.collateralFactor, riskPremium: s.riskPremium, on: raw > BigInt(0) && (adding || s.collateralOn) };
   });
   const limits = previewBorrow(lines, debt, 0, overview.usdc.availableUsd);
   const typed = amount ?? (limits.carefulUsd >= 1 ? limits.carefulUsd.toFixed(2) : "");
@@ -81,6 +81,7 @@ export default function IndexBorrowCard({ walletAddress, connType, preferred }: 
   const preview = previewBorrow(lines, debt, Number.isFinite(borrowUsd) ? borrowUsd : 0, overview.usdc.availableUsd);
   const problem = !overview.usdc.borrowable ? "The market isn't lending USDC right now." : borrowProblem({ locking: chosen.length, borrowUsd, preview });
   const level = healthLevel(preview.healthFactor);
+  const apr = withRiskPremium(overview.usdc.borrowApr, coveringRiskPremium(lines, preview.debtUsd));
   const now = previewBorrow(account.stocks.map((s) => ({ usd: tokens(s.lockedRaw, s.decimals) * s.priceUsd, collateralFactor: s.collateralFactor, on: s.collateralOn && s.lockedRaw > BigInt(0) })), debt, 0, 0);
   const repayNeeds = account.debtRaw > BigInt(0) ? repayAmountRaw(account.debtRaw) : BigInt(0);
   const shortUsdc = account.usdcRaw < repayNeeds;
@@ -222,12 +223,17 @@ export default function IndexBorrowCard({ walletAddress, connType, preferred }: 
                 <dt className="text-[var(--ink-muted)]">Total owed after</dt>
                 <dd className="text-right font-bold text-[var(--ink)]">{money(preview.debtUsd)}</dd>
                 <dt className="text-[var(--ink-muted)]">Interest (changes)</dt>
-                <dd className="text-right font-bold text-[var(--ink)]">{overview.usdc.borrowApr.toFixed(2)}% a year</dd>
+                <dd className="text-right font-bold text-[var(--ink)]">{apr.toFixed(2)}% a year</dd>
                 <dt className="text-[var(--ink-muted)]">Health factor (sold below 1)</dt>
                 <dd className={`text-right font-bold ${hfTone[level]}`}>{preview.healthFactor.toFixed(2)}</dd>
                 <dt className="text-[var(--ink-muted)]">Prices can fall</dt>
                 <dd className={`text-right font-bold ${hfTone[level]}`}>{Math.floor(preview.dropToSellPct ?? 0)}% before selling</dd>
               </dl>
+              {apr - overview.usdc.borrowApr >= 0.005 && (
+                <p className="text-[11px] text-[var(--ink-muted)]">
+                  The rate includes Aave&apos;s extra charge because part of this loan rests on a riskier stock. Without it: {overview.usdc.borrowApr.toFixed(2)}%.
+                </p>
+              )}
               <div className="rounded-2xl border border-[var(--border-subtle)] p-3">
                 <p className="text-xs font-bold text-[var(--ink)]">If your locked stocks all fall…</p>
                 <ul className="mt-1 grid grid-cols-2 gap-1.5 sm:grid-cols-4">
