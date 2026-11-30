@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { formatUnits } from "viem";
 import { AlertTriangle, CalendarClock, Layers, Loader2, Plus, Trash2, TrendingDown } from "lucide-react";
 import TokenLogo from "@/components/ui/TokenLogo";
@@ -19,6 +19,8 @@ import {
 import type { useLimitOrders } from "@/src/lib/limitOrders/useLimitOrders";
 import { getOrdersConfigError } from "@/src/config/limitOrders";
 import MyPlansPanel from "./MyPlansPanel";
+import { PLAN_RULES_ENABLED } from "@/lib/plans/hold-client";
+import { BUY_TIMES, localWhen, nextBuyAt, planInterval, timingRules, type BuyDay, type BuyTime } from "@/src/lib/limitOrders/buyTiming";
 import HoldFirstBuyToggle from "./HoldFirstBuyToggle";
 
 const FREQUENCIES = [
@@ -67,7 +69,7 @@ export default function InvestPlanComposer({
   limitOrders: ReturnType<typeof useLimitOrders>;
   onConnectWallet?: () => void;
 }) {
-  const { config, chainId, walletAddress, paused, regionRestricted, marketStates, plans, keeperFeeBps, quoteBalance, quoteAllowance, txSubmitting, approveToken, createDca, cancelDca, holdNewPlans } = limitOrders;
+  const { config, chainId, walletAddress, paused, regionRestricted, marketStates, plans, keeperFeeBps, quoteBalance, quoteAllowance, txSubmitting, approveToken, createDca, cancelDca, holdNewPlans, setRulesOnCreatedPlans } = limitOrders;
 
   const stockMarkets = useMemo(() => config.markets.filter((m) => (m.kind ?? "stock") === "stock"), [config.markets]);
   const [rows, setRows] = useState<Row[]>([]);
@@ -79,6 +81,10 @@ export default function InvestPlanComposer({
   const [dipShare, setDipShare] = useState("30");
   const [dipBelow, setDipBelow] = useState("5");
   const [holdFirst, setHoldFirst] = useState(false);
+  const [buyTime, setBuyTime] = useState<BuyTime>("open");
+  const [buyDay, setBuyDay] = useState<BuyDay>("any");
+  // Create transactions still waiting for their buy time to be saved, kept so "Continue" can finish the job.
+  const untimedTx = useRef<string[]>([]);
   const [created, setCreated] = useState<string[]>([]);
   const [running, setRunning] = useState(false);
   const [confirming, setConfirming] = useState(false);
@@ -120,6 +126,9 @@ export default function InvestPlanComposer({
   const remaining = composed.ok ? composed.plan.legs.filter((l) => !created.includes(l.key)) : [];
   const remainingTotal = remaining.reduce((a, l) => a + l.total, 0n);
   const needsApproval = remainingTotal > quoteAllowance;
+  // Without the keeper's rules service a chosen time could not be honoured, so the choice is not offered.
+  const rules = PLAN_RULES_ENABLED ? timingRules(buyTime, buyDay, freq) : null;
+  const nextAt = rows[0] ? nextBuyAt(new Date(), chainId, rows[0].stockToken, rules) : null;
   const ceilingNum = ceilingPct.trim() === "" ? null : Number(ceilingPct);
   const ceilingError = ceilingNum !== null && (!Number.isFinite(ceilingNum) || ceilingNum < 0 || ceilingNum > 1000) ? "Enter a percent from 0 to 1000, or leave it blank." : null;
 
@@ -163,8 +172,8 @@ export default function InvestPlanComposer({
     const done: string[] = [...created];
     try {
       // Saved before any plan exists, so the keeper already knows when the first one appears.
-      if (holdFirst && !(await holdNewPlans())) {
-        setMessage("Nothing was started. Try again, or untick the option to let the first buys run right away.");
+      if ((rules || holdFirst) && !(await holdNewPlans())) {
+        setMessage(rules ? "Nothing was started: the buy time could not be saved. Try again." : "Nothing was started. Try again, or untick the option to let the first buys run right away.");
         return;
       }
       for (const leg of composed.plan.legs) {
@@ -178,19 +187,30 @@ export default function InvestPlanComposer({
           setMessage(`${leg.symbol}: its price isn't available right now, so a price limit can't be set. Clear the limit or try again.`);
           break;
         }
-        const hash = await createDca({ stockToken: leg.stockToken, amountPerBuy: leg.amountPerBuy, buys: leg.buys, interval: freq, maxPrice: maxPrice ?? 0n });
+        const hash = await createDca({ stockToken: leg.stockToken, amountPerBuy: leg.amountPerBuy, buys: leg.buys, interval: planInterval(freq, rules), maxPrice: maxPrice ?? 0n });
         if (!hash) {
           setMessage(`Stopped at ${leg.symbol}. ${done.length} of ${composed.plan.legs.length} plans were created and are running. Nothing else was started. Press the button again to continue with the rest.`);
           break;
         }
         done.push(leg.key);
         setCreated([...done]);
+        if (rules) untimedTx.current.push(hash);
       }
-      if (composed.ok && composed.plan.legs.every((l) => done.includes(l.key))) {
+      let untimed = 0;
+      if (rules && untimedTx.current.length > 0) {
+        const result = await setRulesOnCreatedPlans(untimedTx.current, rules);
+        untimedTx.current = result.failed;
+        untimed = result.failed.length;
+      }
+      if (untimed > 0) {
+        setMessage(`The buy time was not saved on ${untimed} new plan${untimed === 1 ? "" : "s"}. Open "Add rules" below within 30 minutes, or cancel; otherwise ${untimed === 1 ? "it buys" : "they buy"} at any open market hour.`);
+      } else if (composed.ok && composed.plan.legs.every((l) => done.includes(l.key))) {
         setMessage(
-          holdFirst
-            ? `All ${done.length} plans are created. Open "Add rules" on each one below. Their first buys wait for you for up to 30 minutes.`
-            : `All ${done.length} plans are running. ${dipOn ? "Regular plans buy" : "Each one buys"} on the next keeper run, then every ${FREQUENCIES.find((f) => f.seconds === freq)?.word ?? "interval"}.${dipOn ? " Dip plans wait until the price is low enough." : ""}`
+          rules
+            ? `All ${done.length} plans are set to buy at your chosen time.`
+            : holdFirst
+              ? `All ${done.length} plans are created. Open "Add rules" on each one below. Their first buys wait for you for up to 30 minutes.`
+              : `All ${done.length} plans are running. ${dipOn ? "Regular plans buy" : "Each one buys"} when the market is open, then every ${FREQUENCIES.find((f) => f.seconds === freq)?.word ?? "interval"}.${dipOn ? " Dip plans wait until the price is low enough." : ""}`
         );
       }
     } finally {
@@ -201,6 +221,7 @@ export default function InvestPlanComposer({
   const reset = () => {
     setCreated([]);
     setMessage(null);
+    untimedTx.current = [];
     setConfirming(false);
   };
 
@@ -239,7 +260,7 @@ export default function InvestPlanComposer({
           <CalendarClock size={18} className="text-[var(--brand-text)]" /> Invest in several stocks over time
         </h3>
         <p className="text-xs leading-relaxed text-[var(--ink-muted)]">
-          One recurring buy per stock (two if you add dip buys), started together. Your USDC for each plan is held by the order-book contract until each buy runs. You can cancel any plan and get the unspent USDC back. Buys only run while the stock price feed is fresh, so nothing runs on weekends.
+          One recurring buy per stock (two if you add dip buys), started together. Your USDC for each plan is held by the order-book contract until each buy runs. You can cancel any plan and get the unspent USDC back. Stocks are only bought in regular US market hours (9:30 AM to 4:00 PM New York), never at weekends or on holidays.
         </p>
       </div>
 
@@ -355,6 +376,33 @@ export default function InvestPlanComposer({
             ))}
           </div>
         </div>
+        {PLAN_RULES_ENABLED && (
+          <div className="space-y-1.5 sm:col-span-2">
+            <span className="text-xs font-bold text-[var(--ink-soft)]">When should it buy?</span>
+            <div role="radiogroup" aria-label="Time of day" className="grid gap-1.5 sm:grid-cols-3">
+              {BUY_TIMES.map((t) => (
+                <button key={t.id} type="button" role="radio" aria-checked={buyTime === t.id} disabled={locked} onClick={() => setBuyTime(t.id)} className={`min-h-[44px] rounded-xl border px-3 py-2 text-left disabled:opacity-60 ${buyTime === t.id ? "border-[var(--brand)] bg-[var(--brand-soft)]" : "border-[var(--border-subtle)] bg-[var(--surface-2)]"}`}>
+                  <span className="block text-xs font-bold text-[var(--ink)]">{t.label}</span>
+                  <span className="block text-[11px] text-[var(--ink-muted)]">{t.note}</span>
+                </button>
+              ))}
+            </div>
+            {freq >= 604_800 && (
+              <div role="radiogroup" aria-label="Day" className="flex flex-wrap gap-1.5">
+                {([["any", "Any trading day"], [1, "Mondays"], [5, "Fridays"]] as const).map(([d, label]) => (
+                  <button key={d} type="button" role="radio" aria-checked={buyDay === d} disabled={locked} onClick={() => setBuyDay(d)} className={`min-h-[36px] rounded-full border px-3.5 text-xs font-bold disabled:opacity-60 ${buyDay === d ? "border-[var(--brand)] bg-[var(--brand)] text-white" : "border-[var(--border-subtle)] bg-[var(--surface-2)] text-[var(--ink-muted)]"}`}>
+                    {label}
+                  </button>
+                ))}
+              </div>
+            )}
+            <p className="text-[11px] text-[var(--ink-muted)]">
+              {nextAt ? `First chance to buy: ${localWhen(nextAt)} (your time). ` : ""}
+              It buys at the pool price in that window, which is not the exchange&apos;s opening or closing price. Holidays are skipped, and so is &ldquo;Before the close&rdquo; on 1 PM early-close days.
+              {rules ? " Your wallet signs one extra message per plan (no gas)." : ""}
+            </p>
+          </div>
+        )}
         <div className="space-y-1.5 sm:col-span-2">
           <label className="flex items-center gap-2 text-xs font-bold text-[var(--ink-soft)]">
             <input type="checkbox" disabled={locked} checked={dipOn} onChange={(e) => setDipOn(e.target.checked)} /> Keep part of the budget to buy dips
@@ -421,7 +469,7 @@ export default function InvestPlanComposer({
               ))}
             </ul>
             <p>
-              {buys} buy{buys === 1 ? "" : "s"} each, one every {FREQUENCIES.find((f) => f.seconds === freq)?.word}, over {durationText(composed.plan.durationSec)}. {dipOn ? "The first regular buy runs right away; dip buys wait for the lower price." : "The first buy runs right away."}
+              {buys} buy{buys === 1 ? "" : "s"} each, one every {FREQUENCIES.find((f) => f.seconds === freq)?.word}, over {durationText(composed.plan.durationSec)}. {nextAt ? `The first buy can run ${localWhen(nextAt)} (your time).` : "The first buy runs at the next open market hour."}{dipOn ? " Dip buys also wait for the lower price." : ""}
             </p>
             <p>
               Keeper fee about {usd(keeperFeeUsd(composed.plan.totalCommitted, keeperFeeBps))} in total ({(keeperFeeBps / 100).toFixed(2)}% of what is bought), plus the pool&apos;s own trading fee and price impact on each buy.
@@ -449,7 +497,7 @@ export default function InvestPlanComposer({
 
       {walletAddress && composed.ok && remaining.length > 0 && !blocked && (
         <div className="space-y-2">
-          <HoldFirstBuyToggle checked={holdFirst} onChange={setHoldFirst} disabled={running} />
+          {!rules && <HoldFirstBuyToggle checked={holdFirst} onChange={setHoldFirst} disabled={running} />}
           {needsApproval ? (
             <button type="button" disabled={txSubmitting || running} onClick={() => void approve()} className="min-h-[46px] w-full rounded-xl bg-[var(--brand)] text-sm font-bold text-white disabled:opacity-50">
               {txSubmitting ? "Confirm in your wallet…" : `Step 1: approve ${usd(fromUnits(remainingTotal))} USDC`}

@@ -23,7 +23,7 @@ const TASKS: ReadonlyArray<{ title: string; href: string; link: string; steps: s
     title: "Invest automatically",
     href: AUTO_INVEST_HREF,
     link: "Set up a plan",
-    steps: ["Pick your stocks, a budget and how often to buy, or start from a ready-made plan.", "The USDC for the plan is held by the order contract until each buy runs.", "Cancel any time and the unused USDC comes back. Buys wait while the stock price feed is paused, for example at weekends."],
+    steps: ["Pick your stocks, a budget and how often to buy, or start from a ready-made plan.", "The USDC for the plan is held by the order contract until each buy runs.", "Cancel any time and the unused USDC comes back. Stock buys only run in regular US market hours, not at weekends or on holidays."],
   },
   {
     title: "Buy the dip, take profit or limit a loss",

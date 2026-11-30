@@ -2,7 +2,8 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { SlidersHorizontal } from "lucide-react";
-import { describeRules, rulesMessage, validateRules, type PlanRules } from "@/limit-orders/shared/planRules";
+import { BUY_WINDOWS, describeRules, validateRules, type PlanRules } from "@/limit-orders/shared/planRules";
+import { savePlanRules } from "@/lib/plans/rules-client";
 
 export interface PlanRulesContext {
   chainId: number;
@@ -17,12 +18,12 @@ const DAYS = [
   [3, "Wed"],
   [4, "Thu"],
   [5, "Fri"],
-  [6, "Sat"],
-  [0, "Sun"],
 ] as const;
 
 const WINDOWS = [
   { id: "any", label: "Any time", win: null },
+  { id: "just-open", label: "Just after the open (9:45 to 10:15 ET)", win: BUY_WINDOWS.open },
+  { id: "just-close", label: "Just before the close (15:30 to 16:00 ET)", win: BUY_WINDOWS.close },
   { id: "open", label: "First hour after the US market opens (9:30 to 10:30 ET)", win: { startMin: 570, endMin: 630 } },
   { id: "mid", label: "Midday (12:00 to 14:00 ET)", win: { startMin: 720, endMin: 840 } },
   { id: "close", label: "Last hour before the close (15:00 to 16:00 ET)", win: { startMin: 900, endMin: 960 } },
@@ -33,7 +34,7 @@ const WINDOWS = [
  * only make a run wait. They never change an amount, a fee or where funds go, and cancelling the plan
  * always works. The owner signs the rules in plain English (no gas) and the keeper checks that signature.
  */
-export default function PlanRulesEditor({ planId, ctx }: { planId: string; ctx: PlanRulesContext }) {
+export default function PlanRulesEditor({ planId, ctx, onSaved }: { planId: string; ctx: PlanRulesContext; onSaved?: (rules: PlanRules | null) => void }) {
   const [open, setOpen] = useState(false);
   const [saved, setSaved] = useState<PlanRules | null>(null);
   const [days, setDays] = useState<number[]>([]);
@@ -89,13 +90,9 @@ export default function PlanRulesEditor({ planId, ctx }: { planId: string; ctx: 
     setBusy(true);
     setMsg(null);
     try {
-      const issuedAt = Math.floor(Date.now() / 1000);
-      const message = rulesMessage({ chainId: ctx.chainId, orderBook: ctx.orderBook, planId, rules, issuedAt });
-      const signature = await ctx.sign(message);
-      const r = await fetch("/api/plans/rules", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ chainId: ctx.chainId, planId, rules, issuedAt, signature }) });
-      const j = (await r.json()) as { ok?: boolean; error?: string };
-      if (!r.ok || !j.ok) throw new Error(j.error ?? "Could not save the rules.");
+      await savePlanRules({ chainId: ctx.chainId, orderBook: ctx.orderBook, planId, rules, sign: ctx.sign });
       setSaved(rules);
+      onSaved?.(rules);
       setMsg(rules ? "Rules saved. The keeper checks them before each run." : "Rules removed. The plan runs on its schedule only.");
     } catch (e) {
       const m = e instanceof Error ? e.message.split("\n")[0] : "Could not save the rules.";
@@ -115,7 +112,7 @@ export default function PlanRulesEditor({ planId, ctx }: { planId: string; ctx: 
       {open && (
         <div className="mt-2 space-y-3 rounded-xl bg-[var(--surface-2)] p-3">
           <p className="text-[11px] text-[var(--ink-muted)]">
-            Rules only make a run <b>wait</b>. They cannot change the amount, the fees or where your funds go, and you can cancel the plan any time. The keeper still needs the price feed to be fresh, so nothing runs on weekends.
+            Rules only make a run <b>wait</b>. They cannot change the amount, the fees or where your funds go, and you can cancel the plan any time. Stock plans only run in regular US market hours (9:30 to 16:00 ET), never at weekends or on holidays.
           </p>
           {saved && <p className="text-[11px] font-semibold text-[var(--ink)]">Current: {describeRules(saved)}</p>}
 

@@ -64,8 +64,8 @@ export const DEFAULT_KEEPER_FEE_BPS = 10; // 0.10%
  * 90,000s (25 hours) maxStaleness rationale:
  * Chainlink equity feeds on Base have an 86,400s (24h) heartbeat and a 0.5% deviation threshold.
  * Setting maxStaleness to 3600s would falsely revert every order during low-volatility trading days.
- * 90,000s provides a 1-hour grace window over the 24h heartbeat for OCR network propagation while
- * safely halting execution over weekend market closures.
+ * 90,000s provides a 1-hour grace window over the 24h heartbeat for OCR network propagation. It does
+ * not stop execution as soon as the market closes: the keeper holds stock plans outside market hours.
  */
 export const EQUITY_MAX_STALENESS_SECONDS = 90000;
 
