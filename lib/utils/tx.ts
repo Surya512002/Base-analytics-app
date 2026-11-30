@@ -141,6 +141,11 @@ export type ContractCall = {
   gas?: bigint;
   /** Third-party swap calldata (0x) — must not append builder suffix. */
   preserveCalldata?: boolean;
+  /**
+   * The call does the same thing whoever sends it (no approval, balance, position or ownership of
+   * the user's is involved). Only such calls may go through Multicall3, which becomes msg.sender.
+   */
+  anyCaller?: boolean;
 };
 
 /** Returns true when calldata must be sent exactly as quoted (0x AllowanceHolder, etc.). */
@@ -208,7 +213,7 @@ export function buildNativeTransferCall(
   to: `0x${string}`,
   value: bigint
 ): ContractCall {
-  return buildAttributedNativeTransfer(to, value);
+  return { ...buildAttributedNativeTransfer(to, value), anyCaller: true };
 }
 
 export function encodeContractCall(
@@ -244,29 +249,12 @@ const MULTICALL3_ABI = parseAbi([
   "function aggregate3Value((address target, bool allowFailure, uint256 value, bytes callData)[] calls) payable returns ((bool success, bytes returnData)[] returnData)",
 ]);
 
-/** True when calls can be wrapped in one Multicall3 aggregate3Value tx. */
+/**
+ * True when calls can be wrapped in one Multicall3 aggregate3Value tx. Opt-in: anything that acts
+ * for the user would revert there, or succeed and leave the result with Multicall3 (WETH deposit).
+ */
 export function canBundleViaMulticall3(calls: ContractCall[]): boolean {
-  if (calls.length < 2) return false;
-  if (calls.some((c) => isB20FactoryAddress(c.to))) return false;
-  // ERC20 approve & transfer use msg.sender — Multicall3 cannot approve on behalf of user EOA
-  // and has no token balance. Bundling those into Multicall3 causes subsequent calls to revert.
-  if (calls.some((c) => isErc20TransferCall(c) || isErc20ApproveCall(c))) return false;
-  const preserved = calls.filter(isPreservedCalldataCall);
-  return preserved.length <= 1;
-}
-
-const ERC20_TRANSFER_SELECTOR = "0xa9059cbb";
-const ERC20_APPROVE_SELECTOR = "0x095ea7b3";
-
-export function isErc20TransferCall(call: ContractCall): boolean {
-  const data = call.data?.toLowerCase() ?? "";
-  return data.startsWith(ERC20_TRANSFER_SELECTOR);
-}
-
-export function isErc20ApproveCall(call: ContractCall): boolean {
-  if (isB20FactoryAddress(call.to)) return false;
-  const hex = call.data?.toLowerCase() ?? "";
-  return hex.startsWith(ERC20_APPROVE_SELECTOR);
+  return calls.length > 1 && calls.every((c) => c.anyCaller === true);
 }
 
 /** Pack multiple app calls into a single Multicall3 transaction (EOA fallback). */
