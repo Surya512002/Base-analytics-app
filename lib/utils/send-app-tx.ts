@@ -1,10 +1,7 @@
 import { getEip1193Provider } from "@/app/connection";
 import type { ConnectionType } from "@/lib/types/wallet";
 import { assertTrustedApprovals } from "@/lib/security/trusted-spenders";
-import {
-  getSendCallsCapabilities,
-  supportsPaymaster,
-} from "@/lib/utils/paymaster";
+import { getSendCallsCapabilities } from "@/lib/utils/paymaster";
 import type { ContractCall } from "@/lib/utils/tx";
 import {
   prepareCallsForWalletSendCalls,
@@ -71,8 +68,17 @@ function withTimeout<T>(promise: Promise<T>, ms: number, label: string): Promise
   });
 }
 
+/** Some wallets throw plain { code, message } objects rather than Errors. */
+function errorText(err: unknown): string {
+  if (err && typeof err === "object") {
+    const { code, message } = err as { code?: unknown; message?: unknown };
+    return `${code ?? ""} ${message ?? ""}`.toLowerCase();
+  }
+  return String(err).toLowerCase();
+}
+
 function isUserRejection(err: unknown): boolean {
-  const msg = (err instanceof Error ? err.message : String(err)).toLowerCase();
+  const msg = errorText(err);
   return (
     msg.includes("reject") ||
     msg.includes("denied") ||
@@ -128,19 +134,37 @@ function buildLegacyTxParams(
   return params;
 }
 
+// Unknown method, bad params, unauthorised, and EIP-5792's unsupported capability / chain / size / atomicity.
+const UNSUPPORTED_CODES = [-32601, -32602, 4100, 4200, 5700, 5710, 5740, 5760];
+
 function isSendCallsUnsupported(err: unknown): boolean {
-  const msg = (err instanceof Error ? err.message : String(err)).toLowerCase();
+  const code = (err as { code?: unknown } | null)?.code;
+  const msg = errorText(err);
   return (
+    UNSUPPORTED_CODES.includes(code as number) ||
     msg.includes("not supported") ||
     msg.includes("unsupported") ||
+    msg.includes("does not support") ||
+    msg.includes("does not exist") ||
     msg.includes("method not found") ||
     msg.includes("unknown method") ||
-    msg.includes("invalid method")
+    msg.includes("invalid method") ||
+    msg.includes("invalid params")
   );
 }
 
+/**
+ * The wallet turned wallet_sendCalls down, so nothing was submitted and another way may be tried.
+ * Any other failure (timeout, lost connection, bad status) may follow a submission: never resend.
+ */
+class NotSentError extends Error {
+  constructor(readonly reason: unknown) {
+    super("The wallet did not accept the request");
+  }
+}
+
 function extractCallsId(result: unknown): string | null {
-  if (typeof result === "string" && result.startsWith("0x")) return result;
+  if (typeof result === "string" && result) return result;
   if (result && typeof result === "object" && "id" in result) {
     const id = (result as { id?: string }).id;
     if (id && typeof id === "string") return id;
@@ -199,7 +223,7 @@ async function assertTxVisibleOnBase(hash: string): Promise<void> {
     await new Promise((r) => setTimeout(r, 1_500));
   }
   throw new Error(
-    "Launch was not broadcast on Base — reconnect wallet and retry with a new salt"
+    "Your wallet returned a transaction that isn't on Base yet. Check your wallet activity before launching again."
   );
 }
 
@@ -233,23 +257,23 @@ async function waitForOnchainHash(hash: string, net: Net = MAINNET): Promise<str
 async function pollCallsStatus(provider: Eip1193, id: string): Promise<string> {
   const deadline = Date.now() + CALLS_POLL_MS;
   while (Date.now() < deadline) {
-    const raw = (await provider.request({
-      method: "wallet_getCallsStatus",
-      params: [id],
-    })) as CallsStatus & { status?: string | number };
+    // A failed lookup says nothing about the batch: keep asking until the deadline.
+    const raw = (await provider
+      .request({ method: "wallet_getCallsStatus", params: [id] })
+      .catch(() => null)) as CallsStatus | null;
 
     const state = normalizeCallsStatus(raw?.status);
     if (state === "confirmed") {
-      const hash = extractTxHashFromStatus(raw);
+      const hash = extractTxHashFromStatus(raw!);
       if (hash) return hash;
     }
     if (state === "failed") {
-      throw new Error("Sponsored transaction failed onchain");
+      throw new Error("Your wallet reports this transaction failed. Check your wallet activity before trying again.");
     }
 
     await new Promise((r) => setTimeout(r, 1200));
   }
-  throw new Error("Sponsored transaction timed out waiting for confirmation");
+  throw new Error("Sent, but not confirmed yet. Check your wallet activity before trying again.");
 }
 
 async function sendViaWalletSendCalls(
@@ -275,11 +299,11 @@ async function sendViaWalletSendCalls(
     return entry;
   });
 
-  let lastErr: unknown;
+  let result: unknown;
 
   for (const version of ["1.0", "2.0.0"] as const) {
     try {
-      const result = await withTimeout(
+      result = await withTimeout(
         provider.request({
           method: "wallet_sendCalls",
           params: [
@@ -295,26 +319,23 @@ async function sendViaWalletSendCalls(
         WALLET_PROMPT_MS,
         "Wallet confirmation"
       );
-
-      const id = extractCallsId(result);
-      if (!id) {
-        throw new Error("wallet_sendCalls did not return a batch id");
-      }
-
-      // Some wallets return a tx hash directly instead of a batch id.
-      if (isTxHash(id)) {
-        return id;
-      }
-
-      return pollCallsStatus(provider, id);
+      break;
     } catch (e) {
-      lastErr = e;
-      if (version === "1.0" && isSendCallsUnsupported(e)) continue;
+      if (isUserRejection(e)) throw e;
+      const unsupported = isSendCallsUnsupported(e);
+      if (version === "1.0" && unsupported) continue;
+      if (unsupported || isPaymasterDenied(e)) throw new NotSentError(e);
       throw e;
     }
   }
 
-  throw lastErr instanceof Error ? lastErr : new Error("wallet_sendCalls failed");
+  const id = extractCallsId(result);
+  if (!id) {
+    throw new Error("Your wallet did not say whether this was sent. Check your wallet activity before trying again.");
+  }
+
+  // Some wallets return a tx hash directly instead of a batch id.
+  return isTxHash(id) ? id : pollCallsStatus(provider, id);
 }
 
 async function sendViaEthSendTransaction(
@@ -373,7 +394,7 @@ function groupCallsForExecution(
 }
 
 function isPaymasterDenied(err: unknown): boolean {
-  const msg = (err instanceof Error ? err.message : String(err)).toLowerCase();
+  const msg = errorText(err);
   return (
     msg.includes("paymaster") ||
     msg.includes("sponsor") ||
@@ -434,8 +455,7 @@ async function sendWalletCallsWithPaymasterFallback(
         net
       );
     } catch (e) {
-      if (isUserRejection(e)) throw e;
-      if (!isPaymasterDenied(e)) throw e;
+      if (!(e instanceof NotSentError && isPaymasterDenied(e.reason))) throw e;
     }
   }
 
@@ -468,7 +488,7 @@ async function sendSingleCall(
         opts.net
       );
     } catch (e) {
-      if (isUserRejection(e)) throw e;
+      if (!(e instanceof NotSentError)) throw e;
     }
   }
 
@@ -501,23 +521,19 @@ async function sendCallGroup(
         opts.net
       );
     } catch (e) {
-      if (isUserRejection(e)) throw e;
+      if (!(e instanceof NotSentError)) throw e;
     }
   }
 
+  // No call-by-call retry if this fails: the bundle may already be on its way.
   if (opts.atomicBatch && canBundleViaMulticall3(group)) {
-    try {
-      const bundled = bundleCallsViaMulticall3(group);
-      const hash = await sendViaEthSendTransaction(provider, from, bundled);
-      return waitForOnchainHash(hash, opts.net);
-    } catch (e) {
-      if (isUserRejection(e)) throw e;
-    }
+    const hash = await sendViaEthSendTransaction(provider, from, bundleCallsViaMulticall3(group));
+    return waitForOnchainHash(hash, opts.net);
   }
 
   // Sequential fallback: wait for each call (such as approve) to be mined
   // before submitting the next call (such as swap).
-  // Note: Set preferSendCalls to false since wallet_sendCalls already failed or is unsupported.
+  // Note: preferSendCalls is false: the wallet refused wallet_sendCalls or never gets it.
   let lastHash = "";
   for (let i = 0; i < group.length; i++) {
     lastHash = await sendSingleCall(provider, from, group[i]!, { preferSendCalls: false, net: opts.net });
@@ -588,8 +604,6 @@ async function sendB20Launch(
   connType: ConnectionType,
   inMiniApp: boolean
 ): Promise<string> {
-  const errors: string[] = [];
-
   // Desktop browser wallets (MetaMask, Rabby, Coinbase extension) must use
   // eth_sendTransaction — wallet_sendCalls often returns ghost hashes outside Base App.
   const useSendCallsFirst =
@@ -600,28 +614,17 @@ async function sendB20Launch(
       connType === "baseAccount" ||
       connType === "coinbase");
 
-  const attempts: Array<() => Promise<string>> = useSendCallsFirst
-    ? [
-        () => sendViaWalletSendCalls(provider, from, [call], {}),
-        () => sendViaEthSendTransaction(provider, from, call),
-      ]
-    : [() => sendViaEthSendTransaction(provider, from, call)];
-
-  for (const attempt of attempts) {
+  let hash: string | undefined;
+  if (useSendCallsFirst) {
     try {
-      const hash = await attempt();
-      await assertTxVisibleOnBase(hash);
-      return await waitForOnchainHash(hash);
+      hash = await sendViaWalletSendCalls(provider, from, [call], {});
     } catch (e) {
-      if (isUserRejection(e)) throw e;
-      errors.push(e instanceof Error ? e.message.split("\n")[0]! : "Launch submit failed");
+      if (!(e instanceof NotSentError)) throw e;
     }
   }
-
-  throw new Error(
-    errors[0] ||
-      "B20 launch failed — reconnect wallet, ensure ≥0.0001 ETH on Base, and retry with a new salt"
-  );
+  hash ??= await sendViaEthSendTransaction(provider, from, call);
+  await assertTxVisibleOnBase(hash);
+  return waitForOnchainHash(hash);
 }
 
 export type SendAppTxOptions = {
@@ -668,7 +671,6 @@ export async function sendAppTransactions(
 
   const inMiniApp = Boolean(await detectMiniAppConnType());
   const preferSendCalls = prefersWalletSendCalls(connType, inMiniApp);
-  const trySponsored = preferSendCalls && net.chainId === 8453 && supportsPaymaster(connType, inMiniApp);
   const atomicBatch = options?.atomicBatch !== false;
 
   const { preflight, main } = partitionB20PreflightCalls(batch);
@@ -722,25 +724,7 @@ export async function sendAppTransactions(
     });
   }
 
-  const stripSuffix = workBatch.some(isPreservedCalldataCall);
-
-  if (trySponsored || preferSendCalls) {
-    try {
-      return await sendWalletCallsWithPaymasterFallback(
-        provider,
-        from,
-        workBatch,
-        batchCanTryPaymaster(workBatch),
-        stripSuffix,
-        net
-      );
-    } catch (e) {
-      if (isUserRejection(e)) throw e;
-      return sendViaEthSendTransaction(provider, from, workBatch[0]!);
-    }
-  }
-
-  return sendViaEthSendTransaction(provider, from, workBatch[0]!);
+  return sendSingleCall(provider, from, workBatch[0]!, { preferSendCalls, net });
 }
 
 /** Sends an app contract call — sponsored via paymaster in Base App / Coinbase Wallet. */
