@@ -466,9 +466,7 @@ export function useAppTransactions({
               ? "Token already exists — change name/symbol and retry"
               : msg.includes("FeatureNotActivated")
                 ? "B20 is not activated on Base mainnet yet"
-                : msg.includes("not confirmed") || msg.includes("not broadcast")
-                  ? "Launch not confirmed — approve the tx in your wallet, keep the tab open, ensure ≥0.0001 ETH on Base, and retry with a new salt"
-                  : msg;
+                : msg;
         if (!friendly.toLowerCase().includes("reject")) {
           showToast(`❌ ${friendly}`, "");
         }
