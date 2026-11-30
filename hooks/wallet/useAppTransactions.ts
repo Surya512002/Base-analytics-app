@@ -673,7 +673,9 @@ export function useAppTransactions({
                   : uniPath
                     ? encodeExactInputMultiHop({ path: uniPath, recipient, amountIn: buySwapAmount, amountOutMinimum: minOut })
                     : encodeExactInputSingle({ tokenIn: weth, tokenOut: token, recipient, amountIn: buySwapAmount, amountOutMinimum: minOut, fee: uniFee });
-            calls.push(buildContractCall(router, swapData, payIsNative ? buySwapAmount : BigInt(0)));
+            const swapCall = buildContractCall(router, swapData, payIsNative ? buySwapAmount : BigInt(0));
+            // Paid in ETH with the user named as recipient, so it may share one Multicall3 tx with the ETH fees.
+            calls.push(payIsNative ? { ...swapCall, anyCaller: true } : swapCall);
             if (!isAggregator && swapFee > BigInt(0)) {
               pushFeeSplitCalls(calls, swapFee, {
                 native: payIsNative,

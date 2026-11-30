@@ -630,7 +630,10 @@ export type SendAppTxOptions = {
    * Prefer leaving this unset — companion is required for builder attribution on creates.
    */
   skipBuilderCompanion?: boolean;
-  /** When true (default), approve + swap + fee transfers run in one wallet_sendCalls batch. */
+  /**
+   * When true (default), approve + swap + fee transfers run in one wallet_sendCalls batch. Browser
+   * wallets sign each call, except a group of `anyCaller` calls, which goes through Multicall3.
+   */
   atomicBatch?: boolean;
   /** Target chain id for transaction execution (8453 for Base Mainnet, 84532 for Base Sepolia) */
   targetChainId?: 8453 | 84532;
