@@ -13,8 +13,9 @@ import {
 import type { OnChainPlan } from "@/src/lib/limitOrders/types";
 import { PRICE_DECIMALS } from "@/src/lib/limitOrders/orderMath";
 import type { MarketState } from "@/src/lib/limitOrders/useLimitOrders";
-import PlanRulesEditor, { type PlanRulesContext } from "./PlanRulesEditor";
-import { PLAN_RULES_ENABLED } from "@/lib/plans/hold-client";
+import type { PlanRulesContext } from "./PlanRulesEditor";
+import PlanSchedule from "./PlanSchedule";
+import EarnWithThis from "@/components/stocks/EarnWithThis";
 import { PlanProgressLine, PlansSummaryCard, usePlanHistory } from "./PlanProgress";
 import { planProgress, summarize, type PlanState } from "@/limit-orders/shared/planHistory";
 import { priceText } from "@/src/lib/limitOrders/priceBasis";
@@ -64,25 +65,26 @@ export default function MyPlansPanel({
     return { plan, progress: planProgress(plan, history.fills, decimals), priceNow, decimals };
   });
   const progressById = new Map(rows.map((r) => [r.plan.id, r]));
+  // Stocks this wallet's recurring buys have actually delivered.
+  const boughtSymbols = [
+    ...new Set(
+      plans.flatMap((p) => {
+        const symbol = getMarket(p.stockToken)?.symbol;
+        return !p.isSell && symbol && (progressById.get(p.id.toString())?.progress.runsDone ?? 0) > 0 ? [symbol] : [];
+      })
+    ),
+  ];
 
   const formatInterval = (sec: number) => {
+    // Timed plans use an interval up to 2 hours short of whole days, so the chosen time sets each run.
+    const days = Math.ceil(sec / 86400);
+    if (days >= 1 && days * 86400 - sec <= 7200) sec = days * 86400;
     if (sec === 3600) return "1 hour";
     if (sec === 86400) return "1 day";
     if (sec === 604800) return "1 week";
     if (sec % 86400 === 0) return `${sec / 86400} days`;
     if (sec % 3600 === 0) return `${sec / 3600} hours`;
     return `${sec}s`;
-  };
-
-  const formatNextTime = (timestamp: number) => {
-    if (timestamp === 0) return "Due now";
-    const now = currentTimeSec;
-    if (timestamp <= now) return "Due now (awaiting keeper)";
-    const diff = timestamp - now;
-    if (diff < 60) return "in < 1 min";
-    if (diff < 3600) return `in ${Math.floor(diff / 60)} min`;
-    if (diff < 86400) return `in ${(diff / 3600).toFixed(1)} hrs`;
-    return `in ${(diff / 86400).toFixed(1)} days`;
   };
 
   const handleCancel = async (id: bigint) => {
@@ -104,6 +106,7 @@ export default function MyPlansPanel({
       </div>
 
       {plans.length > 0 && <PlansSummaryCard summary={summarize(rows)} history={history} />}
+      <EarnWithThis symbols={boughtSymbols} />
 
       <div className="space-y-2.5">
         {plans.length === 0 ? (
@@ -220,17 +223,17 @@ export default function MyPlansPanel({
                   />
                 )}
 
-                {/* Schedule & Timing status */}
                 {isOpen && (
-                  <div className="flex items-center justify-between text-[11px] px-2.5 py-1.5 rounded-xl bg-[var(--surface-2)] text-[var(--ink-muted)]">
-                    <span className="flex items-center gap-1">
-                      <Clock size={12} /> Next {p.isSell ? "sale" : "buy"}: {formatNextTime(p.nextTime)}
-                    </span>
-                    <span>Runs left: {p.remaining}</span>
-                  </div>
+                  <PlanSchedule
+                    planId={p.id.toString()}
+                    stockToken={p.stockToken}
+                    nextTime={p.nextTime}
+                    remaining={p.remaining}
+                    isSell={p.isSell}
+                    nowSec={currentTimeSec}
+                    ctx={rulesCtx ?? undefined}
+                  />
                 )}
-
-                {isOpen && rulesCtx && PLAN_RULES_ENABLED && <PlanRulesEditor planId={p.id.toString()} ctx={rulesCtx} />}
 
                 {/* Action: Cancel plan */}
                 {isOpen && (

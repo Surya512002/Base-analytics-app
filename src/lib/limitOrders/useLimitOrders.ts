@@ -41,6 +41,9 @@ import { groupOrders } from "./bracketGrouping";
 import { mapOrderError } from "./errorMapper";
 import { signMessageWithWallet } from "@/lib/auth/siwe-client";
 import { saveFirstBuyHold } from "@/lib/plans/hold-client";
+import { savePlanRules } from "@/lib/plans/rules-client";
+import { createdPlanId } from "./createdPlanId";
+import type { PlanRules } from "@/limit-orders/shared/planRules";
 
 const ERC20_ABI = parseAbi([
   "function balanceOf(address account) external view returns (uint256)",
@@ -942,6 +945,34 @@ export function useLimitOrders(app: WalletAppState) {
   );
 
   /**
+   * Save the same rules on the plans these create transactions made, one signature each (no gas). Waits
+   * for each transaction, because a browser wallet returns before the plan exists. Anything that cannot
+   * be confirmed, is declined or fails to save is returned in `failed`, never skipped silently.
+   */
+  const setRulesOnCreatedPlans = useCallback(
+    async (txHashes: readonly string[], rules: PlanRules): Promise<{ saved: string[]; failed: string[] }> => {
+      const saved: string[] = [];
+      const failed: string[] = [];
+      if (!walletAddress || !config.orderBook) return { saved, failed: [...txHashes] };
+      const chain = chainId === 84532 ? 84532 : 8453;
+      const client = chain === 84532 ? createPublicClient({ chain: baseSepolia, transport: http() }) : publicClient;
+      for (const hash of txHashes) {
+        try {
+          const receipt = await client.waitForTransactionReceipt({ hash: hash as `0x${string}`, timeout: 90_000 });
+          const planId = createdPlanId(receipt.logs, config.orderBook, walletAddress);
+          if (planId === null) throw new Error("No plan in this transaction");
+          await savePlanRules({ chainId: chain, orderBook: config.orderBook, planId, rules, sign: signMessage });
+          saved.push(hash);
+        } catch {
+          failed.push(hash);
+        }
+      }
+      return { saved, failed };
+    },
+    [chainId, config.orderBook, publicClient, signMessage, walletAddress]
+  );
+
+  /**
    * Ask the keeper to wait before the first run of plans about to be created, so their rules can be set
    * first. One signed message, no gas. Returns false (and says why) if it could not be saved.
    */
@@ -1023,6 +1054,7 @@ export function useLimitOrders(app: WalletAppState) {
     createDcaSell,
     signMessage,
     holdNewPlans,
+    setRulesOnCreatedPlans,
     placeOrderBatch,
     placeBuyWithExits,
     cancelOrdersBatch,

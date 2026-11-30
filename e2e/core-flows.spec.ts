@@ -159,7 +159,7 @@ test.describe("Core App User Flows", () => {
     await expect(navTab).toBeVisible({ timeout: 15_000 });
     await navTab.click();
     await expect(page.getByText(/Stock NAV Tracker/i).first()).toBeVisible({ timeout: 10_000 });
-    await expect(page.getByText(/Market Open|Market Closed/i).first()).toBeVisible({ timeout: 10_000 });
+    await expect(page.getByText(/Market Open|Market Closed|Pre-market|After Hours|Overnight Session/i).first()).toBeVisible({ timeout: 10_000 });
     await expect(page.getByText(/Chainlink price/i).first()).toBeVisible({ timeout: 10_000 });
   });
 

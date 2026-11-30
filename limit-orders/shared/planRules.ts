@@ -7,6 +7,12 @@
 
 export type RefDays = 7 | 30;
 
+/** The two buy times the app offers, in minutes after midnight US Eastern. Both avoid the first and keep inside regular hours. */
+export const BUY_WINDOWS = {
+  open: { startMin: 585, endMin: 615 },
+  close: { startMin: 930, endMin: 960 },
+} as const;
+
 export interface PlanRules {
   v: 1;
   /** Days of the week the plan may run, 0 = Sunday ... 6 = Saturday, in US Eastern time (the stock market's clock). */

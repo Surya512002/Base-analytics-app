@@ -5,6 +5,7 @@ import { formatUnits } from "viem";
 import { AlertTriangle, CalendarClock, Check, Loader2, Plus, ShoppingBasket, X } from "lucide-react";
 import TokenLogo from "@/components/ui/TokenLogo";
 import StockRiskModal from "@/components/compliance/StockRiskModal";
+import EarnWithThis from "@/components/stocks/EarnWithThis";
 import { useCompliance } from "@/hooks/useCompliance";
 import { signedPct, useStockReturns } from "@/hooks/useStockReturns";
 import type { WalletAppState } from "@/hooks/useWalletApp";
@@ -37,6 +38,7 @@ export default function BasketBuyNow({ app, onConnectWallet, onRepeat }: { app: 
   const [slippage, setSlippage] = useState(0.5);
   const [accepted, setAccepted] = useState(false);
   const [bought, setBought] = useState(0);
+  const [boughtSymbols, setBoughtSymbols] = useState<string[]>([]);
   const [tick, setTick] = useState(0);
   const compliance = useCompliance();
 
@@ -95,6 +97,7 @@ export default function BasketBuyNow({ app, onConnectWallet, onRepeat }: { app: 
       })),
     });
     if (ok) {
+      setBoughtSymbols(rows.map((r) => r.symbol));
       setBought((n) => n + 1);
       setTick((n) => n + 1);
     }
@@ -257,6 +260,7 @@ export default function BasketBuyNow({ app, onConnectWallet, onRepeat }: { app: 
             <Check size={15} aria-hidden /> Bought. You can buy again any time.
           </p>
         )}
+        <EarnWithThis symbols={boughtSymbols} />
         <p className="text-[13px] text-[var(--ink-muted)]">
           0.25% fee. All stocks are bought together or not at all. Smart wallets confirm once; browser wallets such as MetaMask confirm twice (an approval, then the purchase). Some stocks aren&apos;t available in every region. Not investment advice.
         </p>

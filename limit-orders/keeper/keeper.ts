@@ -22,6 +22,7 @@ import { privateKeyToAccount } from "viem/accounts";
 import { base, baseSepolia, hardhat } from "viem/chains";
 import { orderBookAbi } from "../shared/abi";
 import { builderDataSuffix } from "../shared/builderCode";
+import { stockMarketWait } from "../shared/marketCalendar";
 import { createRulesFilter, type Fetched } from "./rulesFilter";
 import "../shared/loadEnv";
 
@@ -250,16 +251,25 @@ async function handleOrder(id: bigint, o: OrderTuple): Promise<void> {
   }
 }
 
+const marketWaitLogged = new Map<bigint, string>();
+
 async function handlePlan(id: bigint): Promise<void> {
   const key = `p${id}`;
   if (backedOff(key)) return;
+  const plan = openPlans.get(id);
+  if (!plan) return;
+  // Stock plans never run while the exchange is shut, whatever the owner's rules say (or if they cannot be read).
+  const closed = stockMarketWait(CHAIN.id, plan.stockToken, new Date());
+  if (closed) {
+    if (marketWaitLogged.get(id) !== closed) log(`plan ${id}: waiting, ${closed}`);
+    marketWaitLogged.set(id, closed);
+    return;
+  }
+  marketWaitLogged.delete(id);
   const due = await publicClient.readContract({ address: ORDER_BOOK, abi: orderBookAbi, functionName: "canExecuteDca", args: [id] });
   if (!due) return;
-  const plan = openPlans.get(id);
-  if (plan) {
-    const decision = await rulesFilter.check(String(id), { owner: plan.owner, stockToken: plan.stockToken });
-    if (!decision.run) return; // the owner's rules say wait; the run stays due and is checked again next poll
-  }
+  const decision = await rulesFilter.check(String(id), { owner: plan.owner, stockToken: plan.stockToken });
+  if (!decision.run) return; // the owner's rules say wait; the run stays due and is checked again next poll
   log(`plan ${id}: run due, executing`);
   await run(`plan ${id}`, key, "executeDca", id);
   // the next refresh() picks up the new state (remaining / completed)

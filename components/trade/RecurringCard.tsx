@@ -266,7 +266,7 @@ export default function RecurringCard({ limitOrders, stockAddress, onConnectWall
         {summary && (
           <div className="space-y-1.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-2)] p-3 text-xs">
             <p className="leading-relaxed text-[var(--ink)]">{summary}</p>
-            <p className="text-[var(--ink-muted)]">First run right away, last on {new Date(schedule.lastRun * 1000).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" })}.</p>
+            <p className="text-[var(--ink-muted)]">First run when the market is open, last about {new Date(schedule.lastRun * 1000).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" })}.</p>
           </div>
         )}
 

@@ -8,8 +8,20 @@ run-up. The keeper applies them before it sends a run.
 
 A rule can only make a due run **wait**. It cannot change an amount, a fee, a destination, or speed a run
 up. The plan's money, price ceiling and cancel button stay on-chain and are untouched. The contract
-still enforces its own timing (the interval) and a fresh price feed, so nothing runs on weekends
-whatever the rules say.
+still enforces its own timing (the interval) and a price no older than the market's limit (25 hours for
+stocks). That limit alone allows a buy at an old price on a weekend or holiday, so the keeper also holds
+every stock plan outside regular US market hours, with or without rules
+(`limit-orders/shared/marketCalendar.ts`, mainnet only). The calendar covers 2026 and 2027; add later
+years before 2028 or stock plans stop running.
+
+## Buy time ("When should it buy?")
+
+The Auto-invest basket offers "After the open" (9:45 to 10:15 ET) and "Before the close" (15:30 to
+16:00 ET), with an optional Monday or Friday for weekly or longer plans. These are ordinary signed rules.
+A timed plan's on-chain interval is 2 hours short of the chosen one, so the window sets each run and a US
+clock change cannot skip a week. The app signs a hold first, then saves the rules once each create
+transaction confirms. If saving fails the user is told; after the hold runs out that plan buys in any open
+market hour.
 
 ## How it works
 
