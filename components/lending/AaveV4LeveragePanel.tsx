@@ -11,7 +11,7 @@ import { finalizeAppTransactionBatch } from "@/lib/utils/tx";
 import { sendAppTransactions } from "@/lib/utils/send-app-tx";
 import { quoteSwapExactIn } from "@/lib/launchpad/uniswap";
 import { AAVE_V4_RESERVES, AAVE_V4_SPOKE } from "@/lib/lending/aave-v4/constants";
-import { borrowPower, MIN_HEALTH_FACTOR } from "@/lib/lending/aave-v4/math";
+import { borrowPower, MIN_HEALTH_FACTOR, coveringRiskPremium, withRiskPremium } from "@/lib/lending/aave-v4/math";
 import {
   LEVERAGE_SLIPPAGE_BPS,
   MAX_BUY_PREMIUM_PCT,
@@ -140,7 +140,13 @@ export default function AaveV4LeveragePanel({
   const plan = common && quoted ? planLeverage({ ...common, targetLeverage: effTarget, buyPriceUsd: quoted.buyPrice }) : null;
   const tooExpensive = !!(quoted && stock && premiumTooHigh(quoted.avgPrice, stock.priceUsd));
   const premiumPct = quoted && stock ? (quoted.avgPrice / stock.priceUsd - 1) * 100 : 0;
-  const yearlyInterest = plan && v4.overview ? plan.debtUsd * (v4.overview.usdc.borrowApr / 100) : 0;
+  // Everything locked after the plan: other stocks already there, plus this one.
+  const premiumLines = [
+    ...(position?.collateral ?? []).filter((c) => c.symbol !== stock?.symbol).map((c) => ({ usd: c.usd, collateralFactor: c.collateralFactor, on: c.collateralOn, riskPremium: v4.overview?.stocks.find((s) => s.symbol === c.symbol)?.riskPremium })),
+    { usd: plan?.collateralUsd ?? 0, collateralFactor: stock?.collateralFactor ?? 0, on: true, riskPremium: stock?.riskPremium },
+  ];
+  const borrowRate = plan && v4.overview ? withRiskPremium(v4.overview.usdc.borrowApr, coveringRiskPremium(premiumLines, plan.debtUsd)) : 0;
+  const yearlyInterest = plan ? plan.debtUsd * (borrowRate / 100) : 0;
   const notEnoughStock = startTokens > walletTokens + 1e-9;
   const canRun = !!(plan && plan.steps.length > 0 && !tooExpensive && !notEnoughStock && ack && isSmartWallet && !restricted && stock && !stock.paused && !stock.frozen && v4.overview?.usdc.borrowable);
 
@@ -304,7 +310,7 @@ export default function AaveV4LeveragePanel({
             <Row k="Health factor after" v={plan.healthFactor != null ? plan.healthFactor.toFixed(2) : "—"} />
             <Row k={`${option.stockSymbol} liquidation price`} v={plan.liquidationPrice != null ? `${usd(plan.liquidationPrice)} (down ${plan.dropToLiquidationPct?.toFixed(0)}%)` : "—"} />
             <Row k="Cost of buying" v={`${usd(plan.buyCostUsd)} (${plan.buyPremiumPct.toFixed(2)}%)`} />
-            <Row k="Borrow cost per year" v={`${usd(yearlyInterest)} at ${v4.overview?.usdc.borrowApr.toFixed(2)}%`} />
+            <Row k="Borrow cost per year" v={`${usd(yearlyInterest)} at ${borrowRate.toFixed(2)}%`} />
             <Row k="Rounds in one confirmation" v={`${plan.steps.length}`} />
             {plan.limitedBy !== "target" && (
               <p className="pt-1 text-[11px] text-amber-500">

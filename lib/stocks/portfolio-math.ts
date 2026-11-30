@@ -9,6 +9,43 @@ export interface StockHolding {
   valueUsd: number;
 }
 
+export interface HeldStock {
+  symbol: string;
+  address: `0x${string}`;
+  /** Tokens in the wallet: the most that can be sold. */
+  balance: number;
+  valueUsd: number;
+  price: number | null;
+  decimals: number;
+}
+
+/** A stock the lending market accepts, with both balances from one chain read. */
+export interface MarketStock {
+  symbol: string;
+  address: `0x${string}`;
+  decimals: number;
+  walletTokens: number;
+  lockedTokens: number;
+  priceUsd: number;
+}
+
+/**
+ * Wallet stocks plus those locked as loan security, so a locked stock still counts as owned. For stocks
+ * the market accepts, the wallet balance comes from the same read as the locked one: nothing counts twice.
+ */
+export function withLocked(wallet: readonly HeldStock[], market: readonly MarketStock[]): Array<HeldStock & { walletUsd: number; lockedTokens: number }> {
+  const known = new Set(market.map((m) => m.symbol));
+  const others = wallet.filter((w) => !known.has(w.symbol)).map((w) => ({ ...w, walletUsd: w.valueUsd, lockedTokens: 0 }));
+  const accepted = market
+    .filter((m) => m.walletTokens + m.lockedTokens > 0)
+    .map((m) => {
+      const seen = wallet.find((w) => w.symbol === m.symbol);
+      const price = seen?.price && seen.price > 0 ? seen.price : m.priceUsd;
+      return { symbol: m.symbol, address: m.address, decimals: m.decimals, price, balance: m.walletTokens, lockedTokens: m.lockedTokens, walletUsd: m.walletTokens * price, valueUsd: (m.walletTokens + m.lockedTokens) * price };
+    });
+  return [...others, ...accepted];
+}
+
 /** Target mix: stock symbol to percent (all positive, adds up to 100). */
 export type Targets = Record<string, number>;
 
@@ -105,6 +142,8 @@ export interface RebalancePlan {
   balanced: boolean;
   /** Set when buys had to be shrunk because sells plus cash could not pay for them. */
   note?: string;
+  /** Stocks that should be sold but are (partly) locked, so not all of that sale is planned. */
+  lockedOut?: string[];
 }
 
 export interface RebalanceOptions {
@@ -116,6 +155,8 @@ export interface RebalanceOptions {
   extraCashUsd?: number;
   /** Stocks to trade even inside the band (for example, ones over an index's limit). */
   force?: readonly string[];
+  /** What is free to sell per stock, USD, when part of a holding is locked elsewhere. Missing: all of it. */
+  sellableUsd?: Record<string, number>;
 }
 
 const round2 = (n: number) => Math.round(n * 100) / 100;
@@ -135,13 +176,22 @@ export function planRebalance(holdings: StockHolding[], targets: Targets, opts: 
 
   const sells: TradeLeg[] = [];
   const buys: TradeLeg[] = [];
+  const lockedOut: string[] = [];
   for (const r of rows) {
     const delta = r.targetUsd - r.currentUsd; // positive = buy
     if (Math.abs(r.driftPts) < band && !opts.force?.includes(r.symbol) && !(cash > 0 && delta > 0)) continue;
     if (Math.abs(delta) < minTrade) continue;
-    if (delta < 0) sells.push({ symbol: r.symbol, usd: round2(Math.min(-delta, r.currentUsd)) });
-    else buys.push({ symbol: r.symbol, usd: round2(delta) });
+    if (delta > 0) {
+      buys.push({ symbol: r.symbol, usd: round2(delta) });
+      continue;
+    }
+    const wanted = Math.min(-delta, r.currentUsd);
+    const free = opts.sellableUsd?.[r.symbol] ?? wanted;
+    if (free < wanted - 0.005) lockedOut.push(r.symbol);
+    const usd = round2(Math.min(wanted, free));
+    if (usd >= minTrade) sells.push({ symbol: r.symbol, usd });
   }
+  const locked = lockedOut.length > 0 ? { lockedOut } : {};
   const proceeds = sells.reduce((s, l) => s + l.usd, 0) + cash;
   const wanted = buys.reduce((s, l) => s + l.usd, 0);
   let note: string | undefined;
@@ -151,8 +201,8 @@ export function planRebalance(holdings: StockHolding[], targets: Targets, opts: 
     finalBuys = buys.map((l) => ({ symbol: l.symbol, usd: round2(l.usd * k) })).filter((l) => l.usd >= minTrade);
     note = "Buys were reduced to what the sells and your extra cash can pay for.";
   }
-  if (sells.length === 0 && finalBuys.length === 0) return { ...empty, maxDriftPts };
-  return { sells, buys: finalBuys, totalUsd, maxDriftPts, balanced: false, note };
+  if (sells.length === 0 && finalBuys.length === 0) return { ...empty, ...locked };
+  return { sells, buys: finalBuys, totalUsd, maxDriftPts, balanced: false, note, ...locked };
 }
 
 /** Buy-and-hold return of a mix: each stock's period return weighted by its target share. Skips stocks without data. */

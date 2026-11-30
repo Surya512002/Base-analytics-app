@@ -44,14 +44,16 @@ export async function readBorrowAccount(user: Address, overview: AaveV4Overview)
 
 /** Live market figures plus the wallet's side of them; `account` is null until read. */
 export function useIndexBorrow(user: string | null) {
-  const { overview } = useAaveV4(true);
-  const [account, setAccount] = useState<BorrowAccount | null>(null);
+  const market = useAaveV4(Boolean(user));
+  const { overview } = market;
+  // Kept with the wallet it was read for, so switching wallets never shows the previous one's stocks.
+  const [read, setRead] = useState<{ user: string; account: BorrowAccount } | null>(null);
   const [failed, setFailed] = useState(false);
   const refresh = useCallback(async () => {
     if (!user || !overview) return null;
     try {
       const next = await readBorrowAccount(user as Address, overview);
-      setAccount(next);
+      setRead({ user, account: next });
       setFailed(false);
       return next;
     } catch {
@@ -62,5 +64,6 @@ export function useIndexBorrow(user: string | null) {
   useEffect(() => {
     void refresh();
   }, [refresh]);
-  return { overview, account, failed, refresh };
+  const account = read && read.user === user ? read.account : null;
+  return { overview, account, failed: failed || (!overview && market.failed), refresh };
 }

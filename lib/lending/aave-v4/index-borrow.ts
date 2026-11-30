@@ -6,15 +6,15 @@ import { encodeFunctionData, parseAbi } from "viem";
 import { buildContractCall, type ContractCall } from "@/lib/utils/tx";
 import { buildAaveV4BorrowUsdc, buildAaveV4RepayUsdc, buildAaveV4SupplyCollateral, buildAaveV4Withdraw } from "./calls";
 import { AAVE_V4_SPOKE } from "./constants";
-import { SAFE_HEALTH_FACTOR, borrowPower, healthFactor, maxBorrowUsd } from "./math";
+import { SAFE_HEALTH_FACTOR, borrowPower, healthFactor, maxBorrowUsd, type CollateralLine } from "./math";
+
+export type { CollateralLine };
 
 /** The suggested loan keeps the health factor here: stocks could halve before any are sold. */
 export const CAREFUL_HEALTH_FACTOR = 2;
 /** Smaller loans aren't worth the network fee. */
 export const MIN_BORROW_USD = 1;
 export const STRESS_DROPS_PCT = [10, 20, 30, 50] as const;
-
-export type CollateralLine = { usd: number; collateralFactor: number; on: boolean };
 
 export type BorrowPreview = {
   /** Value of everything locked once the plan runs. */

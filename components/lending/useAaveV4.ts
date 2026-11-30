@@ -13,6 +13,7 @@ export function useAaveV4(enabled: boolean, user?: string | null) {
   const [overview, setOverview] = useState<AaveV4Overview | null>(null);
   const [position, setPosition] = useState<AaveV4Position | null>(null);
   const [loading, setLoading] = useState(false);
+  const [failed, setFailed] = useState(false);
 
   const load = useCallback(async () => {
     if (!enabled) return;
@@ -21,9 +22,10 @@ export function useAaveV4(enabled: boolean, user?: string | null) {
       const client = createBasePublicClient() as unknown as PublicClient;
       const o = await readAaveV4Overview(client);
       setOverview(o);
+      setFailed(false);
       setPosition(user && /^0x[0-9a-fA-F]{40}$/.test(user) ? await readAaveV4Position(client, user as `0x${string}`, o) : null);
     } catch {
-      /* keep the last good numbers; the drawer still works without them */
+      setFailed(true); // keep the last good numbers; the drawer still works without them
     } finally {
       setLoading(false);
     }
@@ -36,5 +38,5 @@ export function useAaveV4(enabled: boolean, user?: string | null) {
     return () => clearInterval(id);
   }, [enabled, load]);
 
-  return { overview, position, loading, refresh: load };
+  return { overview, position, loading, failed, refresh: load };
 }

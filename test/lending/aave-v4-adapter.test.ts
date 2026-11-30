@@ -33,9 +33,9 @@ describe("Aave V4 discovery adapter", () => {
     expect(nvda.riskFlags).toEqual(["COLLATERAL_ONLY"]);
   });
 
-  it("adds a collateral's risk premium to its borrow rate and flags a full supply cap", async () => {
+  it("raises the borrow rate by a collateral's risk premium and flags a full supply cap", async () => {
     const spcx = (await aaveV4Adapter.discoverMarkets(8453))[1];
-    expect(spcx.borrowApr).toBe(13.39);
+    expect(spcx.borrowApr).toBe(3.73); // 3.39 × 1.10
     expect(spcx.riskFlags).toContain("RISK_PREMIUM");
     expect(spcx.riskFlags).toContain("SUPPLY_CAP_REACHED");
     expect(spcx.canSupply).toBe(false);

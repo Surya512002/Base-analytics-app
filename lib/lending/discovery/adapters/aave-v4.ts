@@ -1,3 +1,4 @@
+import { withRiskPremium } from "@/lib/lending/aave-v4/math";
 import { createPublicClient, http, type PublicClient } from "viem";
 import { base } from "viem/chains";
 import type { DiscoveryAdapter, NormalizedMarket } from "../types";
@@ -20,7 +21,7 @@ export const aaveV4Adapter: DiscoveryAdapter = {
     return stocks.map((s) => {
       const full = s.capUsedPct >= 100;
       const live = !s.paused && !s.frozen;
-      const loanApr = usdc.borrowApr + s.riskPremium; // this collateral's risk premium is added to the base rate
+      const loanApr = withRiskPremium(usdc.borrowApr, s.riskPremium); // the rate when this stock alone secures the loan
       const loan = { symbol: "USDC", name: "USD Coin", address: AAVE_V4_RESERVES.USDC.address, decimals: 6, isStock: false };
       return {
         protocol: "aave_v4",
