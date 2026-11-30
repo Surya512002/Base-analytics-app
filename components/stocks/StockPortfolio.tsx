@@ -5,6 +5,8 @@ import Link from "next/link";
 import { Loader2, PieChart, Plus, RefreshCw, Scale, Trash2, TrendingUp, Wallet } from "lucide-react";
 import { useWalletHoldings } from "@/hooks/useWalletHoldings";
 import ShareCount from "@/components/stocks/ShareCount";
+import IndexBorrowCard from "@/components/stocks/IndexBorrowCard";
+import type { ConnectionType } from "@/lib/types/wallet";
 import { BASE_OFFICIAL_STOCKS } from "@/lib/stocks/base-verified";
 import { buildSwapLink } from "@/lib/swap/swap-link";
 import { USDC_BASE } from "@/lib/utils/voucher";
@@ -80,8 +82,11 @@ export default function StockPortfolio({
   rows,
   onOpenStock,
   onSwap,
+  connType = null,
 }: {
   walletAddress: string | null;
+  /** How the wallet is connected, for borrowing. */
+  connType?: ConnectionType | null;
   onRequestConnect?: () => void;
   rows: AssetMarketRow[];
   onOpenStock: (symbol: string) => void;
@@ -550,6 +555,8 @@ export default function StockPortfolio({
           )}
         </div>
       )}
+
+      <IndexBorrowCard walletAddress={walletAddress} connType={connType} preferred={targets ? Object.keys(targets) : null} />
     </section>
   );
 }

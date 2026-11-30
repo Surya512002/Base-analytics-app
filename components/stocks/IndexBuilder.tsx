@@ -7,6 +7,7 @@ import { AlertTriangle, Check, Copy, Info, Layers, Loader2, Plus, Share2, X } fr
 import TokenLogo from "@/components/ui/TokenLogo";
 import StockRiskModal from "@/components/compliance/StockRiskModal";
 import ShareCount from "@/components/stocks/ShareCount";
+import IndexBorrowPreview from "@/components/stocks/IndexBorrowPreview";
 import { BASKETS } from "@/components/stocks/basket-math";
 import { useCompliance } from "@/hooks/useCompliance";
 import { STOCK_DECIMALS, useBasketQuotes, useUsdcBalance } from "@/hooks/useBasketQuotes";
@@ -379,6 +380,8 @@ export default function IndexBuilder({ app, onConnectWallet }: { app: WalletAppS
             Fit the weights to my rules
           </button>
         )}
+
+        {!restricted && rulesUsable && <IndexBorrowPreview weights={weights} totalUsd={totalNum} />}
 
         {risky.length > 0 && (
           <label className="flex items-start gap-2 rounded-2xl border border-[var(--danger-text)] p-3 text-[13px] font-bold text-[var(--ink)]">

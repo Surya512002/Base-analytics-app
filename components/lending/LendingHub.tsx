@@ -870,6 +870,7 @@ export default function LendingHub({
             onRequestConnect={onRequestConnect}
             rows={stockRows}
             onSwap={app.handleTokenSwap}
+            connType={app.connType}
             onOpenStock={(symbol) => {
               setActiveTab("stocks");
               setSelectedStockSymbol(symbol);
