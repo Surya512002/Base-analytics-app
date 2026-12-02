@@ -9,6 +9,12 @@ export function poolStatus(liquidityUsd: number): PoolStatus {
   return liquidityUsd >= THIN_POOL_USD ? "tradable" : liquidityUsd > 0 ? "low_liquidity" : "no_pool";
 }
 
+export const POOL_GROUP_TITLES: Record<PoolStatus, string> = {
+  tradable: "Ready to trade",
+  low_liquidity: "Thin liquidity: expect a worse price",
+  no_pool: "No pool yet",
+};
+
 /**
  * Deepest pool first, stocks without a pool at the bottom, ties left as they were. A search for an
  * exact symbol or ticker keeps that match on top even when it has no pool.
