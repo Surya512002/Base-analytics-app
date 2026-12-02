@@ -1,6 +1,6 @@
 import { describe, it, expect, vi } from "vitest";
 import { sendAppTransactions } from "@/lib/utils/send-app-tx";
-import { buildContractCall, STOCK_SWAP_GAS, withStockGasHint } from "@/lib/utils/tx";
+import { buildContractCall, MULTICALL3_ADDRESS, STOCK_SWAP_GAS, withStockGasHint, withStockGasPad } from "@/lib/utils/tx";
 import { encodeSlipstreamPathSwap, SLIPSTREAM_V2_ROUTER } from "@/lib/launchpad/slipstream";
 import { USDC_BASE } from "@/lib/launchpad/tokens-base";
 
@@ -49,9 +49,20 @@ describe("calls that move a tokenized stock", () => {
       await sendAppTransactions(conn, USER, [stockSwap], { provider });
       return sent;
     };
-    const browser = (await run("metamask")).find((s) => s.method === "eth_sendTransaction")!;
+    const browserSent = await run("metamask");
+    const sentBrowserCalls = browserSent.filter((s) => s.method === "eth_sendTransaction").length;
+    const browser = browserSent.find((s) => s.method === "eth_sendTransaction")!;
     expect(BigInt(browser.params[0].gas)).toBe(STOCK_SWAP_GAS);
     const smart = (await run("coinbase")).find((s) => s.method === "wallet_sendCalls")!;
     expect(BigInt(smart.params[0].calls[0].gas)).toBe(STOCK_SWAP_GAS);
+    // A smart wallet ignores the limit, so the batch also carries a gas pad after the swap; a browser wallet does not.
+    expect(smart.params[0].calls).toHaveLength(2);
+    expect(smart.params[0].calls[1].to.toLowerCase()).toBe(MULTICALL3_ADDRESS.toLowerCase());
+    expect(sentBrowserCalls).toBe(1);
+  });
+
+  it("adds the gas pad only to batches that carry a stock call", () => {
+    expect(withStockGasPad([ethTransfer])).toHaveLength(1);
+    expect(withStockGasPad([usdcApprove, withStockGasHint(stockSwap)])).toHaveLength(3);
   });
 });

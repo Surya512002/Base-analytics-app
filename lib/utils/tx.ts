@@ -303,5 +303,29 @@ export function bundleCallsViaMulticall3(calls: ContractCall[]): ContractCall {
   return buildContractCall(MULTICALL3_ADDRESS, data, totalValue);
 }
 
+/**
+ * Smart wallets (Coinbase Smart Wallet, Base Account, mini apps) ignore a per-call gas limit: they size the
+ * batch as each call's own estimate plus ~2.6%, and the wrapper takes ~1.6% back, which leaves a stock swap
+ * just under the ~813k the stock token needs, so it fails with "IG" every time. A harmless last call that
+ * burns ~100k gas (20 ecrecover precompile calls through Multicall3, about $0.01 on Base) lifts that estimate
+ * well clear. It runs after the swap, so it cannot change the swap, and it is only added to batches that
+ * carry a stock call and go to a wallet that batches.
+ */
+const ECRECOVER_PRECOMPILE = "0x0000000000000000000000000000000000000001" as const;
+const GAS_PAD_CALLS = 20;
+
+export function withStockGasPad(calls: ContractCall[]): ContractCall[] {
+  if (!calls.some((c) => c.gas === STOCK_SWAP_GAS)) return calls;
+  const pad = buildContractCall(
+    MULTICALL3_ADDRESS,
+    encodeFunctionData({
+      abi: MULTICALL3_ABI,
+      functionName: "aggregate3Value",
+      args: [Array.from({ length: GAS_PAD_CALLS }, () => ({ target: ECRECOVER_PRECOMPILE, allowFailure: true, value: BigInt(0), callData: "0x" as Hex }))],
+    })
+  );
+  return [...calls, pad];
+}
+
 /** Active builder code — every app tx must include this attribution. */
 export { BUILDER_CODE };

@@ -11,6 +11,7 @@ import {
   assertBuilderAttribution,
   finalizeAppTransactionBatch,
   withStockGasHint,
+  withStockGasPad,
   canBundleViaMulticall3,
   bundleCallsViaMulticall3,
   hasBuilderSuffix,
@@ -291,7 +292,7 @@ async function sendViaWalletSendCalls(
   capabilities: Record<string, unknown>,
   net: Net = MAINNET
 ): Promise<string> {
-  const callPayload = prepareCallsForWalletSendCalls(calls).map((call) => {
+  const callPayload = prepareCallsForWalletSendCalls(withStockGasPad(calls)).map((call) => {
     const valueHex =
       call.value && call.value > BigInt(0)
         ? `0x${call.value.toString(16)}`
