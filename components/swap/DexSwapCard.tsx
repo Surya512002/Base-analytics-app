@@ -51,6 +51,7 @@ import {
 } from "@/lib/launchpad/dex-swap-params";
 import TokenSelectorModal from "./TokenSelectorModal";
 import type { TokenHolding } from "@/hooks/useWalletHoldings";
+import { tokenPriceUsd } from "@/lib/utils/pair-price";
 import { useCompliance } from "@/hooks/useCompliance";
 import StockRiskModal from "@/components/compliance/StockRiskModal";
 import { getTokenizedStockByAddress, getTokenizedStockBySymbol } from "@/lib/stocks/tokenized-stocks-registry";
@@ -301,11 +302,7 @@ export default function DexSwapCard({
     void fetchTokenPairs(from.address)
       .then((d) => {
         if (!alive) return;
-        const best = [...(d.pairs ?? [])].sort(
-          (a, b) => (b.liquidity?.usd ?? 0) - (a.liquidity?.usd ?? 0)
-        )[0];
-        const price = best?.priceUsd ? parseFloat(best.priceUsd) : NaN;
-        setFromTokenUsd(Number.isFinite(price) && price > 0 ? price : null);
+        setFromTokenUsd(tokenPriceUsd(d.pairs, from.address));
       })
       .catch(() => {
         if (alive) setFromTokenUsd(null);
@@ -324,11 +321,7 @@ export default function DexSwapCard({
     void fetchTokenPairs(route.pageToken.address)
       .then((d) => {
         if (!alive) return;
-        const best = [...(d.pairs ?? [])].sort(
-          (a, b) => (b.liquidity?.usd ?? 0) - (a.liquidity?.usd ?? 0)
-        )[0];
-        const price = best?.priceUsd ? parseFloat(best.priceUsd) : NaN;
-        setPageTokenUsd(Number.isFinite(price) && price > 0 ? price : null);
+        setPageTokenUsd(tokenPriceUsd(d.pairs, route.pageToken.address));
       })
       .catch(() => {
         if (alive) setPageTokenUsd(null);

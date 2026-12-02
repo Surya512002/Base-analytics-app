@@ -53,6 +53,7 @@ import {
   sanitizeTokenAmountInput,
 } from "@/lib/launchpad/token-amount";
 import { floorFor, rememberQuote, type ShownQuote } from "@/lib/swap/price-guard";
+import { tokenPriceUsd } from "@/lib/utils/pair-price";
 
 const ROUTE_OPTIONS: { id: LaunchDex; label: string }[] = [
   { id: "auto", label: "Auto" },
@@ -366,7 +367,8 @@ export default function TokenSwapPanel({
       )[0];
       setHasPool((d.pairs ?? []).some((p) => (p.liquidity?.usd ?? 0) > 0));
       setPoolLiquidityUsd(best?.liquidity?.usd ?? null);
-      if (best?.priceUsd) setPriceUsd(parseFloat(best.priceUsd));
+      const price = tokenPriceUsd(d.pairs, token.address);
+      if (price !== null) setPriceUsd(price);
     });
     return () => {
       alive = false;
@@ -388,11 +390,7 @@ export default function TokenSwapPanel({
     void fetchTokenPairs(effectiveCounter.address)
       .then((d) => {
         if (!alive) return;
-        const best = [...(d.pairs ?? [])].sort(
-          (a, b) => (b.liquidity?.usd ?? 0) - (a.liquidity?.usd ?? 0)
-        )[0];
-        const price = best?.priceUsd ? parseFloat(best.priceUsd) : NaN;
-        setCounterTokenUsd(Number.isFinite(price) && price > 0 ? price : null);
+        setCounterTokenUsd(tokenPriceUsd(d.pairs, effectiveCounter.address));
       })
       .catch(() => {
         if (alive) setCounterTokenUsd(null);

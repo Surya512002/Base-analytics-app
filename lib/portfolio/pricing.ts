@@ -4,6 +4,7 @@ import { TOKENIZED_STOCKS_REGISTRY } from "../stocks/tokenized-stocks-registry";
 import { fetchDexScreenerBatch, pickBestPair } from "../launchpad/dexscreener";
 import type { PriceSource } from "./types";
 import { fetchEthUsd } from "@/lib/prices/eth-usd";
+import { tokenPriceUsd } from "@/lib/utils/pair-price";
 
 const CHAINLINK_AGGREGATOR_ABI = parseAbi([
   "function latestRoundData() external view returns (uint80 roundId, int256 answer, uint256 startedAt, uint256 updatedAt, uint80 answeredInRound)",
@@ -207,7 +208,8 @@ export async function batchPriceTokens(
 
           // If token not yet priced, set price from DexScreener if liquidity passes threshold ($500)
           if (existing?.priceUsd == null && best?.priceUsd && liquidity >= 500) {
-            const price = parseFloat(best.priceUsd);
+            // The deepest pair can have this token as its quote, and then its priceUsd is another token's.
+            const price = tokenPriceUsd(pairs, lower) ?? NaN;
             if (price > 0 && Number.isFinite(price)) {
               results.set(lower, {
                 priceUsd: price,

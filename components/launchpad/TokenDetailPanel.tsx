@@ -53,6 +53,8 @@ import {
   timeAgo,
 } from "@/lib/launchpad/format";
 
+import { tokenPriceUsd } from "@/lib/utils/pair-price";
+
 type Tab = "swap" | "chart" | "transactions" | "holders" | "info";
 
 function pickBestPair(pairs: TokenPairStats[]): TokenPairStats | null {
@@ -142,7 +144,7 @@ export default function TokenDetailPanel({
   }, [token.address]);
 
   const best = useMemo(() => pickBestPair(pairs), [pairs]);
-  const priceUsd = best?.priceUsd ? parseFloat(best.priceUsd) : undefined;
+  const priceUsd = tokenPriceUsd(pairs, token.address) ?? undefined;
   const priceEth = best?.priceNative ? parseFloat(best.priceNative) : undefined;
   const mc = (best?.marketCap ?? best?.fdv) || undefined;
   const supply = parseSupplyCap(token.supplyCap);
