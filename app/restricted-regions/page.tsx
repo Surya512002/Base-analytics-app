@@ -36,7 +36,7 @@ export default function RestrictedRegionsPage() {
           </h1>
 
           <p className="text-sm text-[var(--ink-muted)] leading-relaxed max-w-2xl">
-            Tokenized stock features (such as AMM trading, lending collateral, stock-paired token launches, and stock vouchers) are restricted for users located in or residents of certain jurisdictions based on applicable regulatory requirements and issuer terms.
+            The United States is blocked from the entire app. For other restricted jurisdictions, tokenized stock features (such as AMM trading, lending collateral, stock-paired token launches, and stock vouchers) are restricted for users located in or residents of those jurisdictions based on applicable regulatory requirements and issuer terms.
           </p>
         </div>
 
@@ -49,7 +49,7 @@ export default function RestrictedRegionsPage() {
             </h2>
           </div>
           <p className="text-xs text-[var(--ink-muted)] leading-relaxed">
-            Our platform operates under a strict <strong>Exit-Only policy</strong>. Even if your region is restricted or a feature is switched off:
+            Outside the United States, our platform operates under a strict <strong>Exit-Only policy</strong>. Even if your region is restricted or a feature is switched off:
           </p>
           <ul className="text-xs text-[var(--ink)] space-y-1.5 list-disc pl-5">
             <li>You can always <strong>withdraw</strong> deposited collateral or supply from lending protocols.</li>
