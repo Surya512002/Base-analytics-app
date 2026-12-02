@@ -10,6 +10,7 @@ import {
   isPreservedCalldataCall,
   assertBuilderAttribution,
   finalizeAppTransactionBatch,
+  withStockGasHint,
   canBundleViaMulticall3,
   bundleCallsViaMulticall3,
   hasBuilderSuffix,
@@ -679,7 +680,7 @@ async function sendAppTransactionsUnconfirmed(
 
   const batch = finalizeAppTransactionBatch(calls, {
     skipCompanion: options?.skipBuilderCompanion,
-  });
+  }).map(withStockGasHint);
   assertBuilderAttribution(batch);
 
   const provider =
