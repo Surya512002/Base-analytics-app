@@ -166,10 +166,12 @@ export async function GET(req: Request) {
     }
 
     const weth = WETH_BASE as Address;
-    const pageDecimals = await fetchErc20Decimals(tokenAddr, decimals);
-    const registered = await getLaunchedToken(token);
-    const pub = createBasePublicClient();
-    const currentBlock = Number(await pub.getBlockNumber());
+    const [pageDecimals, registered, blockNumber] = await Promise.all([
+      fetchErc20Decimals(tokenAddr, decimals),
+      getLaunchedToken(token),
+      createBasePublicClient().getBlockNumber(),
+    ]);
+    const currentBlock = Number(blockNumber);
 
     const antiSnipe = evaluateAntiSnipe({
       currentBlock,
@@ -197,9 +199,11 @@ export async function GET(req: Request) {
     }
 
     const feeShares = feeShareLabels();
+    // A listed stock was never launched here. Searching the factory logs for its "creator" took seconds,
+    // and would have charged the launched-token fee on a newly deployed stock.
     const creator =
       (registered?.creator as `0x${string}` | undefined) ??
-      (await resolveTokenCreator(token)) ??
+      (isStock ? null : await resolveTokenCreator(token)) ??
       undefined;
 
     const isLaunched = isAppLaunchedToken(registered) || Boolean(registered) || Boolean(creator);
@@ -271,38 +275,36 @@ export async function GET(req: Request) {
       aggregatorConfigured: zeroXConfigured(),
     };
 
-    let directQuote: Awaited<ReturnType<typeof quoteLaunchSwap>> | null = null;
-    if (legs.canUseDirectDex) {
-      const isUsdcLeg = legs.payAsset === "usdc" || legs.receiveAsset === "usdc";
-      const quoteToken = isUsdcLeg ? (USDC_BASE as Address) : (WETH_BASE as Address);
-
-      directQuote = await quoteLaunchSwap({
-        token: tokenAddr,
-        direction,
+    const isUsdcLeg = legs.payAsset === "usdc" || legs.receiveAsset === "usdc";
+    // The three sources don't depend on each other, so they are asked at the same time.
+    const [directQuote, aggQuote, o1Quote] = await Promise.all([
+      legs.canUseDirectDex
+        ? quoteLaunchSwap({
+            token: tokenAddr,
+            direction,
+            amountIn,
+            slippageBps: effectiveSlippageBps,
+            dex,
+            quoteToken: isUsdcLeg ? (USDC_BASE as Address) : (WETH_BASE as Address),
+            allowUsdcHop: !isUsdcLeg,
+            compareViaUsdc: isStock,
+          })
+        : null,
+      tryAggregatorQuote({
+        sellToken: legs.sellToken,
+        buyToken: legs.buyToken,
         amountIn,
         slippageBps: effectiveSlippageBps,
-        dex,
-        quoteToken,
-        allowUsdcHop: !isUsdcLeg,
-        compareViaUsdc: isStock,
-      });
-    }
-
-    const aggQuote = await tryAggregatorQuote({
-      sellToken: legs.sellToken,
-      buyToken: legs.buyToken,
-      amountIn,
-      slippageBps: effectiveSlippageBps,
-      taker,
-    });
-
-    const o1Quote = await fetchO1TradingQuote({
-      sellToken: legs.sellToken,
-      buyToken: legs.buyToken,
-      sellAmount: amountIn,
-      slippageBps,
-      taker,
-    });
+        taker,
+      }),
+      fetchO1TradingQuote({
+        sellToken: legs.sellToken,
+        buyToken: legs.buyToken,
+        sellAmount: amountIn,
+        slippageBps,
+        taker,
+      }),
+    ]);
 
     const aggregatorSidecar =
       includeAggregator && aggQuote
