@@ -18,7 +18,7 @@ import LiveMarketMap from "./LiveMarketMap";
 import LatestTradeTicker from "./LatestTradeTicker";
 import DiscoveryHub from "./DiscoveryHub";
 import FilterBar from "./FilterBar";
-import PlaceTabs, { tradeItems } from "@/components/shell/PlaceTabs";
+import PlaceTabs, { tradeItems, TradeShortcuts } from "@/components/shell/PlaceTabs";
 import { STOCK_LIST_HREF } from "@/lib/constants/destinations";
 import TokenTable from "./TokenTable";
 import TokenQuickView from "./TokenQuickView";
@@ -385,6 +385,7 @@ export default function ExploreHub({
             </p>
           )}
         </div>
+        <TradeShortcuts />
         <MarketHighlights items={board.items} loading={board.loading} onPick={pickMarket} />
         <StockHeatmap items={board.items} loading={board.loading} onPick={pickMarket} />
         <MarketTerminal

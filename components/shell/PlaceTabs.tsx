@@ -52,6 +52,29 @@ export function tradeItems(openOrders?: number, plans?: number): Item[] {
   ];
 }
 
+/** Two big links under the tab strip, which is too narrow on a phone to show every switch by name. */
+export function TradeShortcuts() {
+  if (!isLimitOrdersFeatureEnabled()) return null;
+  const cards = [
+    { href: AUTO_INVEST_HREF, title: "Auto-invest", note: "Buy a stock or basket on a schedule" },
+    { href: LIMIT_ORDERS_HREF, title: "Limit and stop", note: "Buy the dip or stop a loss" },
+  ];
+  return (
+    <div className="grid w-full grid-cols-1 gap-2 min-[420px]:grid-cols-2">
+      {cards.map((c) => (
+        <Link
+          key={c.href}
+          href={c.href}
+          className="flex min-h-14 flex-col justify-center rounded-2xl border border-[var(--edge)] bg-[var(--surface)] px-4 py-2 transition-colors hover:border-[var(--brand)]"
+        >
+          <span className="text-sm font-bold text-[var(--ink)]">{c.title}</span>
+          <span className="text-xs text-[var(--ink-muted)]">{c.note}</span>
+        </Link>
+      ))}
+    </div>
+  );
+}
+
 /** Markets and trading are one place: the same switches show on the stock list, the chart, orders and auto-invest. */
 export function TradeTabs({
   current,
