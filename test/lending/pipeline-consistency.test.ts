@@ -304,5 +304,6 @@ describe("Lend & Stake Pipeline Consistency (Phase 1)", () => {
         Math.round(detailComparison.totalLiquidityUsd ?? 0)
       );
     }
-  });
+    // Every stock makes live lending calls, which take ~40s when the providers are slow.
+  }, 120_000);
 });
