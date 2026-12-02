@@ -41,6 +41,13 @@ describe("blocking the United States", () => {
     expect(block({ ...us, pathname: "/swap", userAgent: "Mozilla/5.0 Chrome/120" })).toBe("page");
   });
 
+  it("blocks a US visitor inside a Farcaster client, whatever its user agent says", () => {
+    for (const userAgent of ["Warpcast/1.0 Mobile", "Mozilla/5.0 Farcaster/2.0", "Warpcast"]) {
+      expect(block({ ...us, pathname: "/swap", userAgent })).toBe("page");
+      expect(block({ ...us, pathname: "/api/stocks", userAgent })).toBe("api");
+    }
+  });
+
   it("can be switched off for an emergency or a test", () => {
     process.env.COMPLIANCE_BLOCK_US = "false";
     expect(block({ ...us, pathname: "/swap" })).toBeNull();
