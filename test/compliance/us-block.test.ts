@@ -1,0 +1,48 @@
+import { afterEach, describe, expect, it } from "vitest";
+import { blockForUnitedStates as block } from "@/lib/compliance/us-block";
+
+const us = { country: "US" };
+
+afterEach(() => {
+  delete process.env.COMPLIANCE_BLOCK_US;
+});
+
+describe("blocking the United States", () => {
+  it("blocks every page and API for a US visitor", () => {
+    for (const p of ["/", "/swap", "/trade", "/explore", "/explore/token/0xabc", "/lend", "/profile", "/redeem", "/drops", "/pay/0x123", "/launch"]) {
+      expect(block({ ...us, pathname: p }), p).toBe("page");
+    }
+    for (const p of ["/api/stocks", "/api/launchpad/quote", "/api/wallet-holdings", "/api/voucher/prepare-create", "/api/plans/rules"]) {
+      expect(block({ ...us, pathname: p }), p).toBe("api");
+    }
+  });
+
+  it("lets everyone else in, and does nothing when the country is unknown", () => {
+    for (const country of ["IN", "GB", "DE", null, "UNKNOWN"]) expect(block({ country, pathname: "/swap" })).toBeNull();
+  });
+
+  it("keeps the explanation, legal pages, health check and preview files reachable", () => {
+    for (const p of ["/not-available", "/terms", "/privacy", "/risk-disclosure", "/restricted-regions", "/docs", "/api/health", "/robots.txt", "/sitemap.xml", "/opengraph-image", "/twitter-image", "/.well-known/farcaster.json"]) {
+      expect(block({ ...us, pathname: p }), p).toBeNull();
+    }
+  });
+
+  it("lets our own services through, which carry a Bearer token and are checked by each route", () => {
+    expect(block({ ...us, pathname: "/api/cron/price-alerts", authorization: "Bearer abc123" })).toBeNull();
+    expect(block({ ...us, pathname: "/api/plans/rules", authorization: "Bearer abc123" })).toBeNull();
+    expect(block({ ...us, pathname: "/api/stocks", authorization: "Basic abc" })).toBe("api");
+    expect(block({ ...us, pathname: "/api/stocks", authorization: "Bearer " })).toBe("api");
+  });
+
+  it("lets link-preview and search crawlers read pages, but not call APIs", () => {
+    expect(block({ ...us, pathname: "/swap", userAgent: "Mozilla/5.0 (compatible; Googlebot/2.1)" })).toBeNull();
+    expect(block({ ...us, pathname: "/", userAgent: "Twitterbot/1.0" })).toBeNull();
+    expect(block({ ...us, pathname: "/api/stocks", userAgent: "Googlebot/2.1" })).toBe("api");
+    expect(block({ ...us, pathname: "/swap", userAgent: "Mozilla/5.0 Chrome/120" })).toBe("page");
+  });
+
+  it("can be switched off for an emergency or a test", () => {
+    process.env.COMPLIANCE_BLOCK_US = "false";
+    expect(block({ ...us, pathname: "/swap" })).toBeNull();
+  });
+});
