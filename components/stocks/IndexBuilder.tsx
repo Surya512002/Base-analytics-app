@@ -40,7 +40,7 @@ const THEMES = BASKETS.map((b) => ({ id: b.id, title: b.title, symbols: b.symbol
 const STARTS = [{ id: "deepest", title: "Deepest markets", symbols: DEEPEST }, ...THEMES];
 const DEEPEST_COUNT = 8;
 const AMOUNTS = [25, 50, 100, 250];
-const SLIPPAGES = [0.5, 1, 3];
+const SLIPPAGES = [0.1, 0.5, 1, 3];
 
 const card = "space-y-3 rounded-3xl border border-[var(--border-subtle)] bg-[var(--surface)] p-4 sm:p-5";
 const chip = (on: boolean) =>
@@ -78,7 +78,7 @@ export default function IndexBuilder({ app, onConnectWallet }: { app: WalletAppS
   const [maxPct, setMaxPct] = useState(String(DEFAULT_INDEX_RULES.maxPct));
   const [cashPct, setCashPct] = useState(String(DEFAULT_INDEX_RULES.cashPct));
   const [total, setTotal] = useState("100");
-  const [slippage, setSlippage] = useState(0.5);
+  const [slippage, setSlippage] = useState(0.1);
   const [accepted, setAccepted] = useState(false);
   const [reviewing, setReviewing] = useState(false);
   const [done, setDone] = useState<"bought" | "saved" | null>(null);
