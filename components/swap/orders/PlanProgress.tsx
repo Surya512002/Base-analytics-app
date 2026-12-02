@@ -123,7 +123,7 @@ export function PlanProgressLine({
             {isSell
               ? `sold ${tokens(progress.spent, stockDecimals)} ${stockSymbol} for ${usd(Number(formatUnits(progress.received, quoteDecimals)))}`
               : `${usd(Number(formatUnits(progress.spent, quoteDecimals)))} bought ${tokens(progress.received, stockDecimals)} ${stockSymbol}`}
-            {progress.avgPrice !== null && ` · average ${usd(progress.avgPrice)} (fee included)`}
+            {progress.avgPrice !== null && ` · average ${usd(progress.avgPrice)}`}
             {vs !== null && (
               <span className={vs >= 0 ? "text-emerald-500" : "text-rose-500"}>
                 {" "}

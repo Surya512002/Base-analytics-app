@@ -411,7 +411,7 @@ export default function SimpleOrderCard({ limitOrders, stockAddress, liquidityUs
           <p className="leading-relaxed text-[var(--ink)]">{summary}</p>
           {worstCase > 0n && (
             <p className="text-[var(--ink-muted)]">
-              Worst case you still receive at least <b className="text-[var(--ink)]">{fmtAmount(worstCase, worstDec)} {worstSym}</b> after fees, or the order simply waits.
+              Worst case you still receive at least <b className="text-[var(--ink)]">{fmtAmount(worstCase, worstDec)} {worstSym}</b>, or the order simply waits.
             </p>
           )}
         </div>

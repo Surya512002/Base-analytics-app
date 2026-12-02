@@ -112,7 +112,7 @@ export default function PlanRulesEditor({ planId, ctx, onSaved }: { planId: stri
       {open && (
         <div className="mt-2 space-y-3 rounded-xl bg-[var(--surface-2)] p-3">
           <p className="text-[11px] text-[var(--ink-muted)]">
-            Rules only make a run <b>wait</b>. They cannot change the amount, the fees or where your funds go, and you can cancel the plan any time. Stock plans only run in regular US market hours (9:30 to 16:00 ET), never at weekends or on holidays.
+            Rules only make a run <b>wait</b>. They cannot change the amount or where your funds go, and you can cancel the plan any time. Stock plans only run in regular US market hours (9:30 to 16:00 ET), never at weekends or on holidays.
           </p>
           {saved && <p className="text-[11px] font-semibold text-[var(--ink)]">Current: {describeRules(saved)}</p>}
 

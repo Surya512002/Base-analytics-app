@@ -69,9 +69,8 @@ export default function HelpPage() {
         ))}
 
         <section className="space-y-2 rounded-3xl border border-[var(--border-subtle)] bg-[var(--surface)] p-5 text-sm text-[var(--ink-muted)]">
-          <h2 className="text-lg font-black text-[var(--ink)]">Fees</h2>
-          <p>Swaps carry a trading fee shown on the swap screen, plus the pool&apos;s own fee, price impact and network gas.</p>
-          <p>Orders and automatic buys carry a small execution fee, shown on the form, charged only when something runs.</p>
+          <h2 className="text-lg font-black text-[var(--ink)]">Costs</h2>
+          <p>Every swap also has the pool&apos;s own fee, price impact and network gas. The amounts you receive are always shown before you confirm. The full list of charges is in the Documents page and the Terms.</p>
         </section>
 
         <section className="space-y-2 rounded-3xl border border-amber-500/30 bg-amber-500/10 p-5 text-sm">

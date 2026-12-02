@@ -15,7 +15,6 @@ import {
 import type { WalletAppState } from "@/hooks/useWalletApp";
 import type { LaunchedToken } from "@/lib/launchpad/types";
 import { BUILDER_CODE } from "@/lib/constants/env";
-import { formatPlatformFeeLabel, LAUNCHPAD_PLATFORM_FEE_BPS } from "@/lib/constants/launchpad";
 import TokenSwapPanel from "@/components/launchpad/TokenSwapPanel";
 import {
   fetchRecentSwaps,
@@ -26,7 +25,6 @@ import {
   type TokenPairStats,
 } from "@/lib/api/launchpad-token-client";
 import { fetchProtectionStatus } from "@/lib/api/launchpad-client";
-import { feeShareLabels } from "@/lib/launchpad/fee-split";
 import { captureTokenReferrerFromUrl } from "@/lib/utils/referral";
 import TokenAnnouncementsPanel from "@/components/launchpad/TokenAnnouncementsPanel";
 import TokenChartPanel from "@/components/launchpad/TokenChartPanel";
@@ -732,16 +730,12 @@ export default function TokenDetailPanel({
                         ["Admin", "Renounced"],
                         ["Creator", shortAddr(token.creator)],
                         ["Builder", BUILDER_CODE],
-                        ["Platform fee", formatPlatformFeeLabel(LAUNCHPAD_PLATFORM_FEE_BPS)],
-                        ["Creator share", `${feeShareLabels().creator} of fee`],
-                        ["Referrer share", `${feeShareLabels().referrer} of fee`],
                         ["Anti-snipe", `${token.antiSnipeBlocks ?? 8} blocks`],
                       ]
                     : [
                         ["Source", "DexScreener · Base"],
                         ["Type", tokenBadgeLabel(token) ?? "Base"],
                         ["Quote", "ETH"],
-                        ["Platform fee", formatPlatformFeeLabel(LAUNCHPAD_PLATFORM_FEE_BPS)],
                         ["Builder", BUILDER_CODE],
                         ["Routing", "Uniswap + Aerodrome"],
                       ]
@@ -761,12 +755,7 @@ export default function TokenDetailPanel({
                     <p className="text-sm font-black text-[var(--ink)]">Why we beat typical launchpads</p>
                   </div>
                   <ul className="space-y-2 text-[11px] text-[var(--ink-muted)]">
-                    <li>$0 launch fee — pay Base gas only</li>
-                    <li>
-                      {formatPlatformFeeLabel()} swap fee — split on-chain:{" "}
-                      {feeShareLabels().creator} creator · {feeShareLabels().platform} platform ·{" "}
-                      {feeShareLabels().referrer} referrer
-                    </li>
+                    <li>Creators earn on every swap, paid on-chain as it happens</li>
                     <li>Dual-DEX auto-routing (Uniswap + Aerodrome)</li>
                     <li>Vanity 0xB200… addresses + true unminted vesting</li>
                     <li>On-app txs include builder code {BUILDER_CODE} (launches use a companion attribution tx)</li>
@@ -780,8 +769,8 @@ export default function TokenDetailPanel({
                   </div>
                   <ul className="space-y-2 text-[11px] text-[var(--ink-muted)]">
                     <li>Discovered via DexScreener — not launched in this app</li>
-                    <li>Trade via Uniswap + Aerodrome with platform fee</li>
-                    <li>Creator fee split / anti-snipe apply only to app launches</li>
+                    <li>Trade via Uniswap + Aerodrome</li>
+                    <li>Creator revenue and anti-snipe apply only to app launches</li>
                   </ul>
                 </div>
               )}
@@ -808,10 +797,6 @@ export default function TokenDetailPanel({
                     <span className="text-[var(--ink)] font-bold">Anti-snipe</span> — buys blocked via
                     Base Analytics for {token.antiSnipeBlocks ?? 8} blocks after pool opens. Direct
                     Uniswap/Aerodrome trades are not blocked.
-                  </li>
-                  <li>
-                    <span className="text-[var(--ink)] font-bold">Referrals</span> — share your link to earn{" "}
-                    {feeShareLabels().referrer} of swap fees when others trade through the app.
                   </li>
                   {token.vestingSchedule && token.vestingSchedule.length > 0 && (
                     <li>

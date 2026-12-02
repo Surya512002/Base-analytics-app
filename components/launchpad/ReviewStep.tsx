@@ -157,9 +157,9 @@ export default function ReviewStep({
           </div>
 
           <div className="p-3 rounded-xl bg-[var(--surface-2)] border border-[var(--border-subtle)] space-y-0.5 min-w-0">
-            <span className="text-[11px] text-[var(--ink-muted)]">Creator Fee Share</span>
+            <span className="text-[11px] text-[var(--ink-muted)]">Creator revenue</span>
             <p className="font-mono font-bold text-emerald-600 dark:text-emerald-400 truncate">
-              0.25% per swap
+              On every swap
             </p>
           </div>
 
