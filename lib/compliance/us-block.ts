@@ -14,7 +14,9 @@ export type UsBlock = "page" | "api" | null;
 
 const OPEN_PAGES = ["/not-available", "/terms", "/privacy", "/risk-disclosure", "/restricted-regions", "/docs"];
 const OPEN_FILES = /^\/(robots\.txt|sitemap\.xml|manifest\.webmanifest|favicon\.ico|opengraph-image|twitter-image|thumbnail-image|icon|apple-icon|\.well-known\/.*)$/;
-const CRAWLERS = /googlebot|google-inspectiontool|bingbot|twitterbot|facebookexternalhit|slackbot|discordbot|telegrambot|whatsapp|linkedinbot|warpcast|farcaster/i;
+const CRAWLERS = /googlebot|google-inspectiontool|bingbot|twitterbot|facebookexternalhit|slackbot|discordbot|telegrambot|whatsapp|linkedinbot/i;
+// shortcut: Farcaster clients are not listed. Their in-app browser shows the whole app, so a US visitor inside
+// Farcaster must be blocked like any other; the cost is that a US-hosted cast-embed fetcher sees the block page.
 
 export function blockForUnitedStates(a: {
   country: string | null;
