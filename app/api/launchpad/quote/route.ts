@@ -32,7 +32,7 @@ import { resolveTokenCreator } from "@/lib/launchpad/resolve-creator";
 import { createBasePublicClient } from "@/lib/utils/base-rpc";
 import { evaluateAntiSnipe } from "@/lib/launchpad/anti-snipe";
 import { ensurePoolOpenBlock } from "@/lib/launchpad/token-protection";
-import { feeShareLabels } from "@/lib/launchpad/fee-split";
+import { feeBreakdownForTier, feeShareLabels } from "@/lib/launchpad/fee-split";
 import {
   parseSwapAsset,
   resolveSwapLegs,
@@ -225,8 +225,8 @@ export async function GET(req: Request) {
       return NextResponse.json({ error: "Invalid amount" }, { status: 400 });
     }
     // Platform fee policy:
-    // - Platform-launched tokens: 0.50% (50 bps) fee (split 0.25% creator + 0.25% platform if creator exists)
-    // - Other trading tokens & tokenized stocks: 0.25% (25 bps) flat platform fee (0% creator fee)
+    // - Platform-launched tokens: 0.2% (20 bps) fee (split 0.1% creator + 0.1% platform if creator exists)
+    // - Other trading tokens & tokenized stocks: 0.1% (10 bps) flat platform fee (0% creator fee)
     const feeBps = isLaunched ? LAUNCHPAD_LAUNCHED_FEE_BPS : LAUNCHPAD_TRADING_FEE_BPS;
     const { net: netAmount, fee: platformFee } = splitGrossAmount(gross, feeBps);
 
@@ -241,9 +241,11 @@ export async function GET(req: Request) {
       : Math.max(slippageBps, 10);
 
     const hasCreator = Boolean(isLaunched && creator);
-    const creatorFeeBps = hasCreator ? 25 : 0;
-    const platformFeeBps = hasCreator ? 25 : isLaunched ? 50 : 25;
-    const totalFeeBps = isLaunched ? 50 : 25;
+    const tier = feeBreakdownForTier(isLaunched);
+    const creatorFeeBps = hasCreator ? tier.creatorFeeBps : 0;
+    // A launched token with no known creator sends the whole fee to the platform.
+    const platformFeeBps = isLaunched && !hasCreator ? tier.totalFeeBps : tier.platformFeeBps;
+    const totalFeeBps = tier.totalFeeBps;
 
     const base = {
       direction,
@@ -259,7 +261,7 @@ export async function GET(req: Request) {
       outDecimals: legs.outDecimals,
       creator: hasCreator ? creator : null,
       referrer: isAddressLike(referrer || "") ? referrer : null,
-      feeShares: isLaunched ? feeShares : { creator: "0%", platform: "0.25%", referrer: "0%" },
+      feeShares: isLaunched ? feeShares : { creator: "0%", platform: tier.platformShareLabel, referrer: "0%" },
       isLaunchedToken: isLaunched,
       defaultSlippageBps: isLaunched ? 150 : 50,
       creatorFeeBps,

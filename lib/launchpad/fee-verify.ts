@@ -6,7 +6,7 @@
 
 /** Largest fee one event may claim, in base units. "token" fees have unknown decimals, so no cap. */
 export const MAX_FEE_BASE_UNITS: Record<"eth" | "usdc", bigint> = {
-  eth: BigInt("2000000000000000000"), // 2 ETH of fee, about a $700k trade at 0.5%
+  eth: BigInt("2000000000000000000"), // 2 ETH of fee, about a $1M trade at 0.2%
   usdc: BigInt(50_000_000_000), // 50,000 USDC of fee, about a $10M trade
 };
 

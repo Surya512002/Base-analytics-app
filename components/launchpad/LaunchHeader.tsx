@@ -1,12 +1,11 @@
 "use client";
 
 import React from "react";
-import { Coins, DollarSign, RefreshCw, type LucideIcon } from "lucide-react";
+import { Coins, RefreshCw, type LucideIcon } from "lucide-react";
 import PageHero from "@/components/ui/PageHero";
 
 const FACTS: Array<{ icon: LucideIcon; title: string; note: string }> = [
-  { icon: DollarSign, title: "$0 launch fee", note: "No platform creation charge" },
-  { icon: Coins, title: "0.25% creator revenue", note: "Earned on every DEX swap" },
+  { icon: Coins, title: "Creator revenue", note: "Earned on every DEX swap" },
   { icon: RefreshCw, title: "Instant payouts", note: "Direct to your wallet" },
 ];
 

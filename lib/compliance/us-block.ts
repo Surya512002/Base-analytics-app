@@ -1,0 +1,37 @@
+/**
+ * Keeps visitors in the United States out of the whole app. The country comes only from the platform's
+ * own header (see request-country.ts), never from anything the visitor can send.
+ *
+ * Let through, because blocking them would only break things:
+ * - the pages that explain the block, the legal pages and the Documents it links to;
+ * - the health check, and the link-preview and search images and files;
+ * - calls that carry a Bearer token, which are our own services (the keeper, cron jobs, webhooks) and which
+ *   every route checks for itself. A US visitor gains nothing from adding one: the routes refuse a bad token;
+ * - the link-preview and search crawlers by name, which only ever read pages. This can be faked, but a fake
+ *   crawler gets read-only pages: every transaction is still checked by the app's own region rules.
+ */
+export type UsBlock = "page" | "api" | null;
+
+const OPEN_PAGES = ["/not-available", "/terms", "/privacy", "/risk-disclosure", "/restricted-regions", "/docs"];
+const OPEN_FILES = /^\/(robots\.txt|sitemap\.xml|manifest\.webmanifest|favicon\.ico|opengraph-image|twitter-image|thumbnail-image|icon|apple-icon|\.well-known\/.*)$/;
+const CRAWLERS = /googlebot|google-inspectiontool|bingbot|twitterbot|facebookexternalhit|slackbot|discordbot|telegrambot|whatsapp|linkedinbot|warpcast|farcaster/i;
+
+export function blockForUnitedStates(a: {
+  country: string | null;
+  pathname: string;
+  authorization?: string | null;
+  userAgent?: string | null;
+}): UsBlock {
+  if (a.country !== "US") return null;
+  if (process.env.COMPLIANCE_BLOCK_US === "false") return null;
+  const { pathname } = a;
+  if (OPEN_FILES.test(pathname) || OPEN_PAGES.some((p) => pathname === p || pathname.startsWith(`${p}/`))) return null;
+  const api = pathname === "/api" || pathname.startsWith("/api/");
+  if (api) {
+    if (pathname === "/api/health") return null;
+    if (/^Bearer\s+\S+/i.test(a.authorization ?? "")) return null;
+    return "api";
+  }
+  if (CRAWLERS.test(a.userAgent ?? "")) return null;
+  return "page";
+}

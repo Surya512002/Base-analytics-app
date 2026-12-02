@@ -53,6 +53,7 @@ import {
   sanitizeTokenAmountInput,
 } from "@/lib/launchpad/token-amount";
 import { floorFor, rememberQuote, type ShownQuote } from "@/lib/swap/price-guard";
+import { tokenPriceUsd } from "@/lib/utils/pair-price";
 
 const ROUTE_OPTIONS: { id: LaunchDex; label: string }[] = [
   { id: "auto", label: "Auto" },
@@ -366,7 +367,8 @@ export default function TokenSwapPanel({
       )[0];
       setHasPool((d.pairs ?? []).some((p) => (p.liquidity?.usd ?? 0) > 0));
       setPoolLiquidityUsd(best?.liquidity?.usd ?? null);
-      if (best?.priceUsd) setPriceUsd(parseFloat(best.priceUsd));
+      const price = tokenPriceUsd(d.pairs, token.address);
+      if (price !== null) setPriceUsd(price);
     });
     return () => {
       alive = false;
@@ -388,11 +390,7 @@ export default function TokenSwapPanel({
     void fetchTokenPairs(effectiveCounter.address)
       .then((d) => {
         if (!alive) return;
-        const best = [...(d.pairs ?? [])].sort(
-          (a, b) => (b.liquidity?.usd ?? 0) - (a.liquidity?.usd ?? 0)
-        )[0];
-        const price = best?.priceUsd ? parseFloat(best.priceUsd) : NaN;
-        setCounterTokenUsd(Number.isFinite(price) && price > 0 ? price : null);
+        setCounterTokenUsd(tokenPriceUsd(d.pairs, effectiveCounter.address));
       })
       .catch(() => {
         if (alive) setCounterTokenUsd(null);
@@ -976,10 +974,6 @@ export default function TokenSwapPanel({
                 <span>
                   Route <strong>{dexLabel(activeDex)}</strong>
                 </span>
-                <span className="swap-summary-dot">·</span>
-                <span className="text-[var(--accent)] font-medium">
-                  0.50% fee (0.25% Platform + 0.25% Creator)
-                </span>
                 {priceImpactPct != null && (
                   <>
                     <span className="swap-summary-dot">·</span>
@@ -994,18 +988,6 @@ export default function TokenSwapPanel({
                 )}
               </div>
             )}
-
-            <div className="flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-blue-500/10 border border-blue-500/25 text-xs text-[var(--ink-secondary)]">
-              <div className="flex items-center gap-2">
-                <Zap size={14} className="text-amber-400 shrink-0" />
-                <span className="font-semibold text-[var(--ink)]">Creator Revenue Sharing</span>
-              </div>
-              <div className="flex items-center gap-2 font-mono text-[11px]">
-                <span className="text-[var(--accent)] font-semibold">0.25% Creator</span>
-                <span className="text-slate-500">+</span>
-                <span className="text-[var(--ink-secondary)]">0.25% Platform</span>
-              </div>
-            </div>
 
             {(liveTokenPriceUsd != null || poolLiquidityUsd != null) && (
               <p className="swap-meta-line">

@@ -1,20 +1,8 @@
-import { formatPlatformFeeLabel, LAUNCHPAD_PLATFORM_FEE_BPS } from "@/lib/constants/launchpad";
-import { feeShareLabels } from "@/lib/launchpad/fee-split";
-
-const shares = feeShareLabels();
 
 export const LAUNCHPAD_ADVANTAGES = [
   {
-    title: "$0 launch fee",
-    detail: "Pay Base gas only — no platform cut on deploy",
-  },
-  {
-    title: "0.25% creator revenue",
-    detail: `${formatPlatformFeeLabel(LAUNCHPAD_PLATFORM_FEE_BPS)} total swap fee · 0.25% straight to creator`,
-  },
-  {
-    title: "0.25% platform fee",
-    detail: "Transparent 50/50 split — zero referral cuts or hidden fees",
+    title: "Creator revenue",
+    detail: "Earned on every swap and paid straight to the creator",
   },
   {
     title: "Stock & B20 Pairs",

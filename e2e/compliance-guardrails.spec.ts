@@ -48,24 +48,12 @@ test.describe("Compliance Guardrails & Exit-Only Safeguards E2E Suite", () => {
   });
 
   test.describe("2. Exit-Only Mode & Restricted User Safeguards", () => {
-    test("restricted user (US) sees stock buy blocked while non-stock features remain functional", async ({ page }) => {
-      // Set mock country header to US via request extra headers
-      await page.setExtraHTTPHeaders({
-        "x-mock-country": "US",
-      });
-
-      await page.goto(`${BASE}/swap?buy=${MSFTC}`);
-
-      // Wait for page load
-      await expect(page.locator("body")).toContainText(/MSFTc/i, { timeout: 15_000 });
-
-      // Verify restriction banner or notice appears
-      const banner = page.locator("body");
-      await expect(banner).toContainText(/Tokenized stock features are not available in your region/i);
-
-      // Verify non-stock swap (e.g. ETH -> USDC) works without restriction
-      await page.goto(`${BASE}/swap?buy=${USDC}`);
-      await expect(page.locator("body")).not.toContainText(/Tokenized stock features are not available in your region/i);
+    test("a visitor in the US sees only the not-available page, on any address", async ({ page }) => {
+      await page.setExtraHTTPHeaders({ "x-mock-country": "US" });
+      for (const path of [`/swap?buy=${MSFTC}`, `/swap?buy=${USDC}`, "/explore", "/lend"]) {
+        await page.goto(`${BASE}${path}`);
+        await expect(page.locator("h1")).toContainText(/Not available in the United States/i, { timeout: 15_000 });
+      }
     });
 
     test("restricted user (US) cannot quote a stock trade in either direction", async ({ request }) => {
@@ -83,27 +71,14 @@ test.describe("Compliance Guardrails & Exit-Only Safeguards E2E Suite", () => {
       ];
       for (const params of trades) {
         const res = await quote("US", params);
-        expect(res.status(), JSON.stringify(params)).toBe(403);
-        expect((await res.json()).isRestricted).toBe(true);
+        expect(res.status(), JSON.stringify(params)).toBe(451);
       }
     });
 
-    test("restricted user on Explore stock card sees Swap button disabled", async ({ page }) => {
-      await page.setExtraHTTPHeaders({
-        "x-mock-country": "US",
-      });
-
-      await page.goto(`${BASE}/explore`);
-      await expect(page.locator("body")).toContainText(/Explore/i, { timeout: 15_000 });
-
-      // Find stock card
-      const stockCard = page.locator("div").filter({ hasText: /MSFTc|B20/i }).first();
-      if (await stockCard.isVisible()) {
-        const swapBtn = stockCard.locator("button:has-text('Swap')").first();
-        if (await swapBtn.isVisible()) {
-          await expect(swapBtn).toBeDisabled();
-        }
-      }
+    test("a restricted user outside the US still sees stock buys blocked", async ({ page }) => {
+      await page.setExtraHTTPHeaders({ "x-mock-country": "IR" });
+      await page.goto(`${BASE}/swap?buy=${MSFTC}`);
+      await expect(page.locator("body")).toContainText(/Tokenized stock features are not available in your region/i, { timeout: 15_000 });
     });
   });
 

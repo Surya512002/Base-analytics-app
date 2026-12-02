@@ -59,7 +59,7 @@ export default function TermsPage() {
           <section className="space-y-2 p-6 rounded-3xl bg-[var(--surface)] border border-[var(--border-subtle)]">
             <h2 className="text-base font-bold text-[var(--ink)]">2. Geographic Restrictions &amp; Prohibited Parties</h2>
             <p>
-              Access to tokenized stock features is strictly prohibited for persons located in, residents of, or nationals of restricted or sanctioned jurisdictions (including the United States and OFAC-sanctioned countries).
+              The interface is not available to persons located in the United States: every page and feature is switched off for visitors there. Access to tokenized stock features is also prohibited for persons located in, residents of, or nationals of restricted or sanctioned jurisdictions (including OFAC-sanctioned countries).
             </p>
             <p>
               Circumventing geographic safeguards via virtual private networks (VPNs) or other proxy tools is a direct violation of these Terms.
@@ -92,7 +92,17 @@ export default function TermsPage() {
           <section className="space-y-2 p-6 rounded-3xl bg-[var(--surface)] border border-[var(--border-subtle)]">
             <h2 className="text-base font-bold text-[var(--ink)]">5. Exit-Only Protocol Guarantee</h2>
             <p>
-              In the event of regulatory changes or regional restriction triggers, the interface maintains an exit-only posture ensuring users retain the technical ability to withdraw assets, repay borrow positions and unstake. Trading tokenized stocks through the interface, including selling, is not available in restricted or unverified locations.
+              In restricted regions other than the United States, the interface maintains an exit-only posture ensuring users retain the technical ability to withdraw assets, repay borrow positions and unstake. Trading tokenized stocks through the interface, including selling, is not available in restricted or unverified locations. The United States is blocked from the whole interface; the contracts remain usable directly on-chain.
+            </p>
+          </section>
+
+          <section className="space-y-2 p-6 rounded-3xl bg-[var(--surface)] border border-[var(--border-subtle)]">
+            <h2 className="text-base font-bold text-[var(--ink)]">6. Fees</h2>
+            <p>
+              The interface charges a platform fee of 0.1% of the amount traded on swaps, basket buys and index buys. On tokens launched through the interface the fee is 0.2% of the amount traded, split evenly: 0.1% is paid to the token&apos;s creator and 0.1% to the platform. Both are taken in the same transaction as the trade and the amount you receive is shown after them.
+            </p>
+            <p>
+              Limit orders, stop orders and recurring buys carry a separate execution fee of up to 0.1% of what is bought or sold, paid to the keeper that runs them. Pool trading fees, price impact and network gas are charged by third parties and are not set by the interface. The fees may change; the Documents page lists the current ones.
             </p>
           </section>
         </div>

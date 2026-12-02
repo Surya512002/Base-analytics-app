@@ -8,15 +8,12 @@ import AppShell from "@/components/shell/AppShell";
 import AccountSettings from "@/components/shell/AccountSettings";
 import { AccountTabs } from "@/components/shell/PlaceTabs";
 import { useWalletApp, type AppTab } from "@/hooks/useWalletApp";
-import { feeShareLabels } from "@/lib/launchpad/fee-split";
-import { formatPlatformFeeLabel } from "@/lib/constants/launchpad";
 import { hrefForAppTab, readPersistedWalletAddress } from "@/lib/utils/wallet-persist";
 import PageHero from "@/components/ui/PageHero";
 import { useUniqueUsers } from "@/hooks/useUniqueUsers";
 
 export default function ProfilePage() {
   const router = useRouter();
-  const shares = feeShareLabels();
   const { formatted: totalUsersFormatted } = useUniqueUsers();
   const {
     wallet,
@@ -106,8 +103,7 @@ export default function ProfilePage() {
                 }
                 subtitle={
                   <>
-                    B20 launches earn <strong className="text-[var(--ink)]">{shares.creator}</strong> of every{" "}
-                    {formatPlatformFeeLabel()} swap fee — paid instantly on each trade.
+                    B20 launches earn on every swap — paid instantly on each trade.
                   </>
                 }
                 actions={[{ label: "Connect wallet", onClick: () => setShowModal(true), primary: true }]}

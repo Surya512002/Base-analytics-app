@@ -262,7 +262,7 @@ export default function BasketBuyNow({ app, onConnectWallet, onRepeat }: { app: 
         )}
         <EarnWithThis symbols={boughtSymbols} />
         <p className="text-[13px] text-[var(--ink-muted)]">
-          0.25% fee. All stocks are bought together or not at all. Smart wallets confirm once; browser wallets such as MetaMask confirm twice (an approval, then the purchase). Some stocks aren&apos;t available in every region. Not investment advice.
+          All stocks are bought together or not at all. Smart wallets confirm once; browser wallets such as MetaMask confirm twice (an approval, then the purchase). Some stocks aren&apos;t available in every region. Not investment advice.
         </p>
         {onRepeat && (
           <button type="button" onClick={onRepeat} className="flex min-h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-2xl border border-[var(--edge)] text-sm font-bold text-[var(--ink)] hover:border-[var(--brand)]">

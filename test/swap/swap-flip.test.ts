@@ -135,7 +135,7 @@ describe("Swap Pair Flipping & Robustness", () => {
       counterUsd: 2500,
     });
     expect(buyResult.payUsd).toBeCloseTo(25, 1);
-    expect(buyResult.receiveUsd).toBeCloseTo(24.9, 1);
+    expect(buyResult.receiveUsd).toBeCloseTo(24.95, 2); // 0.2% launched-token fee off $25
 
     // Sell leg: selling 4054.845 OFC, receiving 0.01 ETH ($25)
     const sellResult = computeSwapUsd({
@@ -145,7 +145,7 @@ describe("Swap Pair Flipping & Robustness", () => {
       counterUsd: 2500,
     });
     expect(sellResult.receiveUsd).toBeCloseTo(25, 0);
-    expect(sellResult.payUsd).toBeCloseTo(25.12, 1);
+    expect(sellResult.payUsd).toBeCloseTo(25.05, 2);
 
     // Sell leg before quote is fetched: quoteOut is null
     const sellPendingResult = computeSwapUsd({

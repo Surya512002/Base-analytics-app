@@ -10,13 +10,13 @@ export function isWethAddress(address: string): boolean {
   return address.toLowerCase() === WETH_BASE.toLowerCase();
 }
 
-export function netAfterPlatformFee(gross: number): number {
+export function netAfterPlatformFee(gross: number, feeBps = LAUNCHPAD_PLATFORM_FEE_BPS): number {
   if (!Number.isFinite(gross) || gross <= 0) return 0;
-  return gross * (1 - LAUNCHPAD_PLATFORM_FEE_BPS / 10000);
+  return gross * (1 - feeBps / 10000);
 }
 
-export function grossFromNet(net: number): number {
-  const factor = 1 - LAUNCHPAD_PLATFORM_FEE_BPS / 10000;
+export function grossFromNet(net: number, feeBps = LAUNCHPAD_PLATFORM_FEE_BPS): number {
+  const factor = 1 - feeBps / 10000;
   if (!Number.isFinite(net) || net <= 0 || factor <= 0) return 0;
   return net / factor;
 }
@@ -44,8 +44,10 @@ export function computeSwapUsd(opts: {
   payAmount: number;
   quoteOut: number | null;
   counterUsd: number;
+  /** The fee for this token (see getPlatformFeeBps). Defaults to the launched-token fee. */
+  feeBps?: number;
 }): { payUsd: number | null; receiveUsd: number | null } {
-  const { direction, payAmount, quoteOut, counterUsd } = opts;
+  const { direction, payAmount, quoteOut, counterUsd, feeBps } = opts;
   const validCounter = Number.isFinite(counterUsd) && counterUsd > 0;
 
   if (direction === "buy") {
@@ -53,7 +55,7 @@ export function computeSwapUsd(opts: {
       return { payUsd: null, receiveUsd: null };
     }
     const payUsd = payAmount * counterUsd;
-    return { payUsd, receiveUsd: netAfterPlatformFee(payUsd) };
+    return { payUsd, receiveUsd: netAfterPlatformFee(payUsd, feeBps) };
   }
 
   const hasPay =
@@ -71,13 +73,13 @@ export function computeSwapUsd(opts: {
   // the receive leg, which is what made MAX sell show dollars with an empty input.
   let payUsd: number | null = null;
   if (hasPay && hasQuote) {
-    const impliedTokenUsd = (quoteOut * counterUsd) / netAfterPlatformFee(payAmount);
+    const impliedTokenUsd = (quoteOut * counterUsd) / netAfterPlatformFee(payAmount, feeBps);
     if (Number.isFinite(impliedTokenUsd) && impliedTokenUsd > 0) {
       payUsd = payAmount * impliedTokenUsd;
     }
   }
   if (payUsd == null && hasQuote) {
-    payUsd = grossFromNet(receiveUsd!);
+    payUsd = grossFromNet(receiveUsd!, feeBps);
   }
 
   const sanitizeUsd = (val: number | null): number | null => {

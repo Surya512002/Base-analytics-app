@@ -187,7 +187,7 @@ export default function LaunchSpotlightStrip({
             <span>
               <span className="block text-sm font-black text-[var(--ink)]">Your token here</span>
               <span className="mt-0.5 block text-[11px] leading-relaxed text-[var(--ink-muted)]">
-                Launch in minutes with a $0 platform fee and earn on every trade. New launches land in this spotlight.
+                Launch in minutes and earn on every trade. New launches land in this spotlight.
               </span>
             </span>
             <span className="pulse-chip min-h-8 px-3 text-[11px]">

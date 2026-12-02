@@ -1,4 +1,4 @@
-import { LAUNCHPAD_TREASURY } from "@/lib/constants/launchpad";
+import { LAUNCHPAD_LAUNCHED_FEE_BPS, LAUNCHPAD_TRADING_FEE_BPS, LAUNCHPAD_TREASURY } from "@/lib/constants/launchpad";
 
 function parseShareBps(key: string, fallback: number): number {
   const raw = process.env[key] ?? process.env[`NEXT_PUBLIC_${key}`];
@@ -11,8 +11,8 @@ function parseShareBps(key: string, fallback: number): number {
 /**
  * Share of the platform fee (bps of fee amount, must sum to 10000).
  * Updated structure:
- * - Platform-launched tokens: 0.50% total fee split evenly between creator (0.25%) and platform (0.25%).
- * - Other trading tokens & tokenized stocks: 0.25% total fee with 0% creator fee (100% platform treasury).
+ * - Platform-launched tokens: 0.2% total fee split evenly between creator (0.1%) and platform (0.1%).
+ * - Other trading tokens & tokenized stocks: 0.1% total fee with 0% creator fee (100% platform treasury).
  */
 export const FEE_SHARE_CREATOR_BPS = parseShareBps("LAUNCHPAD_FEE_SHARE_CREATOR_BPS", 5000);
 export const FEE_SHARE_PLATFORM_BPS = parseShareBps("LAUNCHPAD_FEE_SHARE_PLATFORM_BPS", 5000);
@@ -111,33 +111,37 @@ export function feeShareLabels() {
   };
 }
 
+const pct = (bps: number) => `${(bps / 100).toFixed(2)}%`;
+
 export function feeBreakdownLabels() {
   return {
-    totalFeeLabel: "0.50%",
-    creatorShareLabel: "0.25%",
-    platformShareLabel: "0.25%",
+    totalFeeLabel: pct(LAUNCHPAD_LAUNCHED_FEE_BPS),
+    creatorShareLabel: pct(LAUNCHPAD_LAUNCHED_FEE_BPS / 2),
+    platformShareLabel: pct(LAUNCHPAD_LAUNCHED_FEE_BPS / 2),
   };
 }
 
+/** The fee for one kind of token, in bps of the trade, split as the on-chain transfers will be. */
 export function feeBreakdownForTier(isLaunched: boolean) {
   if (isLaunched) {
+    const creatorFeeBps = (LAUNCHPAD_LAUNCHED_FEE_BPS * FEE_SHARE_CREATOR_BPS) / 10000;
     return {
-      totalFeeLabel: "0.50%",
-      creatorShareLabel: "0.25%",
-      platformShareLabel: "0.25%",
-      totalFeeBps: 50,
-      creatorFeeBps: 25,
-      platformFeeBps: 25,
+      totalFeeLabel: pct(LAUNCHPAD_LAUNCHED_FEE_BPS),
+      creatorShareLabel: pct(creatorFeeBps),
+      platformShareLabel: pct(LAUNCHPAD_LAUNCHED_FEE_BPS - creatorFeeBps),
+      totalFeeBps: LAUNCHPAD_LAUNCHED_FEE_BPS,
+      creatorFeeBps,
+      platformFeeBps: LAUNCHPAD_LAUNCHED_FEE_BPS - creatorFeeBps,
       hasCreatorSplit: true,
     };
   }
   return {
-    totalFeeLabel: "0.25%",
+    totalFeeLabel: pct(LAUNCHPAD_TRADING_FEE_BPS),
     creatorShareLabel: "0%",
-    platformShareLabel: "0.25%",
-    totalFeeBps: 25,
+    platformShareLabel: pct(LAUNCHPAD_TRADING_FEE_BPS),
+    totalFeeBps: LAUNCHPAD_TRADING_FEE_BPS,
     creatorFeeBps: 0,
-    platformFeeBps: 25,
+    platformFeeBps: LAUNCHPAD_TRADING_FEE_BPS,
     hasCreatorSplit: false,
   };
 }

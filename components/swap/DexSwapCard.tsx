@@ -26,6 +26,7 @@ import { formatUsd, formatTokenAmount, tokenUnits } from "@/lib/launchpad/format
 import ShareCount from "@/components/stocks/ShareCount";
 import StockMarketCheck from "@/components/stocks/StockMarketCheck";
 import { computeSwapUsd } from "@/lib/launchpad/swap-display";
+import { getPlatformFeeBps } from "@/lib/constants/launchpad";
 import { getStockTradability } from "@/lib/stocks/stock-tradability";
 import { DEFAULT_STOCK_COMPLIANCE } from "@/lib/stocks/compliance";
 import { fetchTokenPairs } from "@/lib/api/launchpad-token-client";
@@ -51,6 +52,7 @@ import {
 } from "@/lib/launchpad/dex-swap-params";
 import TokenSelectorModal from "./TokenSelectorModal";
 import type { TokenHolding } from "@/hooks/useWalletHoldings";
+import { tokenPriceUsd } from "@/lib/utils/pair-price";
 import { useCompliance } from "@/hooks/useCompliance";
 import StockRiskModal from "@/components/compliance/StockRiskModal";
 import { getTokenizedStockByAddress, getTokenizedStockBySymbol } from "@/lib/stocks/tokenized-stocks-registry";
@@ -301,11 +303,7 @@ export default function DexSwapCard({
     void fetchTokenPairs(from.address)
       .then((d) => {
         if (!alive) return;
-        const best = [...(d.pairs ?? [])].sort(
-          (a, b) => (b.liquidity?.usd ?? 0) - (a.liquidity?.usd ?? 0)
-        )[0];
-        const price = best?.priceUsd ? parseFloat(best.priceUsd) : NaN;
-        setFromTokenUsd(Number.isFinite(price) && price > 0 ? price : null);
+        setFromTokenUsd(tokenPriceUsd(d.pairs, from.address));
       })
       .catch(() => {
         if (alive) setFromTokenUsd(null);
@@ -324,11 +322,7 @@ export default function DexSwapCard({
     void fetchTokenPairs(route.pageToken.address)
       .then((d) => {
         if (!alive) return;
-        const best = [...(d.pairs ?? [])].sort(
-          (a, b) => (b.liquidity?.usd ?? 0) - (a.liquidity?.usd ?? 0)
-        )[0];
-        const price = best?.priceUsd ? parseFloat(best.priceUsd) : NaN;
-        setPageTokenUsd(Number.isFinite(price) && price > 0 ? price : null);
+        setPageTokenUsd(tokenPriceUsd(d.pairs, route.pageToken.address));
       })
       .catch(() => {
         if (alive) setPageTokenUsd(null);
@@ -555,8 +549,9 @@ export default function DexSwapCard({
         payAmount: payAmountNum,
         quoteOut: quoteOutNum,
         counterUsd,
+        feeBps: getPlatformFeeBps(isLaunchedToken),
       }),
-    [route?.direction, payAmountNum, quoteOutNum, counterUsd]
+    [route?.direction, payAmountNum, quoteOutNum, counterUsd, isLaunchedToken]
   );
 
   const priceImpactPct = useMemo(
@@ -1143,26 +1138,6 @@ export default function DexSwapCard({
                       </span>
                     </div>
 
-                    <div className="flex items-center justify-between">
-                      <span>Platform Fee</span>
-                      <span className="font-bold text-[var(--ink)] font-mono">
-                        {isLaunchedToken ? (
-                          <>
-                            <span>0.50%</span>
-                            <span className="text-[11px] text-[var(--ink-muted)] ml-1 font-normal">
-                              (0.25% Creator + 0.25% Platform)
-                            </span>
-                          </>
-                        ) : (
-                          <>
-                            <span className="text-emerald-600 dark:text-emerald-400">0.25%</span>
-                            <span className="text-[11px] text-[var(--ink-muted)] ml-1 font-normal">
-                              (Lowest on Base)
-                            </span>
-                          </>
-                        )}
-                      </span>
-                    </div>
                   </div>
                 </motion.div>
               )}
@@ -1410,7 +1385,7 @@ export default function DexSwapCard({
 
         {/* Card Footer Note */}
         <p className="text-center text-[11px] text-[var(--ink-dim)]">
-          {isLaunchedToken ? "0.50% fee (0.25% Creator Share)" : "0.25% trading fee (Lowest on Base)"} · Low-Slippage Smart Routing across Uniswap, Aerodrome, Slipstream &amp; 0x · Base Mainnet
+          Low-Slippage Smart Routing across Uniswap, Aerodrome, Slipstream &amp; 0x · Base Mainnet
         </p>
       </div>
 

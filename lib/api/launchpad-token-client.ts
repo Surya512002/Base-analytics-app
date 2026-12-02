@@ -5,6 +5,8 @@ export type TokenPairStats = {
   dexId?: string;
   url?: string;
   pairAddress?: string;
+  baseToken?: { address?: string; symbol?: string };
+  quoteToken?: { address?: string; symbol?: string };
   priceUsd?: string;
   priceNative?: string;
   fdv?: number;

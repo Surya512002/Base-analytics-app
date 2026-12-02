@@ -135,13 +135,6 @@ export default function SwapPreviewModal({
             <span className="font-mono font-bold text-[var(--ink)]">{activeDexName}</span>
           </div>
 
-          <div className="flex items-center justify-between">
-            <span>Platform Fee</span>
-            <span className="font-mono font-bold text-[var(--ink)]">
-              {isLaunchedToken ? "0.50% (50/50 Creator Split)" : "0.25% (Base Best)"}
-            </span>
-          </div>
-
           <div className="flex items-center justify-between pt-1 border-t border-[var(--border-subtle)]">
             <span>Price Impact</span>
             <span

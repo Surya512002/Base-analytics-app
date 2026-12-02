@@ -7,6 +7,7 @@
  */
 
 import { fetchSwapQuote, type LaunchDex, type SwapQuoteResponse } from "@/lib/api/launchpad-client";
+import { LAUNCHPAD_TRADING_FEE_BPS } from "@/lib/constants/launchpad";
 import { createBasePublicClient } from "@/lib/utils/base-rpc";
 import { ERC20_ABI } from "@/lib/constants/contracts";
 import type { SwapAsset } from "@/lib/launchpad/tokens-base";
@@ -80,7 +81,7 @@ export class BaseDexAggregatorProvider implements SwapProvider {
       outDecimals: raw.outDecimals,
       dex: raw.dex ?? undefined,
       priceImpactBps: raw.priceImpactBps,
-      platformFeeBps: raw.platformFeeBps ?? 50,
+      platformFeeBps: raw.platformFeeBps ?? LAUNCHPAD_TRADING_FEE_BPS,
       isLaunchedToken: raw.isLaunchedToken,
       creator: raw.creator,
       error: raw.error,

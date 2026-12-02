@@ -16,7 +16,7 @@ export default function LaunchPromoBanner() {
           <Rocket size={14} />
         </span>
         <span className="truncate">
-          Ready to launch your own token on Base? Instant liquidity &amp; 50% creator fee share.
+          Ready to launch your own token on Base? Instant liquidity &amp; revenue on every swap.
         </span>
       </div>
 

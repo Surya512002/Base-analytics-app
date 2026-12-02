@@ -24,10 +24,10 @@ import { BASE_LENDING_MARKETS, filterMarkets } from "./markets";
 import { getBaseStockBySymbol, isBaseStockAddress } from "@/lib/stocks/base-stocks";
 import { parseUnits } from "viem";
 
-describe("Platform Fee & 50/50 Split (0.5% total, 0.25% creator, 0.25% platform)", () => {
-  it("platform fee defaults to 50 bps (0.5%)", () => {
-    expect(LAUNCHPAD_PLATFORM_FEE_BPS).toBe(50);
-    expect(formatPlatformFeeLabel()).toBe("0.5%");
+describe("Platform Fee & 50/50 Split (0.2% total, 0.1% creator, 0.1% platform)", () => {
+  it("platform fee defaults to 20 bps (0.2%)", () => {
+    expect(LAUNCHPAD_PLATFORM_FEE_BPS).toBe(20);
+    expect(formatPlatformFeeLabel()).toBe("0.2%");
   });
 
   it("fee split allocates 50% to creator and 50% to platform with 0% referral", () => {
@@ -36,17 +36,17 @@ describe("Platform Fee & 50/50 Split (0.5% total, 0.25% creator, 0.25% platform)
     expect(FEE_SHARE_REFERRER_BPS).toBe(0);
 
     const gross = parseUnits("100", 18); // 100 ETH trade
-    const fee = computePlatformFee(gross, 50); // 0.5 ETH fee (0.5%)
-    expect(fee).toBe(parseUnits("0.5", 18));
+    const fee = computePlatformFee(gross, 20); // 0.2 ETH fee (0.2%)
+    expect(fee).toBe(parseUnits("0.2", 18));
 
     const creator = "0x1111111111111111111111111111111111111111" as `0x${string}`;
     const referrer = "0x2222222222222222222222222222222222222222" as `0x${string}`;
     const split = splitPlatformFee(fee, { creator, referrer });
 
-    // 0.25 ETH to creator (0.25% of gross trade)
-    expect(split.creator).toBe(parseUnits("0.25", 18));
-    // 0.25 ETH to platform (0.25% of gross trade)
-    expect(split.platform).toBe(parseUnits("0.25", 18));
+    // 0.1 ETH to creator (0.1% of gross trade)
+    expect(split.creator).toBe(parseUnits("0.1", 18));
+    // 0.1 ETH to platform (0.1% of gross trade)
+    expect(split.platform).toBe(parseUnits("0.1", 18));
     // 0 ETH to referrer (referrals removed)
     expect(split.referrer).toBe(BigInt(0));
   });

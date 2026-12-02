@@ -14,7 +14,7 @@ export const AGENT_CATALOG: AgentCatalogEntry[] = [
   {
     id: "launch-assistant",
     title: "Token Launchpad",
-    description: "Launch B20, meme, or stock-paired tokens with 0.25% creator fee splits",
+    description: "Launch B20, meme, or stock-paired tokens with a 0.2% fee on trades, half paid to the creator",
     price: "$0 launch",
     tab: "launchpad",
     tag: "Launch",
