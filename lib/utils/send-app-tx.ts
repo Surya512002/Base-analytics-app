@@ -227,31 +227,38 @@ async function assertTxVisibleOnBase(hash: string): Promise<void> {
   );
 }
 
-/** Wait until the tx is mined — more reliable than getTransaction alone for smart wallets. */
+/**
+ * Wait until the tx is mined, and say so only if it succeeded. A hash alone proves nothing: the wallet's own
+ * "cancel" (a replacement transaction), a revert and a dropped transaction all leave a hash behind. Returns
+ * the hash that actually mined (a sped-up transaction has a new one).
+ */
 async function waitForOnchainHash(hash: string, net: Net = MAINNET): Promise<string> {
   if (!isTxHash(hash)) {
     throw new Error("Wallet returned an invalid transaction hash");
   }
   const pub = net.client();
+  let replaced: "cancelled" | "replaced" | null = null;
+  let receipt: Awaited<ReturnType<typeof pub.waitForTransactionReceipt>>;
   try {
-    const receipt = await withRpcRetry(() =>
+    receipt = await withRpcRetry(() =>
       pub.waitForTransactionReceipt({
         hash: hash as `0x${string}`,
         timeout: ONCHAIN_WAIT_MS,
         pollingInterval: 400,
+        onReplaced: (r) => {
+          if (r.reason !== "repriced") replaced = r.reason;
+        },
       })
     );
-    if (receipt.status !== "success") {
-      throw new Error("Transaction reverted on Base");
-    }
-    return hash;
-  } catch (e) {
-    const msg = e instanceof Error ? e.message : String(e);
-    if (msg.toLowerCase().includes("revert")) throw e;
-    if (msg.includes("not broadcast")) throw e;
-    // Tx was submitted — RPC may be flaky while confirming; return hash for downstream retry.
-    return hash;
+  } catch {
+    // Not seen mined in time (or the RPC kept failing): it may still land, so never call it done.
+    throw new Error("Sent, but not confirmed yet. Check your wallet activity before trying again.");
   }
+  // viem hands back the replacement's receipt, which for a cancel is a successful empty transaction.
+  if (replaced === "cancelled") throw new Error("Transaction was cancelled in your wallet");
+  if (replaced === "replaced") throw new Error("Transaction was replaced in your wallet by a different one");
+  if (receipt.status !== "success") throw new Error("Transaction reverted on Base");
+  return receipt.transactionHash ?? hash;
 }
 
 async function pollCallsStatus(provider: Eip1193, id: string): Promise<string> {
@@ -644,8 +651,22 @@ export type SendAppTxOptions = {
   provider?: Eip1193;
 };
 
-/** Sends one or more app contract calls — sponsored via paymaster in Base App / Coinbase Wallet. */
+/**
+ * Sends one or more app contract calls (sponsored via paymaster in Base App / Coinbase Wallet) and returns
+ * only once the transaction is confirmed on Base. Callers record points, fees and "done" messages from the
+ * result, so it must never be a hash that was merely handed back by the wallet.
+ */
 export async function sendAppTransactions(
+  connType: ConnectionType,
+  from: string,
+  calls: ContractCall[],
+  options?: SendAppTxOptions
+): Promise<string> {
+  const hash = await sendAppTransactionsUnconfirmed(connType, from, calls, options);
+  return waitForOnchainHash(hash, netFor(options?.targetChainId));
+}
+
+async function sendAppTransactionsUnconfirmed(
   connType: ConnectionType,
   from: string,
   calls: ContractCall[],
