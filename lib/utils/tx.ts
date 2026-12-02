@@ -133,6 +133,22 @@ export function assertBuilderAttribution(calls: readonly Pick<ContractCall, "dat
   }
 }
 
+/**
+ * Tokenized stocks are B20 tokens, and a swap that moves one only works with a gas limit above ~870,000 even
+ * though it uses ~650,000: with less, the token reverts with "IG" (insufficient gas). Smart wallets size the
+ * limit from their own estimate plus ~2%, then spend part of it on their own batching, so a swap could land
+ * just under the line and fail (a real Coinbase Wallet transaction did). Calls that move a stock therefore
+ * carry an explicit limit, so wallets that honour it have room, and wallets that estimate are unaffected.
+ */
+export const STOCK_SWAP_GAS = BigInt(1_500_000);
+const B20_ADDRESS_IN_DATA = /b2(?:00){9}[0-9a-f]{20}/i;
+
+/** Gives a call that moves a tokenized stock the gas limit it needs; other calls are returned as they are. */
+export function withStockGasHint(call: ContractCall): ContractCall {
+  if (call.gas || isB20FactoryAddress(call.to)) return call;
+  return B20_ADDRESS_IN_DATA.test(call.data) ? { ...call, gas: STOCK_SWAP_GAS } : call;
+}
+
 export type ContractCall = {
   to: `0x${string}`;
   data: Hex;

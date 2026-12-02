@@ -1,0 +1,57 @@
+import { describe, it, expect, vi } from "vitest";
+import { sendAppTransactions } from "@/lib/utils/send-app-tx";
+import { buildContractCall, STOCK_SWAP_GAS, withStockGasHint } from "@/lib/utils/tx";
+import { encodeSlipstreamPathSwap, SLIPSTREAM_V2_ROUTER } from "@/lib/launchpad/slipstream";
+import { USDC_BASE } from "@/lib/launchpad/tokens-base";
+
+vi.mock("@/lib/utils/base-rpc", () => ({
+  createPublicOnlyBaseClient: () => ({ waitForTransactionReceipt: async () => ({ status: "success" }) }),
+  withRpcRetry: (fn: () => unknown) => fn(),
+}));
+
+const USER = "0x1111111111111111111111111111111111111111" as const;
+const WETH = "0x4200000000000000000000000000000000000006";
+const AAPL = "0xb200000000000000000000c2e324d24d7eecd1fb";
+const path = `0x${WETH.slice(2)}000064${USDC_BASE.slice(2)}000064${AAPL.slice(2)}` as `0x${string}`;
+
+// The same swap that failed on-chain: ETH -> WETH -> USDC -> AAPLc through the Slipstream router.
+const stockSwap = buildContractCall(
+  SLIPSTREAM_V2_ROUTER,
+  encodeSlipstreamPathSwap({ path, recipient: USER, amountIn: BigInt(363706182633749), amountOutMinimum: BigInt(171362) }),
+  BigInt(363706182633749)
+);
+const ethTransfer = buildContractCall("0x2222222222222222222222222222222222222222", "0x", BigInt(1));
+const usdcApprove = buildContractCall(USDC_BASE as `0x${string}`, ("0x095ea7b3" + "0".repeat(24) + "2626664c2603336e57b271c5c0b26f421741e481" + "f".repeat(64)) as `0x${string}`);
+
+describe("calls that move a tokenized stock", () => {
+  it("get a gas limit above the ~870k a stock swap needs; other calls do not", () => {
+    expect(withStockGasHint(stockSwap).gas).toBe(STOCK_SWAP_GAS);
+    expect(STOCK_SWAP_GAS).toBeGreaterThan(BigInt(1_000_000));
+    expect(withStockGasHint(ethTransfer).gas).toBeUndefined();
+    expect(withStockGasHint(usdcApprove).gas).toBeUndefined();
+    // A limit someone already set is kept.
+    expect(withStockGasHint({ ...stockSwap, gas: BigInt(2_000_000) }).gas).toBe(BigInt(2_000_000));
+  });
+
+  it("reaches the wallet: eth_sendTransaction for a browser wallet, wallet_sendCalls for a smart wallet", async () => {
+    const run = async (conn: "metamask" | "coinbase") => {
+      const sent: Array<{ method: string; params: any }> = [];
+      const provider = {
+        request: async ({ method, params }: { method: string; params?: any }) => {
+          sent.push({ method, params });
+          if (method === "eth_chainId") return "0x2105";
+          if (method === "eth_accounts") return [USER];
+          if (method === "eth_sendTransaction") return `0x${"a".repeat(64)}`;
+          if (method === "wallet_sendCalls") return `0x${"b".repeat(64)}`;
+          return null;
+        },
+      };
+      await sendAppTransactions(conn, USER, [stockSwap], { provider });
+      return sent;
+    };
+    const browser = (await run("metamask")).find((s) => s.method === "eth_sendTransaction")!;
+    expect(BigInt(browser.params[0].gas)).toBe(STOCK_SWAP_GAS);
+    const smart = (await run("coinbase")).find((s) => s.method === "wallet_sendCalls")!;
+    expect(BigInt(smart.params[0].calls[0].gas)).toBe(STOCK_SWAP_GAS);
+  });
+});

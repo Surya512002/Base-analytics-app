@@ -165,7 +165,12 @@ async function sendNormal(id: bigint, fn: WriteFn): Promise<Hex> {
   const { request } = await publicClient.simulateContract({
     account, address: ORDER_BOOK, abi: orderBookAbi, functionName: fn, args: [id], dataSuffix: BUILDER_SUFFIX,
   });
-  return walletClient.writeContract({ ...request, dataSuffix: BUILDER_SUFFIX });
+  // The node's estimate is the least that works right now. Fills that move a stock token revert with "IG"
+  // (insufficient gas) if the next block needs a little more, so ask for 30% over it; unused gas is refunded.
+  const estimate = await publicClient.estimateContractGas({
+    account, address: ORDER_BOOK, abi: orderBookAbi, functionName: fn, args: [id], dataSuffix: BUILDER_SUFFIX,
+  });
+  return walletClient.writeContract({ ...request, gas: (estimate * 13n) / 10n, dataSuffix: BUILDER_SUFFIX });
 }
 
 /** Submit executeOrder via Base validity transactions (block_number upper bound). */
