@@ -18,7 +18,7 @@ import LiveMarketMap from "./LiveMarketMap";
 import LatestTradeTicker from "./LatestTradeTicker";
 import DiscoveryHub from "./DiscoveryHub";
 import FilterBar from "./FilterBar";
-import PlaceTabs from "@/components/shell/PlaceTabs";
+import PlaceTabs, { tradeItems } from "@/components/shell/PlaceTabs";
 import { STOCK_LIST_HREF } from "@/lib/constants/destinations";
 import TokenTable from "./TokenTable";
 import TokenQuickView from "./TokenQuickView";
@@ -427,7 +427,7 @@ export default function ExploreHub({
           </span>
         </div>
 
-        <div className="w-full sm:max-w-[480px]">
+        <div className="w-full sm:max-w-[640px]">
           <PlaceTabs
             label="Markets"
             current={currentList}
@@ -436,6 +436,7 @@ export default function ExploreHub({
               { id: "stocks", label: "Stocks", href: STOCK_LIST_HREF },
               { id: "all", label: "All tokens", href: "/explore" },
               { id: "watch", label: "Watchlist", href: "/explore?list=watch", badge: watchlist.length },
+              ...tradeItems(),
             ]}
           />
         </div>

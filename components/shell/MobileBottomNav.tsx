@@ -3,7 +3,7 @@
 import Link from "next/link";
 import ActivePill from "@/components/ui/motion/ActivePill";
 import ActivePlace from "@/components/shell/ActivePlace";
-import { ArrowLeftRight, CandlestickChart, Compass, Home, Landmark, User, type LucideIcon } from "lucide-react";
+import { ArrowLeftRight, CandlestickChart, Home, Landmark, User, type LucideIcon } from "lucide-react";
 import type { AppTab } from "@/hooks/useWalletApp";
 import { DOCK_NAV, PLACE_HREF, type PlaceId } from "@/lib/nav/directory";
 import { useI18n } from "@/lib/i18n/context";
@@ -11,8 +11,7 @@ import { useI18n } from "@/lib/i18n/context";
 const ICONS: Partial<Record<PlaceId, LucideIcon>> = {
   home: Home,
   swap: ArrowLeftRight,
-  trade: CandlestickChart,
-  markets: Compass,
+  markets: CandlestickChart,
   earn: Landmark,
   account: User,
 };

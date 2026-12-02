@@ -1,8 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { CandlestickChart } from "lucide-react";
-import { AUTO_INVEST_HREF, LIMIT_ORDERS_HREF, MY_ORDERS_HREF, MY_STOCKS_HREF } from "@/lib/constants/destinations";
+import { AUTO_INVEST_HREF, LIMIT_ORDERS_HREF, MY_ORDERS_HREF, MY_STOCKS_HREF, STOCK_LIST_HREF } from "@/lib/constants/destinations";
 import { isLimitOrdersFeatureEnabled } from "@/src/lib/limitOrders/featureFlag";
 
 type Item = { id: string; label: string; href: string; badge?: number };
@@ -40,6 +39,20 @@ export default function PlaceTabs({
 
 export type TradeView = "orders" | "auto-invest" | "chart";
 
+/** The trading switches, which now sit in Markets beside Stocks and All tokens. */
+export function tradeItems(openOrders?: number, plans?: number): Item[] {
+  return [
+    { id: "chart", label: "Chart", href: "/trade" },
+    ...(isLimitOrdersFeatureEnabled()
+      ? [
+          { id: "orders", label: "Limit and stop", href: LIMIT_ORDERS_HREF, badge: openOrders },
+          { id: "auto-invest", label: "Auto-invest", href: AUTO_INVEST_HREF, badge: plans },
+        ]
+      : []),
+  ];
+}
+
+/** Markets and trading are one place: the same switches show on the stock list, the chart, orders and auto-invest. */
 export function TradeTabs({
   current,
   openOrders,
@@ -52,27 +65,13 @@ export function TradeTabs({
   onSelect?: (id: TradeView) => void;
 }) {
   return (
-    <div className="mx-auto flex w-full max-w-[640px] items-center gap-2">
-      <div className="min-w-0 flex-1">
-        <PlaceTabs
-          label="Trade"
-          current={current}
-          onSelect={(id) => onSelect?.(id as TradeView)}
-          items={[
-            { id: "orders", label: "Limit and stop", href: LIMIT_ORDERS_HREF, badge: openOrders },
-            { id: "auto-invest", label: "Auto-invest", href: AUTO_INVEST_HREF, badge: plans },
-          ]}
-        />
-      </div>
-      <Link
-        href="/trade"
-        scroll={false}
-        aria-current={current === "chart" ? "page" : undefined}
-        onClick={() => onSelect?.("chart")}
-        className="place-tabs-extra"
-      >
-        <CandlestickChart size={18} aria-hidden /> <span>Chart</span>
-      </Link>
+    <div className="mx-auto w-full max-w-[640px]">
+      <PlaceTabs
+        label="Markets"
+        current={current}
+        onSelect={(id) => (id === "chart" || id === "orders" || id === "auto-invest") && onSelect?.(id)}
+        items={[{ id: "stocks", label: "Stocks", href: STOCK_LIST_HREF }, { id: "all", label: "All tokens", href: "/explore" }, ...tradeItems(openOrders, plans)]}
+      />
     </div>
   );
 }
