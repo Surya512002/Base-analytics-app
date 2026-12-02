@@ -300,19 +300,20 @@ export function bundleCallsViaMulticall3(calls: ContractCall[]): ContractCall {
     functionName: "aggregate3Value",
     args: [inner],
   });
-  return buildContractCall(MULTICALL3_ADDRESS, data, totalValue);
+  // The bundle is a new call, so a stock swap inside it needs the gas limit set again.
+  return withStockGasHint(buildContractCall(MULTICALL3_ADDRESS, data, totalValue));
 }
 
 /**
- * Smart wallets (Coinbase Smart Wallet, Base Account, mini apps) ignore a per-call gas limit: they size the
- * batch as each call's own estimate plus ~2.6%, and the wrapper takes ~1.6% back, which leaves a stock swap
- * just under the ~813k the stock token needs, so it fails with "IG" every time. A harmless last call that
- * burns ~100k gas (20 ecrecover precompile calls through Multicall3, about $0.01 on Base) lifts that estimate
- * well clear. It runs after the swap, so it cannot change the swap, and it is only added to batches that
- * carry a stock call and go to a wallet that batches.
+ * Fallback for a smart wallet that does not offer the gasLimitOverride capability. Such a wallet sets the
+ * batch limit to about the least gas the whole batch can succeed with (measured on real transactions:
+ * within 0.4%, short on the two that failed), so a stock call fails with "IG" whenever that is a hair low.
+ * A last call that burns more gas than the stock token's ~245k spare-gas requirement makes the burn set
+ * the limit instead, which leaves the stock calls before it well over what they need. It is Multicall3
+ * calling the ecrecover precompile (about $0.01 on Base), runs after the swap, and cannot change it.
  */
 const ECRECOVER_PRECOMPILE = "0x0000000000000000000000000000000000000001" as const;
-const GAS_PAD_CALLS = 20;
+const GAS_PAD_CALLS = 80;
 
 export function withStockGasPad(calls: ContractCall[]): ContractCall[] {
   if (!calls.some((c) => c.gas === STOCK_SWAP_GAS)) return calls;
