@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { tokenPriceUsd, type PricedPair } from "@/lib/utils/pair-price";
 
-const STOCK = "0xB20000000000000000000078ee7ce2fe4908108C";
+const STOCK = "0xb20000000000000000000078ee7ce2fe4908108c";
 const MEME = "0x3333333333333333333333333333333333333333";
 const USDC = "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913";
 
