@@ -1,6 +1,6 @@
 import { describe, it, expect, vi } from "vitest";
 import { sendAppTransactions } from "@/lib/utils/send-app-tx";
-import { buildContractCall, MULTICALL3_ADDRESS, STOCK_SWAP_GAS, withStockGasHint, withStockGasPad } from "@/lib/utils/tx";
+import { buildContractCall, bundleCallsViaMulticall3, MULTICALL3_ADDRESS, STOCK_SWAP_GAS, withStockGasHint, withStockGasPad } from "@/lib/utils/tx";
 import { encodeSlipstreamPathSwap, SLIPSTREAM_V2_ROUTER } from "@/lib/launchpad/slipstream";
 import { USDC_BASE } from "@/lib/launchpad/tokens-base";
 
@@ -59,6 +59,29 @@ describe("calls that move a tokenized stock", () => {
     expect(smart.params[0].calls).toHaveLength(2);
     expect(smart.params[0].calls[1].to.toLowerCase()).toBe(MULTICALL3_ADDRESS.toLowerCase());
     expect(sentBrowserCalls).toBe(1);
+  });
+
+  it("sets the limit through gasLimitOverride, with no pad, when the wallet offers it", async () => {
+    const sent: Array<{ method: string; params: any }> = [];
+    const provider = {
+      request: async ({ method, params }: { method: string; params?: any }) => {
+        sent.push({ method, params });
+        if (method === "eth_chainId") return "0x2105";
+        if (method === "eth_accounts") return [USER];
+        if (method === "wallet_getCapabilities") return { "0x0": { gasLimitOverride: { supported: true } } };
+        if (method === "wallet_sendCalls") return `0x${"b".repeat(64)}`;
+        return null;
+      },
+    };
+    await sendAppTransactions("coinbase", USER, [stockSwap], { provider });
+    const calls = sent.find((s) => s.method === "wallet_sendCalls")!.params[0].calls;
+    expect(calls).toHaveLength(1);
+    expect(BigInt(calls[0].capabilities.gasLimitOverride.value)).toBe(STOCK_SWAP_GAS);
+  });
+
+  it("keeps the limit when a stock swap is bundled through Multicall3", () => {
+    expect(bundleCallsViaMulticall3([stockSwap, ethTransfer]).gas).toBe(STOCK_SWAP_GAS);
+    expect(bundleCallsViaMulticall3([ethTransfer, ethTransfer]).gas).toBeUndefined();
   });
 
   it("adds the gas pad only to batches that carry a stock call", () => {

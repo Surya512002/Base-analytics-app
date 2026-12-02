@@ -12,6 +12,7 @@ import {
   finalizeAppTransactionBatch,
   withStockGasHint,
   withStockGasPad,
+  STOCK_SWAP_GAS,
   canBundleViaMulticall3,
   bundleCallsViaMulticall3,
   hasBuilderSuffix,
@@ -285,6 +286,20 @@ async function pollCallsStatus(provider: Eip1193, id: string): Promise<string> {
   throw new Error("Sent, but not confirmed yet. Check your wallet activity before trying again.");
 }
 
+/** Whether the wallet lets an app set a call's gas limit (ERC-8132). Sending it to one that doesn't is an error. */
+async function supportsGasOverride(provider: Eip1193, from: string): Promise<boolean> {
+  try {
+    const caps = (await withTimeout(
+      provider.request({ method: "wallet_getCapabilities", params: [from] }),
+      3_000,
+      "Wallet capabilities"
+    )) as Record<string, { gasLimitOverride?: { supported?: boolean } }> | null;
+    return Boolean(caps?.["0x0"]?.gasLimitOverride?.supported ?? caps?.["0x2105"]?.gasLimitOverride?.supported);
+  } catch {
+    return false;
+  }
+}
+
 async function sendViaWalletSendCalls(
   provider: Eip1193,
   from: string,
@@ -292,18 +307,21 @@ async function sendViaWalletSendCalls(
   capabilities: Record<string, unknown>,
   net: Net = MAINNET
 ): Promise<string> {
-  const callPayload = prepareCallsForWalletSendCalls(withStockGasPad(calls)).map((call) => {
+  const needsGas = calls.some((c) => c.gas === STOCK_SWAP_GAS);
+  const override = needsGas && (await supportsGasOverride(provider, from));
+  const callPayload = prepareCallsForWalletSendCalls(override ? calls : withStockGasPad(calls)).map((call) => {
     const valueHex =
       call.value && call.value > BigInt(0)
         ? `0x${call.value.toString(16)}`
         : "0x0";
-    const entry: Record<string, string> = {
+    const entry: Record<string, unknown> = {
       to: call.to,
       data: call.data,
       value: valueHex,
     };
     if (call.gas && call.gas > BigInt(0)) {
       entry.gas = `0x${call.gas.toString(16)}`;
+      if (override) entry.capabilities = { gasLimitOverride: { value: `0x${call.gas.toString(16)}` } };
     }
     return entry;
   });
