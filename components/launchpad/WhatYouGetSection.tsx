@@ -34,10 +34,10 @@ export default function WhatYouGetSection() {
           <div className="pop p-3.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-2)] space-y-1.5">
             <div className="flex items-center gap-2 text-[var(--ink)] font-bold">
               <Coins size={15} className="text-[var(--brand-text)]" />
-              <span>0.25% Creator Fee Share</span>
+              <span>Creator revenue</span>
             </div>
             <p className="text-[var(--ink-muted)] leading-relaxed">
-              Every token swap on Aerodrome and Uniswap V3 includes a 0.5% platform fee split 50/50. You receive 0.25% instantly on each trade directly to your creator wallet.
+              You earn on every token swap on Aerodrome and Uniswap V3, paid instantly on each trade directly to your creator wallet.
             </p>
           </div>
 

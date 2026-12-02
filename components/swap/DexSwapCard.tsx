@@ -26,6 +26,7 @@ import { formatUsd, formatTokenAmount, tokenUnits } from "@/lib/launchpad/format
 import ShareCount from "@/components/stocks/ShareCount";
 import StockMarketCheck from "@/components/stocks/StockMarketCheck";
 import { computeSwapUsd } from "@/lib/launchpad/swap-display";
+import { getPlatformFeeBps } from "@/lib/constants/launchpad";
 import { getStockTradability } from "@/lib/stocks/stock-tradability";
 import { DEFAULT_STOCK_COMPLIANCE } from "@/lib/stocks/compliance";
 import { fetchTokenPairs } from "@/lib/api/launchpad-token-client";
@@ -555,8 +556,9 @@ export default function DexSwapCard({
         payAmount: payAmountNum,
         quoteOut: quoteOutNum,
         counterUsd,
+        feeBps: getPlatformFeeBps(isLaunchedToken),
       }),
-    [route?.direction, payAmountNum, quoteOutNum, counterUsd]
+    [route?.direction, payAmountNum, quoteOutNum, counterUsd, isLaunchedToken]
   );
 
   const priceImpactPct = useMemo(
@@ -1143,26 +1145,6 @@ export default function DexSwapCard({
                       </span>
                     </div>
 
-                    <div className="flex items-center justify-between">
-                      <span>Platform Fee</span>
-                      <span className="font-bold text-[var(--ink)] font-mono">
-                        {isLaunchedToken ? (
-                          <>
-                            <span>0.50%</span>
-                            <span className="text-[11px] text-[var(--ink-muted)] ml-1 font-normal">
-                              (0.25% Creator + 0.25% Platform)
-                            </span>
-                          </>
-                        ) : (
-                          <>
-                            <span className="text-emerald-600 dark:text-emerald-400">0.25%</span>
-                            <span className="text-[11px] text-[var(--ink-muted)] ml-1 font-normal">
-                              (Lowest on Base)
-                            </span>
-                          </>
-                        )}
-                      </span>
-                    </div>
                   </div>
                 </motion.div>
               )}
@@ -1410,7 +1392,7 @@ export default function DexSwapCard({
 
         {/* Card Footer Note */}
         <p className="text-center text-[11px] text-[var(--ink-dim)]">
-          {isLaunchedToken ? "0.50% fee (0.25% Creator Share)" : "0.25% trading fee (Lowest on Base)"} · Low-Slippage Smart Routing across Uniswap, Aerodrome, Slipstream &amp; 0x · Base Mainnet
+          Low-Slippage Smart Routing across Uniswap, Aerodrome, Slipstream &amp; 0x · Base Mainnet
         </p>
       </div>
 

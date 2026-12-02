@@ -177,10 +177,10 @@ export default function ProfileTabs({
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div>
                 <h3 className="text-base font-black text-[var(--ink)]">
-                  Creator Swap Fee Revenue
+                  Creator Revenue
                 </h3>
                 <p className="text-xs text-[var(--ink-muted)] mt-0.5">
-                  Creators earn <strong>50%</strong> of the 0.50% swap fee on their tokens. Payouts stream <strong>instantly onchain</strong> per swap — there is no claim queue.
+                  Creators earn on every swap of their tokens. Payouts stream <strong>instantly onchain</strong> per swap — there is no claim queue.
                 </p>
               </div>
               <a
@@ -196,22 +196,6 @@ export default function ProfileTabs({
 
             {/* Quick Metrics */}
             <div className="grid grid-cols-3 gap-2 sm:gap-3 w-full min-w-0">
-              <div className="pop p-2.5 sm:p-3.5 rounded-xl border border-emerald-500/30 bg-emerald-500/10 min-w-0 overflow-hidden">
-                <span className="text-[11px] sm:text-[11px] font-bold uppercase text-emerald-700 dark:text-emerald-400 truncate block">
-                  Creator Share
-                </span>
-                <p className="font-mono font-black text-base sm:text-xl text-[var(--ink)] mt-0.5 truncate">0.25%</p>
-                <p className="text-[11px] sm:text-[11px] text-[var(--ink-dim)] truncate">Every in-app swap</p>
-              </div>
-
-              <div className="pop p-2.5 sm:p-3.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-2)] min-w-0 overflow-hidden">
-                <span className="text-[11px] sm:text-[11px] font-bold uppercase text-[var(--ink-muted)] truncate block">
-                  Platform Fee
-                </span>
-                <p className="font-mono font-black text-base sm:text-xl text-[var(--ink)] mt-0.5 truncate">0.50%</p>
-                <p className="text-[11px] sm:text-[11px] text-[var(--ink-dim)] truncate">Split 50/50</p>
-              </div>
-
               <div className="pop p-2.5 sm:p-3.5 rounded-xl border border-[var(--brand)]/30 bg-[var(--brand-soft)] min-w-0 overflow-hidden">
                 <span className="text-[11px] sm:text-[11px] font-bold uppercase text-[var(--brand-text)] truncate block">
                   Payout Status
@@ -288,7 +272,7 @@ export default function ProfileTabs({
             </div>
           ) : (
             <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-2)] p-6 text-center text-xs text-[var(--ink-muted)]">
-              Swap fee revenue history will populate automatically as traders execute swaps on your tokens.
+              Revenue history will populate automatically as traders execute swaps on your tokens.
             </div>
           )}
         </section>
@@ -394,7 +378,7 @@ export default function ProfileTabs({
                     </span>
                     <div>
                       <p className="font-bold text-[var(--ink)]">
-                        Swap Fee Payout · ${ev.tokenSymbol}
+                        Creator payout · ${ev.tokenSymbol}
                       </p>
                       <p className="text-[11px] text-[var(--ink-dim)]">{timeAgo(ev.timestamp)}</p>
                     </div>

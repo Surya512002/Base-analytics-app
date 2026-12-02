@@ -117,20 +117,20 @@ describe("Smart Contract Logic & Invariants (Vouchers, Stake, Launch)", () => {
       expect(TOTAL_SUPPLY_WEI).toBe(BigInt("1000000000000000000000000000"));
     });
 
-    it("verifies 0.5% platform fee splits exactly 0.25% creator and 0.25% platform", () => {
+    it("verifies 0.2% platform fee splits exactly 0.1% creator and 0.1% platform", () => {
       const grossAmount = parseEther("10"); // 10 ETH swap or launch
-      const fee = computePlatformFee(grossAmount, 50); // 50 bps = 0.50%
+      const fee = computePlatformFee(grossAmount, 20); // 20 bps = 0.20%
 
-      // Total fee is exactly 0.05 ETH
-      expect(fee).toBe(parseEther("0.05"));
+      // Total fee is exactly 0.02 ETH
+      expect(fee).toBe(parseEther("0.02"));
 
       const creator = "0x1111111111111111111111111111111111111111" as `0x${string}`;
       const split = splitPlatformFee(fee, { creator });
 
-      // Creator gets 50% of the 50 bps fee (= 25 bps / 0.25% of gross)
-      expect(split.creator).toBe(parseEther("0.025"));
-      // Platform gets 50% of the 50 bps fee (= 25 bps / 0.25% of gross)
-      expect(split.platform).toBe(parseEther("0.025"));
+      // Creator gets 50% of the 20 bps fee (= 10 bps / 0.1% of gross)
+      expect(split.creator).toBe(parseEther("0.01"));
+      // Platform gets 50% of the 20 bps fee (= 10 bps / 0.1% of gross)
+      expect(split.platform).toBe(parseEther("0.01"));
       expect(split.creator + split.platform).toBe(fee);
     });
   });

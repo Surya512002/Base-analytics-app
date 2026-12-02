@@ -207,7 +207,7 @@ const API_ENDPOINTS: ApiEndpoint[] = [
     category: "launchpad",
     title: "Smart Multi-DEX Swap Quote",
     description:
-      "Calculates quotes across Uniswap v3, Aerodrome, Slipstream, and 0x API with 0.25% trading fee on stocks/tokens, 0.25% creator revenue share on platform launches, slippage protection, and price impact.",
+      "Calculates quotes across Uniswap v3, Aerodrome, Slipstream, and 0x API with a 0.1% trading fee on stocks and tokens, and a 0.2% fee on platform launches (0.1% to the creator, 0.1% platform), slippage protection, and price impact.",
     params: [
       { name: "sellToken", type: "string", required: true, description: "Address or ticker of token to sell" },
       { name: "buyToken", type: "string", required: true, description: "Address or ticker of token to buy" },
@@ -508,7 +508,7 @@ const FAQ_ITEMS = [
   {
     category: "Token Launchpad & Creator Revenue",
     q: "How does Creator Revenue Sharing work on token swaps?",
-    a: "All tokens deployed through Base Analytics feature a built-in 0.50% total platform fee split on swaps. 0.25% (or 60% of the platform fee) is automatically and irrevocably streamed directly to the token creator's wallet on every single swap executed through our routing infrastructure.",
+    a: "All tokens deployed through Base Analytics feature a built-in 0.2% total fee on swaps, split evenly: 0.1% to the creator and 0.1% to the platform. The creator's 0.1% is automatically and irrevocably streamed directly to the token creator's wallet on every single swap executed through our routing infrastructure.",
   },
   {
     category: "Token Launchpad & Creator Revenue",
@@ -791,7 +791,7 @@ export default function DocumentsClient() {
                 </div>
                 <p className="text-xs text-[var(--ink-muted)] leading-relaxed">
                   Aggregates Uniswap v3 (all fee tiers), Aerodrome volatile/stable, Slipstream concentrated
-                  liquidity, and 0x API fallback with industry-low 0.25% trading fees (and 0.25% creator revenue share on platform launches).
+                  liquidity, and 0x API fallback with a 0.1% trading fee (and a 0.2% fee on platform launches, half of it paid to the creator).
                 </p>
                 <Link href="/swap" className="mt-4 inline-flex items-center gap-1 text-xs font-bold text-[var(--brand-text)] group-hover:translate-x-0.5 transition">
                   Open Swap terminal <ArrowUpRight size={13} />

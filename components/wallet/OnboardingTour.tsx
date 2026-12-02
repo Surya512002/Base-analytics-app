@@ -28,7 +28,7 @@ const STEPS: {
   {
     icon: <ArrowLeftRight size={20} className="text-purple-400" />,
     title: "Launch with Creator Revenue",
-    body: "Launch B20 vanity tokens, meme coins, or stock-paired memestocks with automatic 0.25% creator fee splits.",
+    body: "Launch B20 vanity tokens, meme coins, or stock-paired memestocks with automatic creator revenue on every swap.",
     tab: "launchpad",
   },
   {

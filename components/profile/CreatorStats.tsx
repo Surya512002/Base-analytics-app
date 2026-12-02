@@ -56,7 +56,7 @@ export default function CreatorStats({
       label: "Creator Earnings",
       value: earningsDisplay || "0 ETH",
       isEst: isEstimatedEarnings,
-      subtext: "50% of platform fees",
+      subtext: "Paid on every swap",
     },
     {
       icon: BarChart3,
@@ -98,7 +98,7 @@ export default function CreatorStats({
               </span>
               {item.isEst && (
                 <span
-                  title="Estimated based on 24H volume fee share"
+                  title="Estimated from 24H trading volume"
                   className="text-[11px] sm:text-[11px] font-bold px-1.5 py-0.2 rounded bg-[var(--surface-2)] text-[var(--ink-muted)] border border-[var(--border-subtle)] cursor-help shrink-0"
                 >
                   est.
@@ -125,7 +125,7 @@ export default function CreatorStats({
       {/* Guidance Line when empty */}
       {isAllEmpty && isOwner && (
         <div className="flex flex-col sm:flex-row items-center justify-between gap-3 p-3.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-2)] text-xs text-[var(--ink-muted)] animate-in fade-in">
-          <span>Launch your first token to start earning instant swap fee shares on Base.</span>
+          <span>Launch your first token to start earning on every swap on Base.</span>
           <Link
             href="/explore?create=true"
             className="pop-pill inline-flex items-center gap-1.5 font-bold text-xs bg-[var(--brand)] text-white px-3 py-1.5 rounded-lg hover:bg-[var(--brand-hover)] transition shrink-0 cursor-pointer"

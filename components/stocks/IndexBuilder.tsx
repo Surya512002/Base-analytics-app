@@ -406,7 +406,7 @@ export default function IndexBuilder({ app, onConnectWallet }: { app: WalletAppS
               </li>
             </ul>
             <p className="text-[13px] text-[var(--ink-muted)]">
-              0.25% fee included. Up to {slippage}% slippage. All stocks are bought together or not at all. Nothing happens until you confirm in your wallet.
+              Up to {slippage}% slippage. All stocks are bought together or not at all. Nothing happens until you confirm in your wallet.
             </p>
             <div className="flex gap-2">
               <button type="button" onClick={approve} disabled={app.swapLoading} className="btn-primary flex min-h-12 flex-1 cursor-pointer items-center justify-center gap-2 rounded-2xl text-[15px] font-bold disabled:opacity-50">

@@ -53,7 +53,7 @@ export const BASE_MAINNET_REGISTRY: Record<string, ContractRegistryEntry> = {
     officialDocsUrl: "https://basescan.org/address/0xB4BD7D410543cB27f42c562ab3fF5DC12fBDd42F",
     verifiedOnBasescan: true,
     matchesDocs: true,
-    notes: "Platform fee recipient for swaps and B20 launchpad fees (0.25% creator / 0.25% platform)",
+    notes: "Platform fee recipient for swaps and B20 launchpad fees (0.1% creator / 0.1% platform on launched tokens; 0.1% on everything else)",
   },
   CHECKIN_CONTRACT: {
     id: "checkin-contract",

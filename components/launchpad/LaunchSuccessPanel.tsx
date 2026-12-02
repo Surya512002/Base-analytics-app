@@ -232,7 +232,7 @@ export default function LaunchSuccessPanel({
           <li className="pop p-2.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-2)] flex items-start gap-2">
             <span className="font-bold text-[var(--brand-text)]">2.</span>
             <span>
-              <strong>Check your Creator Profile</strong> to track trading volume, total market cap, and accumulated 0.25% revenue share in ETH.
+              <strong>Check your Creator Profile</strong> to track trading volume, total market cap, and accumulated creator revenue in ETH.
             </span>
           </li>
           <li className="pop p-2.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-2)] flex items-start gap-2">

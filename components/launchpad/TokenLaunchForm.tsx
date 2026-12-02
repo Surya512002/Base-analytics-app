@@ -37,6 +37,7 @@ import {
 import LaunchHeader from "@/components/launchpad/LaunchHeader";
 import { FirstBuyPicker, LaunchLivePreview, SignChecklist, StartingCapPicker } from "@/components/launchpad/LaunchExtras";
 import { START_CAP_PRESETS } from "@/lib/launchpad/first-buy";
+import { feeBreakdownForTier } from "@/lib/launchpad/fee-split";
 import LaunchBoard, { LaunchStatsStrip } from "@/components/launchpad/LaunchBoard";
 import LaunchTypeSelector from "@/components/launchpad/LaunchTypeSelector";
 import QuoteAssetPicker from "@/components/launchpad/QuoteAssetPicker";
@@ -504,8 +505,8 @@ export default function TokenLaunchForm({
           quoteAssetSymbol: effectiveQuoteSymbol,
           liquidityLocked,
           lockerAddress: liquidityLocked ? OPENLAUNCH_LOCKER_BASE : undefined,
-          creatorFeeBps: 25,
-          platformFeeBps: 25,
+          creatorFeeBps: feeBreakdownForTier(true).creatorFeeBps,
+          platformFeeBps: feeBreakdownForTier(true).platformFeeBps,
         });
         onLaunched?.();
       } else {

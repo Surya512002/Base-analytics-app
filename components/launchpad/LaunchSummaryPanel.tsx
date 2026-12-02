@@ -212,7 +212,7 @@ export default function LaunchSummaryPanel({
           <div className="flex justify-between items-center gap-2">
             <span>Creator revenue:</span>
             <span className="font-mono font-bold text-emerald-600 dark:text-emerald-400">
-              0.25% per swap
+              On every swap
             </span>
           </div>
           <div className="flex justify-between items-center gap-2">

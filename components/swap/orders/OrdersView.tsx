@@ -1020,7 +1020,7 @@ export default function OrdersView({
           </div>
 
           <div className="flex items-center justify-between text-[var(--ink-muted)]">
-            <span>Minimum Receive (Post-Fee)</span>
+            <span>Minimum Receive</span>
             <span className="font-semibold text-[var(--ink)] tabular-nums">
               {minOut > 0n ? `${formatUnits(minOut, outDecimals)} ${outSymbol}` : "—"}
             </span>

@@ -21,22 +21,22 @@ const leg = (symbol: string, tail: string, usdc: string, net: string, extra: Par
   usdc,
   quote: { hasLiquidity: true, dex: "slipstream", router: SLIPSTREAM_V2_ROUTER, slipstreamTickSpacing: 10, amountIn: net, amountOut: "1000", amountOutMinimum: "990", tokenIn: USDC_BASE, tokenOut: "", ...extra },
 });
-// $10.00 and $5.00 with the 0.25% fee taken off.
-const legs = [leg("NVDAc", "01", "10.00", "9975000"), leg("AAPLc", "02", "5.00", "4987500")];
+// $10.00 and $5.00 with the 0.1% fee taken off.
+const legs = [leg("NVDAc", "01", "10.00", "9990000"), leg("AAPLc", "02", "5.00", "4995000")];
 
 describe("basket buy", () => {
   it("approves once per router, swaps each stock to the buyer and takes one fee", () => {
     const plan = buildBasketCalls(BUYER, legs);
     if (!plan.ok) throw new Error(plan.error);
-    expect([plan.total, plan.fee, plan.calls.length]).toEqual([BigInt(15_000_000), BigInt(37_500), 4]);
+    expect([plan.total, plan.fee, plan.calls.length]).toEqual([BigInt(15_000_000), BigInt(15_000), 4]);
     const approve = decodeFunctionData({ abi: erc20Abi, data: stripBuilderSuffix(plan.calls[0]!.data) });
-    expect(approve.args).toEqual([SLIPSTREAM_V2_ROUTER, BigInt(14_962_500)]);
+    expect(approve.args).toEqual([SLIPSTREAM_V2_ROUTER, BigInt(14_985_000)]);
     for (const [i, l] of legs.entries()) {
       const swap = decodeFunctionData({ abi: router, data: stripBuilderSuffix(plan.calls[i + 1]!.data) }).args[0];
       expect([swap.tokenOut.toLowerCase(), swap.recipient, swap.amountIn, swap.amountOutMinimum]).toEqual([l.token, BUYER, BigInt(l.quote.amountIn), BigInt(990)]);
     }
     const fee = decodeFunctionData({ abi: erc20Abi, data: stripBuilderSuffix(plan.calls[3]!.data) });
-    expect(fee.args).toEqual([LAUNCHPAD_TREASURY, BigInt(37_500)]);
+    expect(fee.args).toEqual([LAUNCHPAD_TREASURY, BigInt(15_000)]);
     // The same checks every app transaction goes through.
     assertTrustedApprovals(plan.calls);
     assertBuilderAttribution(finalizeAppTransactionBatch(plan.calls));
@@ -57,7 +57,7 @@ describe("basket buy", () => {
       { amountOutMinimum: "0" },
       { amountIn: "1" },
     ];
-    for (const extra of bad) expect(buildBasketCalls(BUYER, [legs[0]!, leg("AAPLc", "02", "5.00", "4987500", extra)]).ok).toBe(false);
+    for (const extra of bad) expect(buildBasketCalls(BUYER, [legs[0]!, leg("AAPLc", "02", "5.00", "4995000", extra)]).ok).toBe(false);
   });
 });
 
