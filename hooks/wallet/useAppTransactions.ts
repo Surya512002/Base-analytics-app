@@ -19,6 +19,7 @@ import { wrapSwapBatchForBrowserWallet } from "@/lib/swap/zap-batch";
 import { preflightB20Launch, simulateB20Create } from "@/lib/b20/preflight";
 import { LAUNCHPAD_TREASURY } from "@/lib/constants/launchpad";
 import { splitGrossAmount } from "@/lib/launchpad/fees";
+import { getPlatformFeeBps } from "@/lib/constants/launchpad";
 import { splitPlatformFee } from "@/lib/launchpad/fee-split";
 import {
   encodeCreateB20Calldata,
@@ -601,7 +602,7 @@ export function useAppTransactions({
         const calls = [];
         const payIsNative = payAsset === "eth";
         const isLaunched = Boolean(quote.isLaunchedToken);
-        const feeBps = isLaunched ? 50 : 25;
+        const feeBps = getPlatformFeeBps(isLaunched);
         const grossAmount = parseUnits(
           args.amount,
           args.direction === "buy" ? payDecimals : tokenDecimals
