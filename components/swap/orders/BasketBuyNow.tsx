@@ -16,7 +16,7 @@ import { STOCK_DECIMALS, useBasketQuotes, useUsdcBalance } from "@/hooks/useBask
 
 export const MAX_BUY_STOCKS = 10;
 const AMOUNTS = [10, 25, 50, 100];
-const SLIPPAGES = [0.5, 1, 3];
+const SLIPPAGES = [0.1, 0.5, 1, 3];
 
 const STOCKS = new Map(BASE_OFFICIAL_STOCKS.map((s) => [s.symbol, s]));
 const PRESETS = BASKETS.map((b) => ({ ...b, symbols: b.symbols.filter((s) => STOCKS.has(s)) })).filter((b) => b.symbols.length >= 2);
@@ -35,7 +35,7 @@ export default function BasketBuyNow({ app, onConnectWallet, onRepeat }: { app: 
   const wallet = app.wallet?.address ?? null;
   const [symbols, setSymbols] = useState<string[]>(PRESETS[0]?.symbols ?? []);
   const [total, setTotal] = useState("25");
-  const [slippage, setSlippage] = useState(0.5);
+  const [slippage, setSlippage] = useState(0.1);
   const [accepted, setAccepted] = useState(false);
   const [bought, setBought] = useState(0);
   const [boughtSymbols, setBoughtSymbols] = useState<string[]>([]);

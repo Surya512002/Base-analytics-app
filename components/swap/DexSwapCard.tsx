@@ -62,7 +62,7 @@ import { computeTradeSafety } from "@/lib/markets/price-impact-service";
 import { floorFor, rememberQuote, type ShownQuote } from "@/lib/swap/price-guard";
 import { ROUTE_OPTIONS } from "@/components/swap/RouterPanel";
 
-const SLIPPAGE_PRESETS = ["0.5", "1", "3"];
+const SLIPPAGE_PRESETS = ["0.1", "0.5", "1", "3"];
 /** One-tap pay amounts when paying with ETH. */
 const QUICK_ETH_AMOUNTS = ["0.01", "0.05", "0.1", "0.5"];
 const MAX_ETH_FRACTION = 0.97;
@@ -136,7 +136,7 @@ export default function DexSwapCard({
   const [to, setTo] = useState<SwapCounter | null>(currentBuyToken ?? null);
   const [pickerSide, setPickerSide] = useState<"from" | "to" | null>(null);
   const [amount, setAmount] = useState(initialAmount && parseFloat(initialAmount) > 0 ? initialAmount : "0.01");
-  const [slippage, setSlippage] = useState("0.5");
+  const [slippage, setSlippage] = useState("0.1");
 
   useEffect(() => {
     if (initialAmount && parseFloat(initialAmount) > 0) {
