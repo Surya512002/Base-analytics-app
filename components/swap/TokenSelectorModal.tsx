@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState, useCallback } from "react";
+import { Fragment, useEffect, useMemo, useRef, useState, useCallback } from "react";
 import { createPortal } from "react-dom";
 import { motion, AnimatePresence } from "motion/react";
 import { Loader2, Search, X, Clock, Sparkles, Coins, Wallet, AlertTriangle } from "lucide-react";
@@ -25,8 +25,8 @@ import { getStockTradability } from "@/lib/stocks/stock-tradability";
 import { isVerifiedBaseToken } from "@/lib/swap/verified-tokens";
 import { loadTokenCatalog, peekTokenCatalog } from "@/lib/swap/load-token-catalog";
 import VerifiedBadge from "@/components/ui/VerifiedBadge";
-import { knownCategories } from "@/lib/stocks/tokenized-stocks-registry";
-import { orderByLiquidity, poolStatus } from "@/lib/stocks/pool-order";
+import { isLiveStockAddress, knownCategories } from "@/lib/stocks/tokenized-stocks-registry";
+import { orderByLiquidity, poolStatus, POOL_GROUP_TITLES } from "@/lib/stocks/pool-order";
 import { useStockLiquidity } from "@/hooks/useStockLiquidity";
 
 const STOCK_CATEGORIES = ["All", ...knownCategories(COMMON_STOCK_TOKENS.map((t) => t.stockCategory))];
@@ -266,7 +266,8 @@ export default function TokenSelectorModal({
     const matches = baseList
       .filter((t) => {
         if (excluded && t.address.toLowerCase() === excluded) return false;
-        if (!q) return true;
+        // Stocks with no tokens in circulation cannot be traded: found by search, left out of the list.
+        if (!q) return activeTab !== "stocks" || isLiveStockAddress(t.address.toLowerCase());
         return (
           t.symbol.toLowerCase().includes(q) ||
           t.name.toLowerCase().includes(q) ||
@@ -279,6 +280,13 @@ export default function TokenSelectorModal({
     // `weight` changes only with `liquidity`.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [activeTab, stockCategory, query, excluded, holdings, catalog, liquidity]);
+
+  // The unsearched stock list is sorted deepest first, so a heading goes wherever the pool status changes.
+  // Without live figures there is nothing to group by, and no headings show.
+  const groupOf = (counter: SwapCounter) =>
+    activeTab === "stocks" && !query.trim() && liquidity && counter.kind === "token"
+      ? poolStatus(liquidity[counter.address.toLowerCase()] ?? 0)
+      : null;
 
   const showEth = useMemo(() => {
     if (activeTab === "stocks") return false;
@@ -506,20 +514,26 @@ export default function TokenSelectorModal({
                   <p>Check the ticker or paste any verified Base 0x address.</p>
                 </div>
               ) : (
-                filteredTokens.map((counter) => {
+                filteredTokens.map((counter, i) => {
+                  const group = groupOf(counter);
+                  const heading = group && (i === 0 || groupOf(filteredTokens[i - 1]!) !== group) ? POOL_GROUP_TITLES[group] : null;
                   const key = counter.kind === "eth" ? "eth" : counter.address;
                   const holding =
                     counter.kind === "eth"
                       ? holdingsMap.get("eth")
                       : holdingsMap.get(counter.address.toLowerCase());
                   return (
-                    <TokenListItem
-                      key={key}
-                      counter={counter}
-                      onSelect={() => handlePick(counter)}
-                      holding={holding}
-                      pooledUsd={liquidity && counter.kind === "token" && counter.symbol.endsWith("c") ? (liquidity[counter.address.toLowerCase()] ?? 0) : null}
-                    />
+                    <Fragment key={key}>
+                      {heading && (
+                        <h3 className="px-3 pt-3 pb-1 text-[11px] font-bold uppercase tracking-wider text-[var(--ink-muted)]">{heading}</h3>
+                      )}
+                      <TokenListItem
+                        counter={counter}
+                        onSelect={() => handlePick(counter)}
+                        holding={holding}
+                        pooledUsd={liquidity && counter.kind === "token" && counter.symbol.endsWith("c") ? (liquidity[counter.address.toLowerCase()] ?? 0) : null}
+                      />
+                    </Fragment>
                   );
                 })
               )}
