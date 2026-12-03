@@ -26,7 +26,7 @@ creator revenue, and send crypto gift cards, all in one non-custodial app on **B
 | **Vouchers** | Onchain gift cards in **ETH, USDC, tokenized stocks or vault shares**. Split one deposit into up to 50 cards or one shareable link; unclaimed gifts return to you. |
 | **Launch** | Launch **B20 vanity tokens**, ERC-20 meme coins or stock-paired tokens. $0 platform fee, creators earn a share of every swap, with a readiness score and anti-snipe protection. |
 | **Profile** | Your creator page: launched tokens, swap-fee revenue, vesting, a **Community Pulse** of daily users, and wallet analytics. |
-| **AI agents (MCP)** | A public Model Context Protocol server at `/api/mcp` with 9 tools (see below). |
+| **AI agents (MCP)** | A public Model Context Protocol server at `/api/mcp` with 5 tools (see below). |
 
 > [!TIP]
 > Guests can browse **[Explore](https://baseanalytics.app/explore)** and

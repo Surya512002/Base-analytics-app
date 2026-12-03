@@ -25,6 +25,17 @@ function assertMcpAuth(req: Request): Response | null {
   });
 }
 
+/** mcp-handler never answers an unreadable JSON body, so the request would hang until the 60s timeout. */
+async function rejectBadJson(req: Request): Promise<Response | null> {
+  if (req.method !== "POST" || !req.headers.get("content-type")?.includes("application/json")) return null;
+  try {
+    await req.clone().json();
+    return null;
+  } catch {
+    return Response.json({ jsonrpc: "2.0", error: { code: -32700, message: "Parse error" }, id: null }, { status: 400 });
+  }
+}
+
 const handler = createMcpHandler(
   (server) => {
     server.registerTool(
@@ -176,7 +187,7 @@ async function withAuth(
   req: Request,
   run: (req: Request) => Promise<Response>
 ): Promise<Response> {
-  const denied = assertMcpAuth(req);
+  const denied = assertMcpAuth(req) ?? (await rejectBadJson(req));
   if (denied) return denied;
   return run(req);
 }

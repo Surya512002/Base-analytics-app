@@ -5,8 +5,8 @@
  * Let through, because blocking them would only break things:
  * - the pages that explain the block, the legal pages and the Documents it links to;
  * - the health check, and the link-preview and search images and files;
- * - calls that carry a Bearer token, which are our own services (the keeper, cron jobs, webhooks) and which
- *   every route checks for itself. A US visitor gains nothing from adding one: the routes refuse a bad token;
+ * - calls whose Bearer token is one of our own server secrets (the keeper, cron jobs, admin and MCP keys).
+ *   Most routes never look at the token, so a made-up one must not open them;
  * - the link-preview and search crawlers by name, which only ever read pages. This can be faked, but a fake
  *   crawler gets read-only pages: every transaction is still checked by the app's own region rules.
  */
@@ -19,6 +19,13 @@ const OPEN_FILES = /^\/(robots\.txt|sitemap\.xml|manifest\.webmanifest|favicon\.
 const CRAWLERS = /googlebot|google-inspectiontool|bingbot|twitterbot|facebookexternalhit|slackbot|discordbot|telegrambot|whatsapp|linkedinbot/i;
 // shortcut: Farcaster clients are not listed. Their in-app browser shows the whole app, so a US visitor inside
 // Farcaster must be blocked like any other; the cost is that a US-hosted cast-embed fetcher sees the block page.
+
+function isOwnService(authorization: string | null | undefined): boolean {
+  const token = /^Bearer\s+(\S+)\s*$/i.exec(authorization ?? "")?.[1];
+  if (!token) return false;
+  return [process.env.CRON_SECRET, process.env.KEEPER_RULES_TOKEN, process.env.BASE_NOTIFICATIONS_ADMIN_SECRET, process.env.MCP_API_KEY]
+    .some((secret) => secret?.trim() === token);
+}
 
 export function blockForUnitedStates(a: {
   country: string | null;
@@ -33,7 +40,7 @@ export function blockForUnitedStates(a: {
   const api = pathname === "/api" || pathname.startsWith("/api/");
   if (api) {
     if (pathname === "/api/health") return null;
-    if (/^Bearer\s+\S+/i.test(a.authorization ?? "")) return null;
+    if (isOwnService(a.authorization)) return null;
     return "api";
   }
   if (CRAWLERS.test(a.userAgent ?? "")) return null;
