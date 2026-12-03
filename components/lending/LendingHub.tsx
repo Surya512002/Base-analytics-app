@@ -582,6 +582,11 @@ export default function LendingHub({
 
   // Open Level 3 Action Drawer for Stock Option
   const handleOpenStockDrawer = (option: StockLendingOption, tab: DrawerActionTab) => {
+    // Linked-out venues never open an in-app form, and never get swapped for a look-alike vault.
+    if (option.externalOnly) {
+      window.open(option.sourceLink, "_blank", "noopener,noreferrer");
+      return;
+    }
     // LP vault options are pair positions: use Smart Deposit (one batch from USDC, the stock or
     // ETH) rather than asking for an LP token. Beefy vaults route directly (deposit + withdraw);
     // other pair venues deposit through the stock's Beefy vault.
@@ -683,6 +688,11 @@ export default function LendingHub({
   const handleExploreYieldOption = (option: { marketId?: string }) => {
     const market = discoveredMarkets.find((m) => m.marketId === option.marketId);
     if (!market) return;
+    // Opened straight from the click: a tab opened after a fetch is blocked as a pop-up.
+    if (market.externalOnly) {
+      window.open(market.sourceLink, "_blank", "noopener,noreferrer");
+      return;
+    }
     setActiveTab("stocks");
     handleExplorerAction(market, market.type === "borrow" ? "borrow" : "supply");
   };

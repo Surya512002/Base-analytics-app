@@ -4,6 +4,7 @@ import { base } from "viem/chains";
 import type { DiscoveryAdapter, NormalizedMarket } from "../types";
 import { AAVE_V4_LINK, AAVE_V4_ORACLE, AAVE_V4_RESERVES, AAVE_V4_SPOKE } from "@/lib/lending/aave-v4/constants";
 import { readAaveV4Overview } from "@/lib/lending/aave-v4/read";
+import { merklRewards } from "../feeds";
 
 /**
  * Aave V4 Equities Hub on Base: tokenized stocks go in as collateral, USDC comes out as a loan.
@@ -16,14 +17,18 @@ export const aaveV4Adapter: DiscoveryAdapter = {
   async discoverMarkets(): Promise<NormalizedMarket[]> {
     const rpcUrl = process.env.BASE_RPC_URL || "https://mainnet.base.org";
     const client = createPublicClient({ chain: base, transport: http(rpcUrl) }) as PublicClient;
-    const { stocks, usdc } = await readAaveV4Overview(client);
+    const [{ stocks, usdc }, rewards] = await Promise.all([
+      readAaveV4Overview(client),
+      // A rewards outage must not take the borrow markets down with it.
+      merklRewards("aave").catch(() => []),
+    ]);
 
-    return stocks.map((s) => {
+    return stocks.flatMap((s) => {
       const full = s.capUsedPct >= 100;
       const live = !s.paused && !s.frozen;
       const loanApr = withRiskPremium(usdc.borrowApr, s.riskPremium); // the rate when this stock alone secures the loan
       const loan = { symbol: "USDC", name: "USD Coin", address: AAVE_V4_RESERVES.USDC.address, decimals: 6, isStock: false };
-      return {
+      const borrow = {
         protocol: "aave_v4",
         protocolLabel: "Aave V4",
         marketId: `equities-${s.symbol.toLowerCase()}`,
@@ -55,6 +60,30 @@ export const aaveV4Adapter: DiscoveryAdapter = {
         // The spender for approvals and the contract every call goes to
         contractAddress: AAVE_V4_SPOKE,
       } satisfies NormalizedMarket;
+
+      const reward = rewards
+        .filter((r) => r.type === "AAVE_V4_SPOKE_SUPPLY" && r.tokens.includes(s.address.toLowerCase()))
+        .reduce((sum, r) => sum + r.apr, 0);
+      if (!(reward > 0)) return [borrow];
+      const supply: NormalizedMarket = {
+        ...borrow,
+        marketId: `supply-${s.symbol.toLowerCase()}`,
+        type: "lend",
+        supplyAsset: borrow.collateralAsset,
+        collateralAsset: undefined,
+        borrowAsset: undefined,
+        supplyApy: Number(reward.toFixed(2)),
+        borrowApr: undefined,
+        maxLtv: 0,
+        liquidityUsd: 0,
+        utilization: 0,
+        canBorrow: false,
+        sharedDepth: `$${Math.round(s.suppliedUsd).toLocaleString("en-US")} supplied`,
+        note: "Supply the stock to Aave V4 and earn USDC rewards, claimed on Merkl (app.merkl.xyz). Aave itself pays nothing on the stock, and the campaign can change or end.",
+        riskFlags: borrow.riskFlags.filter((f) => f !== "COLLATERAL_ONLY" && f !== "RISK_PREMIUM"),
+        badgeText: "USDC rewards via Merkl",
+      };
+      return [borrow, supply];
     });
   },
 };

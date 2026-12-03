@@ -276,6 +276,11 @@ export default function StockDetailComparisonModal({
 
     if (!selectedOption) return;
 
+    if (selectedOption.externalOnly) {
+      window.open(selectedOption.sourceLink, "_blank", "noopener,noreferrer");
+      return;
+    }
+
     const isExternalProtocol =
       selectedOption.protocol === "aave" ||
       selectedOption.protocol === "ipor" ||
@@ -1009,7 +1014,7 @@ export default function StockDetailComparisonModal({
                   onClick={handleExecute}
                   disabled={
                     txStatus === "submitting" ||
-                    (!["aave", "ipor", "aerodrome", "beefy"].includes(selectedOption.protocol) && (
+                    (!selectedOption.externalOnly && !["aave", "ipor", "aerodrome", "beefy"].includes(selectedOption.protocol) && (
                       (activeAction === "borrow" && maxBorrowCapacityUsd <= 0) ||
                       ((activeAction === "supply" || activeAction === "strategy_deposit") &&
                         stockBalance <= 0) ||
@@ -1023,6 +1028,11 @@ export default function StockDetailComparisonModal({
                       <Loader2 size={16} className="animate-spin" />
                       <span>Signing &amp; Executing on Base…</span>
                     </>
+                  ) : selectedOption.externalOnly ? (
+                    <span className="flex items-center gap-1.5 justify-center">
+                      <span>Open on {selectedOption.protocolName}</span>
+                      <ExternalLink size={14} />
+                    </span>
                   ) : ["aave", "ipor", "aerodrome", "beefy"].includes(selectedOption.protocol) ? (
                     <span className="flex items-center gap-1.5 justify-center">
                       {selectedOption.protocol === "aave" ? (

@@ -181,7 +181,7 @@ export default function StockMarketsExplorer({
       stocks: allGroups.length,
       markets: flat.length,
       venues: venues.length,
-      depth: flat.reduce((s, m) => s + marketDepthUsd(m), 0),
+      depth: flat.reduce((s, m) => s + (m.sharedDepth ? 0 : marketDepthUsd(m)), 0),
       earn,
       borrow,
     };
@@ -218,7 +218,7 @@ export default function StockMarketsExplorer({
           {
             label: "Cheapest borrow",
             value: pct(stats.borrow?.borrowApr),
-            note: stats.borrow ? `USDC vs ${stats.borrow.collateralAsset?.symbol} · Morpho` : "No live borrow liquidity",
+            note: stats.borrow ? `${stats.borrow.collateralAsset?.symbol} · ${venueLabel(stats.borrow)}` : "No live borrow liquidity",
             icon: HandCoins,
             color: "#8B5CF6",
           },
@@ -386,7 +386,7 @@ export default function StockMarketsExplorer({
                       <span className="block text-[11px] font-semibold text-[var(--ink-muted)]">Best yield</span>
                       <span className="block font-mono text-base font-black text-emerald-600 dark:text-emerald-400">{pct(g.bestEarn?.supplyApy)}</span>
                       <span className="block truncate text-[11px] text-[var(--ink-dim)]">
-                        {g.bestEarn ? `${g.bestEarn.venue}${g.bestEarn.kind === "lp" ? " · pool vault" : ""}` : "—"}
+                        {g.bestEarn ? `${g.bestEarn.venue}${g.bestEarn.kind === "lp" ? " · pool vault" : g.bestEarn.strategy ? " · strategy" : ""}` : "—"}
                       </span>
                     </span>
                     <span className="hidden min-w-[96px] text-right md:block">
@@ -419,7 +419,7 @@ export default function StockMarketsExplorer({
                 {/* phone metrics */}
                 <div className="grid grid-cols-2 gap-2 px-3 pb-3 sm:hidden">
                   <div className="rounded-xl bg-[var(--surface-2)] px-2.5 py-1.5">
-                    <p className="text-[11px] text-[var(--ink-muted)]">Best yield{g.bestEarn?.kind === "lp" ? " · pool vault" : ""}</p>
+                    <p className="text-[11px] text-[var(--ink-muted)]">Best yield{g.bestEarn?.kind === "lp" ? " · pool vault" : g.bestEarn?.strategy ? " · strategy" : ""}</p>
                     <p className="font-mono text-sm font-black text-emerald-600 dark:text-emerald-400">{pct(g.bestEarn?.supplyApy)}</p>
                   </div>
                   <div className="rounded-xl bg-[var(--surface-2)] px-2.5 py-1.5">
@@ -574,6 +574,9 @@ function StockDetail({
             <p className="text-[var(--ink-muted)]">Earn per year (best yield)</p>
             <p className="font-mono text-lg font-black text-emerald-600 dark:text-emerald-400">{usd(earn)}</p>
             <p className="text-[11px] text-[var(--ink-dim)]">{group.bestEarn ? `${pct(group.bestEarn.supplyApy)} on ${group.bestEarn.venue}` : "No earning market"}</p>
+            {group.bestEarn?.strategy && (
+              <p className="mt-1 text-[11px] font-semibold text-amber-700 dark:text-amber-300">Managed strategy or reward campaign: read its note above. The rate can change or turn negative.</p>
+            )}
             {group.bestEarn?.kind === "lp" && (
               <p className="mt-1 text-[11px] font-semibold text-amber-700 dark:text-amber-300">Pool vault: this rate changes quickly and the deposit can lose value.</p>
             )}
@@ -616,7 +619,7 @@ function MarketRow({
       sourceLink: v.sourceLink,
     });
   // LP: Beefy pair vaults deposit in-app; Aerodrome-only pools hand off to the same stock's vault.
-  const smartLp = m.kind === "lp" && onSmart ? (m.protocol === "beefy" && m.contractAddress && m.canSupply !== false ? (m as NormalizedMarket) : pairVault) : undefined;
+  const smartLp = m.kind === "lp" && !m.externalOnly && onSmart ? (m.protocol === "beefy" && m.contractAddress && m.canSupply !== false ? (m as NormalizedMarket) : pairVault) : undefined;
   const lpViaVault = !!smartLp && smartLp !== (m as NormalizedMarket);
   // Single-stock markets need the stock first.
   const getStock =
@@ -632,7 +635,7 @@ function MarketRow({
           })
       : undefined;
   return (
-    <li className="flex flex-col gap-2 rounded-xl border border-[var(--border-subtle)] p-2.5 sm:flex-row sm:items-center">
+    <li className="flex flex-col gap-2 rounded-xl border border-[var(--border-subtle)] p-2.5 sm:flex-row sm:flex-wrap sm:items-center">
       <div className="flex min-w-0 flex-1 items-center gap-2">
         <span className={`shrink-0 rounded-full px-1.5 py-0.5 text-[11px] font-black uppercase ${KIND_STYLE[m.kind]}`}>{KIND_LABEL[m.kind]}</span>
         <span className="min-w-0">
@@ -640,7 +643,7 @@ function MarketRow({
             {m.venue} · {m.kind === "borrow" ? `${m.collateralAsset?.symbol} → USDC` : m.supplyAsset.symbol}
           </span>
           <span className="flex flex-wrap items-center gap-x-2 text-[11px] text-[var(--ink-muted)]">
-            <span>Depth {usd(marketDepthUsd(m))}</span>
+            <span>{m.sharedDepth ?? `Depth ${usd(marketDepthUsd(m))}`}</span>
             {m.kind === "borrow" && <span>Available {usd(m.liquidityUsd)}</span>}
             {small && (
               <span className="inline-flex items-center gap-0.5 text-amber-600 dark:text-amber-400">
@@ -708,9 +711,10 @@ function MarketRow({
           rel="noopener noreferrer"
           className="inline-flex items-center gap-1 rounded-lg border border-[var(--border-subtle)] px-2.5 py-1.5 text-[11px] font-bold text-[var(--ink-muted)] transition hover:border-[var(--brand)]/50 hover:text-[var(--ink)]"
         >
-          {m.kind === "lp" && !smartLp ? `Open on ${m.venue}` : "Details"} <ExternalLink size={11} />
+          {m.externalOnly || (m.kind === "lp" && !smartLp) ? `Open on ${m.venue}` : "Details"} <ExternalLink size={11} />
         </a>
       </div>
+      {m.note && <p className="text-[11px] text-[var(--ink-muted)] sm:order-last sm:basis-full">{m.note}</p>}
       {lpViaVault && (
         <p className="text-[11px] text-[var(--ink-dim)] sm:hidden">
           Deposits through the managed {stock.symbol}-USDC vault, which keeps the position in range for you.
@@ -823,6 +827,8 @@ function VerificationNote() {
           <li>• <b className="text-[var(--ink)]">Morpho</b> borrow markets must be listed by Morpho with no warnings (unlisted markets and unusable oracles are hidden).</li>
           <li>• <b className="text-[var(--ink)]">Beefy</b> vaults (including Aave v4 lending vaults) must be active and hold the official stock contract, per Beefy&apos;s own token list.</li>
           <li>• <b className="text-[var(--ink)]">Aerodrome</b> pools must contain the official stock contract, per DefiLlama&apos;s pool data.</li>
+          <li>• <b className="text-[var(--ink)]">Superform, IPOR and Makina</b> strategy vaults take the official stock contract; rates come from their own feeds, DefiLlama and Merkl. They open on the venue&apos;s own site.</li>
+          <li>• <b className="text-[var(--ink)]">Uniswap, PancakeSwap, Pendle and Zyfai</b> are listed from DefiLlama, Pendle and Merkl data, and also open on their own sites.</li>
           <li>• Tokens that share a ticker (e.g. VVV, CAKE, COMP) or wrapped look-alikes are excluded. Liquidity pools open on the protocol&apos;s own site.</li>
         </ul>
       )}

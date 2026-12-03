@@ -199,16 +199,28 @@ export default function ProtocolCompareHub({
       if (tvl >= 1e3) return `$${(tvl / 1e3).toFixed(0)}K`;
       return `$${tvl.toFixed(0)}`;
     };
-    const deepest = (protocol: string) =>
-      matching.filter((m) => m.protocol === protocol).sort((a, b) => b.tvlUsd - a.tvlUsd)[0];
+    const deepest = (protocol: string, unit: string) =>
+      matching
+        .filter((m) => m.protocol === protocol && (unit !== "borrow" || m.type === "borrow"))
+        .sort((a, b) => b.tvlUsd - a.tvlUsd)[0];
+    // Linked-out venues get a row only when they list this stock.
+    const external = [...new Map(matching.filter((m) => m.externalOnly).map((m) => [m.protocol, m])).values()].map((m) => ({
+      id: m.protocol,
+      name: m.protocolLabel,
+      type: m.strategy ? "Strategy or rewards" : "Liquidity pool",
+      unit: "APY",
+      source: "Varies, not guaranteed",
+      url: m.sourceLink,
+    }));
 
     return [
       { id: "beefy", name: "Beefy Finance", type: "Auto-Compounding Vault", unit: "APY", source: "Auto-Compounded LP Yield", url: "https://app.beefy.com" },
       { id: "aerodrome", name: "Aerodrome Finance", type: "DEX Gauge & Staking", unit: "APR", source: "AERO Emissions + Swap Fees", url: "https://aerodrome.finance/pools" },
       { id: "aave_v4", name: "Aave V4", type: "Stock Collateral Lending", unit: "borrow", source: "USDC loan against the stock", url: AAVE_V4_LINK },
       { id: "morpho", name: "Morpho Blue", type: "Isolated Lending", unit: "borrow", source: "USDC loan against the stock", url: "https://app.morpho.org/base" },
+      ...external,
     ].map((p) => {
-      const m = deepest(p.id);
+      const m = deepest(p.id, p.unit);
       const rate = p.unit === "borrow" ? m?.borrowApr : m?.supplyApy;
       return {
         protocolId: p.id,
@@ -245,7 +257,7 @@ export default function ProtocolCompareHub({
               Compare Tokenized Stocks Across Base Protocols
             </h2>
             <p className="text-xs sm:text-sm text-[var(--ink-muted)]">
-              Side-by-side comparison with live figures from Base. Separates <strong>stock markets (Aave V4, Morpho, Beefy &amp; Aerodrome)</strong> from crypto-only protocols.
+              Side-by-side comparison with live figures from Base. Every stock market found on Base, kept apart from crypto-only protocols.
             </p>
           </div>
 
@@ -259,7 +271,7 @@ export default function ProtocolCompareHub({
               Where can I lend or stake tokenized stocks on Base?
             </p>
             <p className="text-[var(--ink-muted)] leading-relaxed">
-              <strong>Aave V4</strong> and <strong>Morpho</strong> lend USDC against selected stocks. <strong>Aerodrome gauges</strong> and <strong>Beefy auto-compounders</strong> pay yield on stock/USDC pool deposits.
+              <strong>Aave V4</strong> and <strong>Morpho</strong> lend USDC against selected stocks. <strong>Aerodrome gauges</strong> and <strong>Beefy auto-compounders</strong> pay yield on stock/USDC pool deposits. <strong>Superform</strong>, <strong>IPOR</strong>, <strong>Makina</strong>, <strong>Pendle</strong>, <strong>Zyfai</strong>, <strong>Uniswap</strong> and <strong>PancakeSwap</strong> open on their own sites.
             </p>
           </div>
         </div>
