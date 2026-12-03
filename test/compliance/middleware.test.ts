@@ -40,6 +40,13 @@ describe("Edge Middleware Geolocation & Header Injection Suite", () => {
     expect(other.headers.get("x-middleware-rewrite")).toBeNull();
   });
 
+  it("refuses the US territories too", () => {
+    for (const country of ["PR", "GU", "VI", "AS", "MP", "UM"]) {
+      const res = middleware(new NextRequest("http://localhost:3000/api/stocks", { headers: { "x-vercel-ip-country": country } }));
+      expect(res.status, country).toBe(451);
+    }
+  });
+
   it("supports cf-ipcountry fallback header", () => {
     const req = new NextRequest("http://localhost:3000/api/stocks", {
       headers: {

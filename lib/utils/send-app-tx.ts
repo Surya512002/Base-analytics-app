@@ -230,12 +230,35 @@ async function assertTxVisibleOnBase(hash: string): Promise<void> {
   );
 }
 
+// ERC-4337 EntryPoints (v0.6, v0.7, v0.8) and their UserOperationEvent.
+const ENTRY_POINTS = [
+  "0x5ff137d4b0fdcd49dca30c7cf57e578a026d2789",
+  "0x0000000071727de22e5e9d8baf0edac6f37da032",
+  "0x4337084d9e255ff0702461cf8895ce9e3b5ff108",
+];
+const USER_OP_EVENT = "0x49628fd1471006c1482da88028e9ce4dbb080b815c9b0344d39e5a8e6ec1419f";
+
+/**
+ * A smart wallet's calls run inside a bundler's transaction, which succeeds even when they revert: only the
+ * EntryPoint's UserOperationEvent says so (its second data word is `success`).
+ */
+function userOpFailed(logs: ReadonlyArray<{ address: string; topics: readonly string[]; data: string }>, from: string): boolean {
+  const sender = `0x${from.slice(2).toLowerCase().padStart(64, "0")}`;
+  return logs.some(
+    (l) =>
+      ENTRY_POINTS.includes(l.address.toLowerCase()) &&
+      l.topics[0] === USER_OP_EVENT &&
+      l.topics[2]?.toLowerCase() === sender &&
+      BigInt(`0x${l.data.slice(66, 130) || "0"}`) === BigInt(0)
+  );
+}
+
 /**
  * Wait until the tx is mined, and say so only if it succeeded. A hash alone proves nothing: the wallet's own
  * "cancel" (a replacement transaction), a revert and a dropped transaction all leave a hash behind. Returns
  * the hash that actually mined (a sped-up transaction has a new one).
  */
-async function waitForOnchainHash(hash: string, net: Net = MAINNET): Promise<string> {
+async function waitForOnchainHash(hash: string, from: string, net: Net = MAINNET): Promise<string> {
   if (!isTxHash(hash)) {
     throw new Error("Wallet returned an invalid transaction hash");
   }
@@ -260,7 +283,7 @@ async function waitForOnchainHash(hash: string, net: Net = MAINNET): Promise<str
   // viem hands back the replacement's receipt, which for a cancel is a successful empty transaction.
   if (replaced === "cancelled") throw new Error("Transaction was cancelled in your wallet");
   if (replaced === "replaced") throw new Error("Transaction was replaced in your wallet by a different one");
-  if (receipt.status !== "success") throw new Error("Transaction reverted on Base");
+  if (receipt.status !== "success" || userOpFailed(receipt.logs ?? [], from)) throw new Error("Transaction reverted on Base");
   return receipt.transactionHash ?? hash;
 }
 
@@ -274,6 +297,10 @@ async function pollCallsStatus(provider: Eip1193, id: string): Promise<string> {
 
     const state = normalizeCallsStatus(raw?.status);
     if (state === "confirmed") {
+      // A batch that is not all-or-nothing can be "confirmed" with one of its transactions reverted.
+      if (raw!.receipts?.some((r) => r.status === "0x0" || r.status === "reverted")) {
+        throw new Error("Transaction reverted on Base");
+      }
       const hash = extractTxHashFromStatus(raw!);
       if (hash) return hash;
     }
@@ -385,8 +412,8 @@ async function sendViaEthSendTransaction(
   return hash;
 }
 
-async function waitForTxMined(hash: string, net: Net = MAINNET): Promise<void> {
-  await waitForOnchainHash(hash, net);
+async function waitForTxMined(hash: string, from: string, net: Net = MAINNET): Promise<void> {
+  await waitForOnchainHash(hash, from, net);
 }
 
 function isErc20ApproveCall(call: ContractCall): boolean {
@@ -555,7 +582,7 @@ async function sendCallGroup(
   // No call-by-call retry if this fails: the bundle may already be on its way.
   if (opts.atomicBatch && canBundleViaMulticall3(group)) {
     const hash = await sendViaEthSendTransaction(provider, from, bundleCallsViaMulticall3(group));
-    return waitForOnchainHash(hash, opts.net);
+    return waitForOnchainHash(hash, from, opts.net);
   }
 
   // Sequential fallback: wait for each call (such as approve) to be mined
@@ -565,7 +592,7 @@ async function sendCallGroup(
   for (let i = 0; i < group.length; i++) {
     lastHash = await sendSingleCall(provider, from, group[i]!, { preferSendCalls: false, net: opts.net });
     if (i < group.length - 1) {
-      await waitForTxMined(lastHash, opts.net);
+      await waitForTxMined(lastHash, from, opts.net);
     }
   }
   return lastHash;
@@ -583,7 +610,7 @@ async function sendGroupedAppCalls(
   for (let g = 0; g < groups.length; g++) {
     lastHash = await sendCallGroup(provider, from, groups[g]!, opts);
     if (!useAtomic && g < groups.length - 1) {
-      await waitForTxMined(lastHash, opts.net);
+      await waitForTxMined(lastHash, from, opts.net);
     }
   }
   return lastHash;
@@ -651,7 +678,7 @@ async function sendB20Launch(
   }
   hash ??= await sendViaEthSendTransaction(provider, from, call);
   await assertTxVisibleOnBase(hash);
-  return waitForOnchainHash(hash);
+  return waitForOnchainHash(hash, from);
 }
 
 export type SendAppTxOptions = {
@@ -683,7 +710,7 @@ export async function sendAppTransactions(
   options?: SendAppTxOptions
 ): Promise<string> {
   const hash = await sendAppTransactionsUnconfirmed(connType, from, calls, options);
-  return waitForOnchainHash(hash, netFor(options?.targetChainId));
+  return waitForOnchainHash(hash, from, netFor(options?.targetChainId));
 }
 
 async function sendAppTransactionsUnconfirmed(
@@ -729,7 +756,7 @@ async function sendAppTransactionsUnconfirmed(
         });
 
     if (!b20CreateOnly) {
-      await waitForTxMined(createHash);
+      await waitForTxMined(createHash, from);
     }
 
     // B20 create + builder companion: attribute, but return the create hash for registration.

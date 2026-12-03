@@ -12,6 +12,8 @@
  */
 export type UsBlock = "page" | "api" | null;
 
+// The United States and its territories, which have country codes of their own.
+const US_COUNTRIES = ["US", "PR", "GU", "VI", "AS", "MP", "UM"];
 const OPEN_PAGES = ["/not-available", "/terms", "/privacy", "/risk-disclosure", "/restricted-regions", "/docs"];
 const OPEN_FILES = /^\/(robots\.txt|sitemap\.xml|manifest\.webmanifest|favicon\.ico|opengraph-image|twitter-image|thumbnail-image|icon|apple-icon|\.well-known\/.*)$/;
 const CRAWLERS = /googlebot|google-inspectiontool|bingbot|twitterbot|facebookexternalhit|slackbot|discordbot|telegrambot|whatsapp|linkedinbot/i;
@@ -24,7 +26,7 @@ export function blockForUnitedStates(a: {
   authorization?: string | null;
   userAgent?: string | null;
 }): UsBlock {
-  if (a.country !== "US") return null;
+  if (!US_COUNTRIES.includes(a.country ?? "")) return null;
   if (process.env.COMPLIANCE_BLOCK_US === "false") return null;
   const { pathname } = a;
   if (OPEN_FILES.test(pathname) || OPEN_PAGES.some((p) => pathname === p || pathname.startsWith(`${p}/`))) return null;
