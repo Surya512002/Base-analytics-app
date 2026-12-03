@@ -1,5 +1,7 @@
 import { createMcpHandler } from "mcp-handler";
 import { z } from "zod";
+import { READ_ONLY, registerStockTools } from "./stock-tools";
+import { limitByIp } from "@/lib/api/rate-limit";
 import {
   mcpListByCreator,
   mcpLookupBatch,
@@ -42,6 +44,7 @@ const handler = createMcpHandler(
       "voucher_prepare_create",
       {
         title: "Prepare Base Voucher gift card batch",
+        annotations: { readOnlyHint: false, destructiveHint: false },
         description:
           "Prepare unsigned calldata and card secrets to create ETH/USDC gift cards on Base. " +
           "Returns calls[] for Base MCP send_calls and cards[] with cardId/secret/shareText. " +
@@ -103,6 +106,7 @@ const handler = createMcpHandler(
       "voucher_prepare_redeem",
       {
         title: "Prepare Base Voucher redeem",
+        annotations: { readOnlyHint: false, destructiveHint: false },
         description:
           "Prepare unsigned redeem calldata for a gift card. Returns calls[] for Base MCP send_calls and preview amount.",
         inputSchema: {
@@ -121,6 +125,7 @@ const handler = createMcpHandler(
       "voucher_lookup_batch",
       {
         title: "Lookup Base Voucher batch status",
+        annotations: READ_ONLY,
         description:
           "Live onchain batch metadata and per-card redemption status (no secrets). " +
           "Returns redeemedCount, unredeemedCount, and cards[] with redeemed flags.",
@@ -135,6 +140,7 @@ const handler = createMcpHandler(
       "voucher_list_by_creator",
       {
         title: "List Base Voucher batches by creator wallet",
+        annotations: READ_ONLY,
         description:
           "List all gift-card batches created by a wallet with live redemption counts. " +
           "Use the connected wallet from Base MCP get_wallets as creator. No card secrets returned.",
@@ -151,6 +157,7 @@ const handler = createMcpHandler(
       "liquidation_status",
       {
         title: "Check Lending Liquidation Status & Remedy",
+        annotations: READ_ONLY,
         description:
           "Calculate distance to liquidation, liquidation buffer USD, and exact deposit/repay amounts needed to achieve a safe health factor (1.50).",
         inputSchema: {
@@ -174,8 +181,9 @@ const handler = createMcpHandler(
         return { content: [{ type: "text", text: JSON.stringify(status, null, 2) }] };
       }
     );
+    registerStockTools(server);
   },
-  {},
+  { serverInfo: { name: "base-analytics", version: "1.1.0" } },
   {
     basePath: "/api",
     maxDuration: 60,
@@ -187,7 +195,7 @@ async function withAuth(
   req: Request,
   run: (req: Request) => Promise<Response>
 ): Promise<Response> {
-  const denied = assertMcpAuth(req) ?? (await rejectBadJson(req));
+  const denied = assertMcpAuth(req) ?? (await limitByIp(req, "mcp", 60)) ?? (await rejectBadJson(req));
   if (denied) return denied;
   return run(req);
 }

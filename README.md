@@ -26,7 +26,7 @@ creator revenue, and send crypto gift cards, all in one non-custodial app on **B
 | **Vouchers** | Onchain gift cards in **ETH, USDC, tokenized stocks or vault shares**. Split one deposit into up to 50 cards or one shareable link; unclaimed gifts return to you. |
 | **Launch** | Launch **B20 vanity tokens**, ERC-20 meme coins or stock-paired tokens. $0 platform fee, creators earn a share of every swap, with a readiness score and anti-snipe protection. |
 | **Profile** | Your creator page: launched tokens, swap-fee revenue, vesting, a **Community Pulse** of daily users, and wallet analytics. |
-| **AI agents (MCP)** | A public Model Context Protocol server at `/api/mcp` with 5 tools (see below). |
+| **AI agents (MCP)** | A public Model Context Protocol server at `/api/mcp` with 10 tools (see below). |
 
 > [!TIP]
 > Guests can browse **[Explore](https://baseanalytics.app/explore)** and
@@ -127,7 +127,10 @@ claude mcp add --transport http base-analytics https://baseanalytics.app/api/mcp
 
 | Tool | What it does |
 | :--- | :--- |
-| `liquidation_status` | Liquidation distance and the repay or deposit needed, from numbers you give it |
+| `stock_list` / `stock_details` | Live tokenized-stock prices, market hours, reference gap, returns and earn pools |
+| `stock_sell_check` | How much of a stock could be sold before the price moves more than 2% |
+| `stock_index_link` | A link the user opens to review and buy a stock index with their own wallet |
+| `liquidation_status` / `loan_stress_test` | Liquidation distance, repayment needed and price-drop scenarios, from numbers you give it |
 | `voucher_prepare_create` / `voucher_prepare_redeem` | Unsigned gift-card create / claim calldata |
 | `voucher_lookup_batch` / `voucher_list_by_creator` | Live gift-card batch status |
 
