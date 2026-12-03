@@ -10,6 +10,8 @@ import {
   Sparkles,
 } from "lucide-react";
 
+const AERODROME_CLAIM_URL = "https://aerodrome.finance/dash";
+
 export interface GaugeRowData {
   id: string;
   pairName: string; // e.g. NVDAc / USDC
@@ -20,8 +22,6 @@ export interface GaugeRowData {
   rewardToken: string; // BEEFY, AERO, PENDLE
   stakedAmount: number;
   stakedUsd: number;
-  pendingRewards: number;
-  pendingRewardsUsd: number;
   contractAddress: `0x${string}`;
 }
 
@@ -31,7 +31,6 @@ interface GaugesTableProps {
   onRequestConnect?: () => void;
   onOpenStake?: (gauge: GaugeRowData) => void;
   onOpenUnstake?: (gauge: GaugeRowData) => void;
-  onClaim?: (gauge: GaugeRowData) => void;
 }
 
 export default function GaugesTable({
@@ -40,7 +39,6 @@ export default function GaugesTable({
   onRequestConnect,
   onOpenStake,
   onOpenUnstake,
-  onClaim,
 }: GaugesTableProps) {
   const [searchQuery, setSearchQuery] = useState("");
   const [protocolFilter, setProtocolFilter] = useState<"all" | "beefy" | "aerodrome">("all");
@@ -249,11 +247,16 @@ export default function GaugesTable({
                   </td>
 
                   <td className="py-3 px-3 font-mono text-emerald-600 dark:text-emerald-400">
-                    {isBeefy
-                      ? "Auto-Reinvested"
-                      : gauge.pendingRewards > 0
-                        ? `${gauge.pendingRewards.toFixed(2)} AERO`
-                        : "0.00"}
+                    {isBeefy ? (
+                      "Auto-Reinvested"
+                    ) : isPendle ? (
+                      "—"
+                    ) : (
+                      <a href={AERODROME_CLAIM_URL} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 font-sans font-bold hover:underline">
+                        Claim on Aerodrome
+                        <ExternalLink size={10} />
+                      </a>
+                    )}
                   </td>
 
                   <td className="py-3 px-3 text-right">
@@ -283,15 +286,6 @@ export default function GaugesTable({
                             Unstake
                           </button>
                         )}
-                        {!isBeefy && gauge.pendingRewards > 0 && (
-                          <button
-                            type="button"
-                            onClick={() => onClaim?.(gauge)}
-                            className="px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition cursor-pointer"
-                          >
-                            Claim
-                          </button>
-                        )}
                       </div>
                     )}
                   </td>
@@ -319,7 +313,7 @@ export default function GaugesTable({
               <strong>1. Beefy Finance Auto-Compounding Vaults:</strong> When you deposit tokenized stock LP shares (e.g., MSFTc-USDC) into Beefy, Beefy&apos;s smart contracts automatically harvest the trading fees and $AERO gauge emissions from Aerodrome, convert them into more stock-USDC LP tokens, and reinvest them into the vault. This compounds your yield 24/7 without manual gas costs or transaction signing.
             </p>
             <p>
-              <strong>2. Aerodrome Slipstream Gauges:</strong> Aerodrome allows you to stake your concentrated liquidity LP tokens directly in their gauges. In return, you receive weekly $AERO emission rewards that you can claim at any time.
+              <strong>2. Aerodrome Slipstream Gauges:</strong> Aerodrome allows you to stake your concentrated liquidity LP tokens directly in their gauges. In return, you receive $AERO emission rewards. This app does not show or claim them: claim them on Aerodrome with the same wallet.
             </p>
             <p>
               <strong>3. Risk Transparency:</strong> Neither Beefy vaults nor Aerodrome LP gauges involve borrow debt or liquidation risk. The only risk is standard AMM impermanent loss if the equity price shifts relative to USDC.

@@ -124,19 +124,6 @@ export function buildAttributedGaugeWithdrawCall(
   return buildContractCall(gauge, data);
 }
 
-/** Attributed Aerodrome Gauge Claim Rewards */
-export function buildAttributedGaugeClaimCall(
-  gauge: `0x${string}`,
-  account: `0x${string}`
-): ContractCall {
-  const data = encodeFunctionData({
-    abi: AERODROME_GAUGE_ABI,
-    functionName: "getReward",
-    args: [account],
-  });
-  return buildContractCall(gauge, data);
-}
-
 /** Attributed Moonwell Mint / Supply */
 export function buildAttributedMoonwellMintCall(
   mToken: `0x${string}`,
