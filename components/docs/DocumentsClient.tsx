@@ -909,7 +909,7 @@ export default function DocumentsClient() {
                   Model Context Protocol (MCP)
                 </h2>
               </div>
-              <span className="badge badge-brand text-[11px] font-bold">MCP v1.26</span>
+              <span className="badge badge-brand text-[11px] font-bold">10 tools</span>
             </div>
 
             <div className="card p-6 space-y-5">
@@ -919,7 +919,7 @@ export default function DocumentsClient() {
                   https://baseanalytics.app/api/mcp
                 </code>
                 . AI agents running in Claude Desktop, Cursor, OpenAI GPTs, or autonomous scripts can
-                autonomously query vouchers, prepare unsigned batches, and manage crypto gift commerce on Base.
+                read tokenized-stock data, build stock index links and prepare unsigned gift-card transactions on Base. Nothing is signed or sent without your wallet.
               </p>
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -1049,6 +1049,42 @@ export default function DocumentsClient() {
                         <td className="py-3 px-3 font-mono text-emerald-600 dark:text-emerald-400">
                           batches[], totalUnredeemed
                         </td>
+                      </tr>
+                      <tr>
+                        <td className="py-3 px-3 font-mono font-bold text-[var(--brand-text)]">stock_list</td>
+                        <td className="py-3 px-3 font-mono text-[var(--ink-muted)]">query?, limit?</td>
+                        <td className="py-3 px-3 text-[var(--ink-muted)]">Tokenized stocks with live price, volume and liquidity.</td>
+                        <td className="py-3 px-3 font-mono text-emerald-600 dark:text-emerald-400">stocks[]</td>
+                      </tr>
+                      <tr>
+                        <td className="py-3 px-3 font-mono font-bold text-[var(--brand-text)]">stock_details</td>
+                        <td className="py-3 px-3 font-mono text-[var(--ink-muted)]">symbol</td>
+                        <td className="py-3 px-3 text-[var(--ink-muted)]">Price gap from the reference, market hours, returns and earn pools.</td>
+                        <td className="py-3 px-3 font-mono text-emerald-600 dark:text-emerald-400">referencePrice, returns, earnPools</td>
+                      </tr>
+                      <tr>
+                        <td className="py-3 px-3 font-mono font-bold text-[var(--brand-text)]">stock_sell_check</td>
+                        <td className="py-3 px-3 font-mono text-[var(--ink-muted)]">symbol</td>
+                        <td className="py-3 px-3 text-[var(--ink-muted)]">How much could be sold before the price moves more than 2%.</td>
+                        <td className="py-3 px-3 font-mono text-emerald-600 dark:text-emerald-400">summary</td>
+                      </tr>
+                      <tr>
+                        <td className="py-3 px-3 font-mono font-bold text-[var(--brand-text)]">stock_index_link</td>
+                        <td className="py-3 px-3 font-mono text-[var(--ink-muted)]">stocks (2-10), maxPct?, cashPct?</td>
+                        <td className="py-3 px-3 text-[var(--ink-muted)]">A link to review and buy a stock index in your own wallet.</td>
+                        <td className="py-3 px-3 font-mono text-emerald-600 dark:text-emerald-400">url</td>
+                      </tr>
+                      <tr>
+                        <td className="py-3 px-3 font-mono font-bold text-[var(--brand-text)]">liquidation_status</td>
+                        <td className="py-3 px-3 font-mono text-[var(--ink-muted)]">healthFactor, collateralUsd, debtUsd</td>
+                        <td className="py-3 px-3 text-[var(--ink-muted)]">Distance to liquidation and the repay or deposit needed.</td>
+                        <td className="py-3 px-3 font-mono text-emerald-600 dark:text-emerald-400">status</td>
+                      </tr>
+                      <tr>
+                        <td className="py-3 px-3 font-mono font-bold text-[var(--brand-text)]">loan_stress_test</td>
+                        <td className="py-3 px-3 font-mono text-[var(--ink-muted)]">collateralUsd, debtUsd, liquidationLtvPct, priceUsd</td>
+                        <td className="py-3 px-3 text-[var(--ink-muted)]">What price drops would do to a stock-backed loan.</td>
+                        <td className="py-3 px-3 font-mono text-emerald-600 dark:text-emerald-400">scenarios[]</td>
                       </tr>
                     </tbody>
                   </table>
