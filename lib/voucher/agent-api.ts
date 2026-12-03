@@ -16,11 +16,13 @@ import {
   hashVoucherSecret,
   parseCardId,
   assetToToken,
+  tokenToAsset,
   type StoredVoucherBatch,
   type VoucherAsset,
 } from "@/lib/utils/voucher";
 import { upsertCreatorBatch } from "@/lib/voucher/credentials-store";
 import { createBasePublicClient } from "@/lib/utils/base-rpc";
+import { voucherContracts } from "@/lib/voucher/voucher-contracts";
 
 export type McpCall = {
   to: `0x${string}`;
@@ -370,16 +372,40 @@ export async function prepareRedeem(
 
   const client = createBasePublicClient();
   const { batchId, cardIndex } = parsed;
+  const code = secret.replace(/\s/g, "").toUpperCase();
+
+  // Batch ids repeat across our gift contracts; the card code says which one this card is on.
+  const hashes = await Promise.all(
+    voucherContracts().map(async ({ address }) => ({
+      address,
+      hash: await client.readContract({
+        address,
+        abi: VOUCHER_ABI,
+        functionName: "cardSecretHashes",
+        args: [BigInt(batchId), BigInt(cardIndex)],
+      }),
+    }))
+  );
+  const contract = hashes.find((h) => h.hash === hashVoucherSecret(code))?.address;
+  if (!contract) {
+    return {
+      protocol: "Base Voucher",
+      chain: "base",
+      valid: false,
+      error: "No card matches this card ID and code. Check both and try again.",
+      calls: [],
+    };
+  }
 
   const [batch, redeemed] = await Promise.all([
     client.readContract({
-      address: VOUCHER_CONTRACT as `0x${string}`,
+      address: contract,
       abi: VOUCHER_ABI,
       functionName: "getBatch",
       args: [BigInt(batchId)],
     }),
     client.readContract({
-      address: VOUCHER_CONTRACT as `0x${string}`,
+      address: contract,
       abi: VOUCHER_ABI,
       functionName: "isCardRedeemed",
       args: [BigInt(batchId), BigInt(cardIndex)],
@@ -391,7 +417,7 @@ export async function prepareRedeem(
   let unlockDateStr = "";
   try {
     const config = await client.readContract({
-      address: VOUCHER_CONTRACT as `0x${string}`,
+      address: contract,
       abi: VOUCHER_ABI,
       functionName: "getBatchConfig",
       args: [BigInt(batchId)],
@@ -410,29 +436,8 @@ export async function prepareRedeem(
     // Legacy deployment fallback
   }
 
-  const [, token, amountPerCard, cardCount] = batch;
-  if (cardCount === BigInt(0)) {
-    return {
-      protocol: "Base Voucher",
-      chain: "base",
-      valid: false,
-      error: "Batch not found onchain.",
-      calls: [],
-    };
-  }
-
-  if (cardIndex >= Number(cardCount)) {
-    return {
-      protocol: "Base Voucher",
-      chain: "base",
-      valid: false,
-      error: `This batch only has cards 0–${Number(cardCount) - 1}.`,
-      calls: [],
-    };
-  }
-
-  const asset: VoucherAsset =
-    token === "0x0000000000000000000000000000000000000000" ? "ETH" : "USDC";
+  const [, token, amountPerCard] = batch;
+  const asset: VoucherAsset = tokenToAsset(token);
 
   if (isTimeLocked) {
     return {
@@ -491,12 +496,7 @@ export async function prepareRedeem(
     };
   }
 
-  const call = encodeContractCall(
-    VOUCHER_CONTRACT as `0x${string}`,
-    VOUCHER_ABI,
-    "redeem",
-    [BigInt(batchId), BigInt(cardIndex), secret.replace(/\s/g, "").toUpperCase()]
-  );
+  const call = encodeContractCall(contract, VOUCHER_ABI, "redeem", [BigInt(batchId), BigInt(cardIndex), code]);
 
   return {
     protocol: "Base Voucher",

@@ -1,10 +1,11 @@
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { blockForUnitedStates as block } from "@/lib/compliance/us-block";
 
 const us = { country: "US" };
 
 afterEach(() => {
   delete process.env.COMPLIANCE_BLOCK_US;
+  vi.unstubAllEnvs();
 });
 
 describe("blocking the United States", () => {
@@ -27,11 +28,21 @@ describe("blocking the United States", () => {
     }
   });
 
-  it("lets our own services through, which carry a Bearer token and are checked by each route", () => {
-    expect(block({ ...us, pathname: "/api/cron/price-alerts", authorization: "Bearer abc123" })).toBeNull();
-    expect(block({ ...us, pathname: "/api/plans/rules", authorization: "Bearer abc123" })).toBeNull();
-    expect(block({ ...us, pathname: "/api/stocks", authorization: "Basic abc" })).toBe("api");
-    expect(block({ ...us, pathname: "/api/stocks", authorization: "Bearer " })).toBe("api");
+  it("lets our own services through only with one of our server secrets", () => {
+    for (const name of ["CRON_SECRET", "KEEPER_RULES_TOKEN", "BASE_NOTIFICATIONS_ADMIN_SECRET", "MCP_API_KEY"]) {
+      vi.stubEnv(name, `secret-${name}`);
+      expect(block({ ...us, pathname: "/api/plans/rules", authorization: `Bearer secret-${name}` }), name).toBeNull();
+    }
+    for (const authorization of ["Bearer x", "Bearer ", "Bearer undefined", "Basic secret-CRON_SECRET", "secret-CRON_SECRET"]) {
+      for (const pathname of ["/api/mcp", "/api/stocks", "/api/voucher/prepare-create"]) {
+        expect(block({ ...us, pathname, authorization }), `${pathname} ${authorization}`).toBe("api");
+      }
+    }
+  });
+
+  it("lets no Bearer token through when no secret is configured", () => {
+    for (const name of ["CRON_SECRET", "KEEPER_RULES_TOKEN", "BASE_NOTIFICATIONS_ADMIN_SECRET", "MCP_API_KEY"]) vi.stubEnv(name, "");
+    expect(block({ ...us, pathname: "/api/mcp", authorization: "Bearer x" })).toBe("api");
   });
 
   it("lets link-preview and search crawlers read pages, but not call APIs", () => {

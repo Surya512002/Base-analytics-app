@@ -315,6 +315,7 @@ const API_ENDPOINTS: ApiEndpoint[] = [
     ],
     exampleCurl: `curl -X POST 'https://baseanalytics.app/api/mcp' \\
   -H 'Content-Type: application/json' \\
+  -H 'Accept: application/json, text/event-stream' \\
   -d '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"voucher_lookup_batch","arguments":{"batchId":12}}}'`,
     exampleResponse: JSON.stringify(
       {

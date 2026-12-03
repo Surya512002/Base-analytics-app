@@ -269,34 +269,6 @@ async function discoverCreatorBatchRefs(creator: string): Promise<Array<{ batchI
   return refs;
 }
 
-/** Batches found from deposit txs saved in the meta store (tx recovery reads the current contract). */
-async function discoverBatchRefsFromStoredTxs(creator: string): Promise<Array<{ batchId: number; contract: Address }>> {
-  const client = getClient();
-  if (!client) return [];
-
-  const normalized = creator.toLowerCase();
-  const refs: Array<{ batchId: number; contract: Address }> = [];
-
-  try {
-    const stored = await readStoredBatches();
-    const { recoverBatchFromTx } = await import("@/lib/voucher/tx-recovery");
-
-    for (const meta of stored) {
-      if (!meta.txHash) continue;
-      const recovered = await recoverBatchFromTx(
-        client,
-        meta.txHash as `0x${string}`,
-        normalized
-      );
-      if (recovered) refs.push({ batchId: recovered.batchId, contract: VOUCHER_CONTRACT as Address });
-    }
-  } catch {
-    /* ignore */
-  }
-
-  return refs;
-}
-
 function mergeMeta(
   live: BatchLiveStatus,
   meta?: VoucherBatchMeta
@@ -328,43 +300,23 @@ export async function listCreatorBatches(
   const scanChain = options?.scanChain !== false;
 
   const refs: BatchRef[] = [];
-  const metas: VoucherBatchMeta[] = [];
+  let metas: VoucherBatchMeta[] = [];
 
   if (includeStored) {
     try {
-      const stored = await readStoredBatches();
-      const client = getClient();
-      for (const b of stored) {
-        if (b.creator.toLowerCase() === normalized) {
-          refs.push({ batchId: b.batchId, contract: b.contractAddress });
-          metas.push(b);
-        } else if (b.txHash && client) {
-          const { recoverBatchFromTx } = await import("@/lib/voucher/tx-recovery");
-          const recovered = await recoverBatchFromTx(
-            client,
-            b.txHash as `0x${string}`,
-            normalized
-          );
-          if (recovered) {
-            refs.push({ batchId: recovered.batchId, contract: VOUCHER_CONTRACT });
-            metas.push({
-              ...b,
-              batchId: recovered.batchId,
-              creator: normalized,
-              contractAddress: VOUCHER_CONTRACT.toLowerCase(),
-            });
-          }
-        }
+      // Every record, so a deposit saved under another address still lends its txHash and date.
+      metas = await readStoredBatches();
+      for (const b of metas) {
+        if (b.creator.toLowerCase() === normalized) refs.push({ batchId: b.batchId, contract: b.contractAddress });
       }
     } catch {
       /* Redis optional for read path */
     }
   }
 
-  if (scanChain) {
-    refs.push(...(await discoverCreatorBatchRefs(normalized)));
-    refs.push(...(await discoverBatchRefsFromStoredTxs(normalized)));
-  }
+  // The chain scan finds every batch this wallet created, so no per-deposit receipt lookups are
+  // needed here: one for each stored batch took this call to the 60s limit.
+  if (scanChain) refs.push(...(await discoverCreatorBatchRefs(normalized)));
 
   // One multicall for every batch. Ids repeat across contracts, so keep only this creator's batches.
   const seen = new Set<string>();
