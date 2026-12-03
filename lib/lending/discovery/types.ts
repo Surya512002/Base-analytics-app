@@ -11,7 +11,12 @@ export type DiscoveryProtocol =
   | "moonwell"
   | "superform"
   | "aerodrome"
-  | "ipor";
+  | "ipor"
+  | "makina"
+  | "zyfai"
+  | "uniswap_v3"
+  | "uniswap_v4"
+  | "pancakeswap";
 
 export type MarketType = "borrow" | "lend" | "stake";
 
@@ -56,6 +61,14 @@ export interface NormalizedMarket {
   status: "active" | "paused" | "cap_reached";
   badgeText?: string;
   contractAddress?: Address;
+  /** The app only links out to this venue: it never builds a transaction for it. */
+  externalOnly?: boolean;
+  /** A managed strategy or reward programme, not plain lending: never headlines as a lending rate. */
+  strategy?: boolean;
+  /** Plain-words explanation of the rate and its main risk, shown with the market. */
+  note?: string;
+  /** Set when tvlUsd is already counted elsewhere or covers several stocks: shown instead of a depth, and left out of totals. */
+  sharedDepth?: string;
   morphoParams?: {
     loanToken: Address;
     collateralToken: Address;

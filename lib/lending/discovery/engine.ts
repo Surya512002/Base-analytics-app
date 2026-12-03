@@ -17,6 +17,9 @@ import { iporAdapter } from "./adapters/ipor";
 import { aerodromeAdapter } from "./adapters/aerodrome";
 import { eulerAdapter } from "./adapters/euler";
 import { superformAdapter } from "./adapters/superform";
+import { makinaAdapter } from "./adapters/makina";
+import { zyfaiAdapter } from "./adapters/zyfai";
+import { pancakeAdapter, uniswapV3Adapter, uniswapV4Adapter } from "./adapters/dex-pools";
 import {
   getTokenizedStockByAddress,
   isActiveStockAddress,
@@ -73,7 +76,7 @@ function recordPendingCandidate(token: {
  * attacker's contract.
  */
 function viewOnlyUnlessReviewed(m: NormalizedMarket): NormalizedMarket {
-  if (isTrustedSpender(m.contractAddress)) return m;
+  if (m.externalOnly || isTrustedSpender(m.contractAddress)) return m;
   return { ...m, canSupply: false, canBorrow: false, riskFlags: [...m.riskFlags, "UNREVIEWED_CONTRACT"] };
 }
 
@@ -111,6 +114,11 @@ export async function runMarketDiscovery(
     aerodromeAdapter,
     eulerAdapter,
     superformAdapter,
+    makinaAdapter,
+    zyfaiAdapter,
+    uniswapV3Adapter,
+    uniswapV4Adapter,
+    pancakeAdapter,
   ];
 
   const results = await Promise.allSettled(
@@ -130,6 +138,11 @@ export async function runMarketDiscovery(
     aerodrome: { protocol: "aerodrome", status: "ok", lastSuccessfulUpdate: new Date().toISOString(), marketCount: 0 },
     euler: { protocol: "euler", status: "ok", lastSuccessfulUpdate: new Date().toISOString(), marketCount: 0 },
     superform: { protocol: "superform", status: "ok", lastSuccessfulUpdate: new Date().toISOString(), marketCount: 0 },
+    makina: { protocol: "makina", status: "ok", lastSuccessfulUpdate: new Date().toISOString(), marketCount: 0 },
+    zyfai: { protocol: "zyfai", status: "ok", lastSuccessfulUpdate: new Date().toISOString(), marketCount: 0 },
+    uniswap_v3: { protocol: "uniswap_v3", status: "ok", lastSuccessfulUpdate: new Date().toISOString(), marketCount: 0 },
+    uniswap_v4: { protocol: "uniswap_v4", status: "ok", lastSuccessfulUpdate: new Date().toISOString(), marketCount: 0 },
+    pancakeswap: { protocol: "pancakeswap", status: "ok", lastSuccessfulUpdate: new Date().toISOString(), marketCount: 0 },
   };
 
   results.forEach((res, index) => {
@@ -144,8 +157,9 @@ export async function runMarketDiscovery(
         lastSuccessfulUpdate: new Date().toISOString(),
         marketCount: markets.length,
       };
-      GLOBAL_DISCOVERY_CACHE.perProtocolLastGood[proto] = markets;
-      discoveredRawMarkets.push(...markets.map(viewOnlyUnlessReviewed));
+      const gated = markets.map(viewOnlyUnlessReviewed);
+      GLOBAL_DISCOVERY_CACHE.perProtocolLastGood[proto] = gated;
+      discoveredRawMarkets.push(...gated);
     } else {
       console.warn(`[Discovery Engine] Protocol ${proto} discovery failed:`, res.reason);
       const cachedLastGood = GLOBAL_DISCOVERY_CACHE.perProtocolLastGood[proto] ?? [];

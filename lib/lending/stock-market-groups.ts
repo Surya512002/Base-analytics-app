@@ -36,7 +36,7 @@ export function isApyUnreliable(m: NormalizedMarket): boolean {
 /** The only rate fit for a headline: plain lending of the stock. Pool vaults never headline. */
 export function topLendingMarket<T extends NormalizedMarket & { kind: StockMarketKind }>(markets: T[]): T | undefined {
   return markets
-    .filter((m) => m.kind === "lend" && m.supplyApy > 0 && !isApyUnreliable(m))
+    .filter((m) => m.kind === "lend" && !m.strategy && m.supplyApy > 0 && !isApyUnreliable(m))
     .sort((a, b) => b.supplyApy - a.supplyApy)[0];
 }
 
@@ -94,7 +94,7 @@ export function groupMarketsByStock(markets: NormalizedMarket[], minDepthUsd = 0
     const liquid = borrow.filter((m) => (m.liquidityUsd || 0) > 0);
     g.bestBorrow = (liquid.length ? liquid : borrow).sort((a, b) => (a.borrowApr ?? 99) - (b.borrowApr ?? 99))[0] ?? null;
     g.maxLtv = Math.max(0, ...borrow.map((m) => m.maxLtv || 0));
-    g.totalDepthUsd = g.markets.reduce((s, m) => s + marketDepthUsd(m), 0);
+    g.totalDepthUsd = g.markets.reduce((s, m) => s + (m.sharedDepth ? 0 : marketDepthUsd(m)), 0);
     g.venues = [...new Set(g.markets.map((m) => m.venue))];
     g.kinds = [...new Set(g.markets.map((m) => m.kind))];
     g.markets.sort((a, b) => marketDepthUsd(b) - marketDepthUsd(a));

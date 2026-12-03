@@ -1,98 +1,56 @@
-import { getAddress, type Address } from "viem";
 import type { DiscoveryAdapter, NormalizedMarket } from "../types";
-import { TOKENIZED_STOCKS_REGISTRY } from "@/lib/stocks/tokenized-stocks-registry";
+import { readJson } from "../feeds";
+import { externalMarket, rate, stockAt } from "../external-market";
+import { getTokenizedStockBySymbol } from "@/lib/stocks/tokenized-stocks-registry";
 
-const PENDLE_MARKETS_URL = "https://api-v2.pendle.finance/core/v1/8453/markets?limit=100";
+/**
+ * Pendle takes stocks through wrapper tokens, so its underlying address is never the stock itself.
+ * Each wrapper below was checked against Pendle's API on 2026-12-03; a new one stays hidden until added.
+ */
+const WRAPPERS: Record<string, string> = {
+  "0xa84fd9a6c622044c4228cbc36574e10d4ed9795f": "GOOGLc",
+  "0xe551fd7c4cb9271ad16b763f40f581451388bcd5": "NVDAc",
+  "0xa4526dedb05efd6fbd889b6cd3d7e6a968afef4a": "NVDAc", // superNVDA
+  "0x0db207f8c9a74fbda3299ee4f482322d0498f291": "TSLAc", // superTSLA
+  "0x4face8a423fc7c99e10c0dfe92fbd9633aa863fd": "GOOGLc", // yGOOGLc (Makina)
+};
+
+export function parsePendleMarkets(items: any[], now = Date.now()): NormalizedMarket[] {
+  return items.flatMap((m) => {
+    const underlying = String(m.underlyingAsset?.address ?? "").toLowerCase();
+    const wrapped = WRAPPERS[underlying];
+    const stock = stockAt(underlying) ?? (wrapped ? getTokenizedStockBySymbol(wrapped) : null);
+    const apy = Number(m.aggregatedApy) * 100;
+    const tvl = Number(m.liquidity?.usd) || 0;
+    const ends = Date.parse(m.expiry);
+    if (!stock || m.isActive !== true || !(ends > now) || !Number.isFinite(apy) || !(tvl > 0)) return [];
+    const token = String(m.underlyingAsset?.symbol ?? stock.symbol).replace(/-scaled18$/, "");
+    const day = new Date(ends).toISOString().slice(0, 10);
+    return [externalMarket({
+      protocol: "pendle",
+      protocolLabel: "Pendle",
+      id: `pendle-${String(m.address).toLowerCase()}`,
+      stock,
+      kind: "pool",
+      poolSymbol: `${token} LP · ${day}`,
+      apy,
+      tvlUsd: tvl,
+      note: `Pendle liquidity pool on ${token}, ending ${day}. The rate includes fees and incentives; the fixed (PT) rate is ${rate(Number(m.impliedApy) * 100)}. Value can fall.`,
+      link: `https://app.pendle.finance/trade/pools/${m.address}/zap/in?chain=base`,
+    })];
+  });
+}
 
 export const pendleAdapter: DiscoveryAdapter = {
   protocol: "pendle",
-  protocolLabel: "Pendle Finance",
-  async discoverMarkets(chainId: number): Promise<NormalizedMarket[]> {
+  protocolLabel: "Pendle",
+  async discoverMarkets(chainId) {
     if (chainId !== 8453) return [];
-
-    const markets: NormalizedMarket[] = [];
-
-    try {
-      const resp = await fetch(PENDLE_MARKETS_URL, {
-        headers: { Accept: "application/json" },
-        next: { revalidate: 300 },
-        signal: AbortSignal.timeout(10_000),
-      });
-
-      if (!resp.ok) {
-        console.warn(`[Pendle Adapter] Failed to fetch markets: HTTP ${resp.status}`);
-        return [];
-      }
-
-      const data = await resp.json();
-      const items = Array.isArray(data.results) ? data.results : Array.isArray(data) ? data : [];
-
-      for (const item of items) {
-        // Verified only: the market's underlying / accounting token must BE an official stock
-        // contract. Name matching let "S", "W", "USDE" and wrapped "superTSLA" markets through.
-        const officialByAddress = new Map(TOKENIZED_STOCKS_REGISTRY.map((st) => [st.address.toLowerCase(), st]));
-        const candidateAddrs = [item.underlyingAsset?.address, item.accountingAsset?.address]
-          .filter((x: unknown): x is string => typeof x === "string")
-          .map((x: string) => x.toLowerCase());
-        const matchedStock = candidateAddrs.map((x: string) => officialByAddress.get(x)).find(Boolean);
-        if (item.isActive === false) continue;
-        if (!matchedStock) continue;
-
-        try {
-          const marketAddr = getAddress(item.address);
-          const impliedApy = Number(item.impliedApy || 0) * 100;
-          const underlyingApy = Number(item.underlyingApy || 0) * 100;
-          const tvlUsd = Math.round(Number(item.totalLpUsd || item.totalTvlUsd || 0));
-
-          markets.push({
-            protocol: "pendle",
-            protocolLabel: "Pendle Finance",
-            marketId: `pendle-${marketAddr}`,
-            type: "stake",
-            supplyAsset: {
-              symbol: item.name || `${matchedStock.symbol} PT/YT`,
-              name: item.proName || `${matchedStock.name} Pendle Market`,
-              address: marketAddr,
-              decimals: 18,
-              isStock: true,
-              logo: matchedStock.logo,
-            },
-            collateralAsset: {
-              symbol: matchedStock.symbol,
-              name: matchedStock.name,
-              address: matchedStock.address,
-              decimals: matchedStock.decimals,
-              isStock: true,
-              logo: matchedStock.logo,
-            },
-            supplyApy: Math.round((impliedApy || underlyingApy) * 100) / 100,
-            maxLtv: 0,
-            liquidityUsd: tvlUsd,
-            tvlUsd,
-            utilization: 100,
-            oracle: {
-              name: "Pendle PT Oracle",
-              isVerified: true,
-              type: "composite",
-            },
-            canSupply: true,
-            canBorrow: false,
-            canUseAsCollateral: false,
-            riskFlags: [],
-            sourceLink: `https://app.pendle.finance/trade/markets/${marketAddr}?chain=base`,
-            lastUpdated: new Date().toISOString(),
-            status: "active",
-            badgeText: "Pendle Yield Market",
-            contractAddress: marketAddr,
-          });
-        } catch (itemErr) {
-          console.warn(`[Pendle Adapter] Failed to parse market ${item.address}:`, itemErr);
-        }
-      }
-    } catch (err) {
-      console.warn("[Pendle Adapter] Discovery failed:", err);
-    }
-
-    return markets;
+    return parsePendleMarkets(
+      await readJson("https://api-v2.pendle.finance/core/v1/8453/markets?limit=100", (json) => {
+        if (!Array.isArray(json?.results)) throw new Error("Pendle reply had no markets");
+        return json.results;
+      })
+    );
   },
 };

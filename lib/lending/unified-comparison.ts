@@ -76,6 +76,8 @@ export interface StockLendingOption {
   role?: MarketRole;
   kindChip?: KindChip;
   isLowLiquidity?: boolean;
+  /** Linked out only: opening it goes to sourceLink, never to an in-app transaction. */
+  externalOnly?: boolean;
 }
 
 export interface StockLendingComparison {
@@ -121,6 +123,8 @@ export const VERIFIED_BEEFY_STOCK_VAULTS: Record<string, `0x${string}`> = {
   CBRSc: "0x7f7b598245B15A39777F682d11Bf806262a007B4",
   PYPLc: "0x7818b61CFa261d9940173698A15Fedb2dc238Fab",
   RBLXc: "0x193E4F77f94CC6fdBc7e68df2e6e0DeA0F8C6bf0",
+  ANTc: "0x0B0793fB37ceaCc5670CD6e1FCed0E2CB5b574fB",
+  TTWOc: "0x3602fc35f1e754d5015b79fa71414ba5AF429FA6",
 };
 
 export interface VerifiedBeefyVaultDetails {
@@ -283,6 +287,20 @@ export const VERIFIED_BEEFY_STOCK_DETAILS: Record<string, VerifiedBeefyVaultDeta
     vaultAddress: "0x193E4F77f94CC6fdBc7e68df2e6e0DeA0F8C6bf0",
     wantTokenAddress: "0x975955A1813103C6db2CBc7aa4F3887a79FFBa65",
     vaultId: "aerodrome-cow-base-usdc-rblxc-vault",
+    apy: 0,
+    tvlUsd: 0,
+  },
+  ANTc: {
+    vaultAddress: "0x0B0793fB37ceaCc5670CD6e1FCed0E2CB5b574fB",
+    wantTokenAddress: "0x1C7877051af66a0BC519f1245Eb1FaCFdB2F2A41",
+    vaultId: "aero-cow-base-usdc-antc-vault",
+    apy: 0,
+    tvlUsd: 0,
+  },
+  TTWOc: {
+    vaultAddress: "0x3602fc35f1e754d5015b79fa71414ba5AF429FA6",
+    wantTokenAddress: "0x76352b140C114FE69E004cf1a2fD07f9fbf094E7",
+    vaultId: "aero-cow-base-usdc-ttwoc-vault",
     apy: 0,
     tvlUsd: 0,
   },
@@ -459,7 +477,7 @@ export async function getUnifiedStockLendingComparison(
   // Map ClassifiedMarketOption into StockLendingOption
   const options: StockLendingOption[] = summary.options.map((opt) => ({
     id: opt.id,
-    protocol: (opt.protocol === "beefy" ? "beefy" : opt.protocol === "aerodrome" ? "aerodrome" : opt.protocol === "pendle" ? "pendle" : opt.protocol === "ipor" ? "ipor" : opt.protocol === "morpho" ? "morpho_blue" : opt.protocol === "aave_v4" ? "aave_v4" : "aave") as any,
+    protocol: (opt.rawMarket.externalOnly ? opt.protocol : opt.protocol === "beefy" ? "beefy" : opt.protocol === "aerodrome" ? "aerodrome" : opt.protocol === "pendle" ? "pendle" : opt.protocol === "ipor" ? "ipor" : opt.protocol === "morpho" ? "morpho_blue" : opt.protocol === "aave_v4" ? "aave_v4" : "aave") as any,
     protocolName: opt.protocolLabel,
     protocolBadge: opt.protocolBadge,
     type: opt.role === "lp_vault" ? (opt.protocol === "beefy" ? "vault" : "strategy") : opt.role === "borrow" ? "variable" : "vault",
@@ -489,6 +507,7 @@ export async function getUnifiedStockLendingComparison(
     role: opt.role,
     kindChip: opt.kindChip,
     isLowLiquidity: opt.isLowLiquidity,
+    externalOnly: opt.rawMarket.externalOnly,
   }));
 
   // Best badges calculated from summary selectors

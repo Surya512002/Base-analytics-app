@@ -284,7 +284,7 @@ export default function AssetDetailView({
                 {deepest ? formatCompactUsd(deepest.availableLiquidityUsd) : "—"}
               </p>
               <p className="text-xs text-[var(--ink-muted)] mt-0.5">
-                {deepest?.protocolName ?? "Beefy Finance"}
+                {deepest?.protocolName ?? "—"}
               </p>
             </div>
             {deepest && (
@@ -308,7 +308,7 @@ export default function AssetDetailView({
         <div>
           <h2 className="text-base font-black text-[var(--ink)]">Available Protocol Markets</h2>
           <p className="text-xs text-[var(--ink-muted)]">
-            Compare Base mainnet markets across Beefy, Aerodrome, Aave V4 and Morpho
+            Every market found on Base for this stock. Some open on the venue&apos;s own site.
           </p>
         </div>
 

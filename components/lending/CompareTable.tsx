@@ -209,7 +209,7 @@ export default function CompareTable({
                   {opt.supplyApy === 0 && (opt.borrowApr !== null || (opt.maxLtv !== null && opt.maxLtv > 0)) && (
                     <span className="text-[11px] text-[var(--ink-muted)] block font-medium">Collateral Only</span>
                   )}
-                  {opt.role === "lp_vault" && (
+                  {opt.role === "lp_vault" && !opt.externalOnly && (
                     <span className="text-[11px] text-[var(--ink-muted)] block">Pair with USDC</span>
                   )}
                 </td>
@@ -274,7 +274,7 @@ export default function CompareTable({
                       onClick={() => onOpenSupply(opt)}
                       className="px-2.5 py-1 rounded-lg bg-[var(--brand)] text-white font-bold text-[11px] shadow-xs hover:opacity-90 transition cursor-pointer active:scale-[0.98]"
                     >
-                      {opt.type === "strategy" ? "Deposit to Strategy" : "Supply"}
+                      {opt.externalOnly ? "Open site" : opt.type === "strategy" ? "Deposit to Strategy" : "Supply"}
                     </button>
                     {opt.borrowApr !== null && opt.borrowApr > 0 && (
                       <button

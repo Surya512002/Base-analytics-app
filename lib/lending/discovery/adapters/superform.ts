@@ -1,75 +1,40 @@
-import { getAddress, type Address } from "viem";
 import type { DiscoveryAdapter, NormalizedMarket } from "../types";
-import { SUPERFORM_ROUTER_BASE } from "@/lib/lending/constants";
+import { readJson } from "../feeds";
+import { externalMarket, rate, stockAt } from "../external-market";
 
 /**
- * Superform Protocol Adapter on Base (Chain ID 8453)
- * Superform Router: 0x8e5f31ae56b19d4b4a3c20054a86f9e6144e1d5a
+ * Superform stock SuperVaults on Base, from Superform's own API. Linked out: deposits are instant but
+ * withdrawals are requested and then fulfilled by a keeper, a flow this app does not run.
  */
+export function parseSuperformVaults(json: any): NormalizedMarket[] {
+  if (!Array.isArray(json?.supervaults)) throw new Error("Superform reply had no vaults");
+  return json.supervaults.flatMap((v: any) => {
+    const stock = stockAt(String(v.asset_ids?.[0] ?? "").split("_")[1]);
+    const base = Number(v.stats_basic?.apy_snapshot_week);
+    const reward = Number(v.stats_basic?.reward_rate) || 0;
+    const tvl = Number(v.stats_basic?.tvl_total) || 0;
+    const shown = v.availability === "available" && v.visibility !== "hidden";
+    if (!stock || !shown || !(tvl > 0) || !Number.isFinite(base) || Math.abs(base) > 1000) return [];
+    return [externalMarket({
+      protocol: "superform",
+      protocolLabel: "Superform",
+      id: `superform-${String(v.address).toLowerCase()}`,
+      stock,
+      kind: "lend",
+      strategy: true,
+      apy: base + reward,
+      tvlUsd: tvl,
+      note: `SuperVault ${v.symbol}: a managed strategy that can borrow against your stock. ${rate(base)} from the vault (last week) + ${rate(reward)} rewards. Withdrawals are requested first, then paid out. Eligibility rules apply.`,
+      link: `https://os.superform.xyz/supervaults/base/${String(v.address).toLowerCase()}`,
+    })];
+  });
+}
+
 export const superformAdapter: DiscoveryAdapter = {
   protocol: "superform",
   protocolLabel: "Superform",
-  async discoverMarkets(chainId: number): Promise<NormalizedMarket[]> {
-    const markets: NormalizedMarket[] = [];
-
-    try {
-      const response = await fetch("https://api.superform.xyz/v1/vaults?chainId=8453", {
-        headers: { Accept: "application/json" },
-        next: { revalidate: 300 },
-        signal: AbortSignal.timeout(10_000),
-      }).catch(() => null);
-
-      if (response && response.ok) {
-        const json = await response.json();
-        const vaults = Array.isArray(json.data) ? json.data : [];
-
-        for (const v of vaults) {
-          try {
-            const vaultAddr = getAddress(v.vaultAddress || v.address);
-            const assetAddr = getAddress(v.assetAddress || v.underlyingAddress);
-            const tvlUsd = Number(v.tvlUsd || 0);
-            const apy = Number(v.netApy || v.apy || 0);
-
-            markets.push({
-              protocol: "superform",
-              protocolLabel: "Superform SuperVault",
-              marketId: `superform-${vaultAddr.slice(0, 10)}`,
-              type: "stake",
-              supplyAsset: {
-                symbol: v.symbol || "svAsset",
-                name: v.name || "Superform Vault",
-                address: assetAddr,
-                decimals: Number(v.decimals || 18),
-                isStock: false,
-              },
-              supplyApy: Number(apy.toFixed(2)),
-              stakingApr: Number(apy.toFixed(2)),
-              maxLtv: 0,
-              liquidityUsd: Math.round(tvlUsd * 0.5),
-              tvlUsd: Math.round(tvlUsd),
-              utilization: 100,
-              oracle: {
-                name: "Superform Oracle Hub",
-                isVerified: true,
-                type: "composite",
-              },
-              canSupply: true,
-              canBorrow: false,
-              canUseAsCollateral: false,
-              riskFlags: [],
-              sourceLink: `https://app.superform.xyz/vault/${vaultAddr}`,
-              lastUpdated: new Date().toISOString(),
-              status: "active",
-            });
-          } catch {
-            // Skip unparseable item
-          }
-        }
-      }
-    } catch (err) {
-      console.warn("[Superform Discovery] API error:", err);
-    }
-
-    return markets;
+  async discoverMarkets(chainId) {
+    if (chainId !== 8453) return [];
+    return readJson("https://persephone.superform.xyz/v1/supervaults?chain_id=8453", parseSuperformVaults);
   },
 };

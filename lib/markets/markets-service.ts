@@ -39,7 +39,7 @@ export async function fetchMarketsOverview(forceRefresh = false): Promise<Market
     let totalSupplied = 0;
     let totalBorrowed = 0;
     for (const m of discovery.markets) {
-      if (m.tvlUsd && m.tvlUsd > 0) {
+      if (m.tvlUsd && m.tvlUsd > 0 && !m.sharedDepth) {
         totalSupplied += m.tvlUsd;
         if (m.utilization && m.utilization > 0) {
           totalBorrowed += (m.tvlUsd * m.utilization) / 100;
@@ -99,6 +99,7 @@ export async function fetchStockMarkets(forceRefresh = false): Promise<StockMark
 
     const collateralMap = new Map<string, number>();
     for (const m of lendingDiscovery.markets) {
+      if (m.sharedDepth) continue;
       if (m.collateralAsset?.address && m.tvlUsd) {
         const addr = m.collateralAsset.address.toLowerCase();
         collateralMap.set(addr, (collateralMap.get(addr) || 0) + m.tvlUsd);

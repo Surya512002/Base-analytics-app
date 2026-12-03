@@ -47,6 +47,7 @@ export function pickSpotlight(markets: NormalizedMarket[]): YieldOptionTarget | 
     if (tvl < SPOTLIGHT_MIN_TVL_USD) continue;
     // A DEX pool, or any pair asset ("NVDAc-USDC"), is a pool position rather than lending.
     if (m.protocol === "aerodrome" || /[-/]/.test(m.supplyAsset.symbol) || classifyStockMarket(m) === "lp") continue;
+    if (m.strategy || m.externalOnly) continue;
     const rate = m.supplyApy;
     if (rate <= 0) continue;
 

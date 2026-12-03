@@ -27,4 +27,7 @@ commits = [
 regexes = [
   '''0x[0-9a-fA-F]{64}''',
   '''0x5de4111afa1a4b94908f83103eb1f1706367c2e68ca870fc3fb9a804cdab365a''',
+  # public Beefy pool token addresses on Base (ANTc, TTWOc); "wantTokenAddress" trips generic-api-key
+  '''0x1C7877051af66a0BC519f1245Eb1FaCFdB2F2A41''',
+  '''0x76352b140C114FE69E004cf1a2fD07f9fbf094E7''',
 ]

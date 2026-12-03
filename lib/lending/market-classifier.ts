@@ -5,7 +5,7 @@ import type { NormalizedMarket, DiscoveryProtocol } from "@/lib/lending/discover
 import { MIN_TVL_USD } from "@/lib/lending/constants";
 
 export type MarketRole = "lend" | "borrow" | "lp_vault";
-export type KindChip = "Lend" | "Borrow" | "LP Vault" | "DEX LP" | "Pendle PT/YT";
+export type KindChip = "Lend" | "Borrow" | "LP Vault" | "DEX LP" | "Pendle PT/YT" | "Strategy";
 
 export interface ClassifiedMarketOption {
   id: string;
@@ -120,6 +120,14 @@ export function classifyMarketForStock(
       "Deposit tokenized stock as collateral to borrow USDC.",
       "Subject to liquidation if price falls below the liquidation threshold."
     );
+  } else if (m.strategy) {
+    role = "lend";
+    roleLabel = "Strategy or reward programme";
+    kindChip = "Strategy";
+    riskNote = m.note ?? "Managed strategy. It can lose money.";
+    riskScore = 4;
+    riskLevel = "medium";
+    riskNotes.push(riskNote);
   } else if (isSupplyPureStock && m.type === "lend") {
     role = "lend";
     roleLabel = "Pure Stock Lending";
@@ -130,10 +138,20 @@ export function classifyMarketForStock(
       "Direct tokenized stock deposit with audited smart contract custody.",
       "Zero liquidation risk; standard money market supply."
     );
+    if (m.note) {
+      riskNote = m.note;
+      riskNotes.splice(0, riskNotes.length, m.note);
+    }
   } else {
     role = "lp_vault";
     roleLabel = "LP / Vault yield (pair with USDC)";
-    if (m.protocol === "pendle") {
+    if (m.externalOnly) {
+      kindChip = "DEX LP";
+      riskScore = 4;
+      riskLevel = "medium";
+      riskNote = m.note ?? "Liquidity pool. The deposit can lose value.";
+      riskNotes.push(riskNote);
+    } else if (m.protocol === "pendle") {
       kindChip = "Pendle PT/YT";
       riskScore = 4;
       riskLevel = "medium";
@@ -217,14 +235,15 @@ export function deriveStockMarketOptions(
   const listedProtocols = Array.from(protoSet);
 
   // 4. Calculate total distinct liquidity
-  const totalLiquidityUsd = options.reduce((sum, opt) => {
+  const counted = options.filter((o) => !o.rawMarket.sharedDepth);
+  const totalLiquidityUsd = counted.reduce((sum, opt) => {
     const depth = opt.liquidityUsd > 0 ? opt.liquidityUsd : opt.tvlUsd;
     return sum + depth;
   }, 0);
 
   // 5. Select Best Lend Option (Pure stock lending only, above MIN_TVL_USD)
   const fundedLendOptions = options.filter(
-    (o) => o.role === "lend" && !o.isLowLiquidity && o.supplyApy > 0
+    (o) => o.role === "lend" && !o.rawMarket.externalOnly && !o.isLowLiquidity && o.supplyApy > 0
   );
   const bestLendOption =
     fundedLendOptions.sort((a, b) => b.supplyApy - a.supplyApy)[0] ?? null;
@@ -238,7 +257,7 @@ export function deriveStockMarketOptions(
 
   // 7. Select Best LP Option (LP / Vault yield, above MIN_TVL_USD)
   const fundedLpOptions = options.filter(
-    (o) => o.role === "lp_vault" && !o.isLowLiquidity && o.supplyApy > 0
+    (o) => o.role === "lp_vault" && !o.rawMarket.externalOnly && !o.isLowLiquidity && o.supplyApy > 0
   );
   const bestLpOption =
     fundedLpOptions.sort((a, b) => b.supplyApy - a.supplyApy)[0] ?? null;
@@ -252,8 +271,8 @@ export function deriveStockMarketOptions(
 
   // 9. Select Deepest Liquidity Option
   const deepestOption =
-    options.length > 0
-      ? [...options].sort(
+    counted.length > 0
+      ? [...counted].sort(
           (a, b) =>
             Math.max(b.liquidityUsd, b.tvlUsd) - Math.max(a.liquidityUsd, a.tvlUsd)
         )[0]

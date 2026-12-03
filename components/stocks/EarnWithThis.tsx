@@ -37,7 +37,7 @@ export default function EarnWithThis({ symbols }: { symbols: string[] }) {
         <Sprout size={16} aria-hidden className="text-[var(--brand-text)]" /> Earn with this (optional)
       </h3>
       <p>
-        Lending a stock on its own pays nothing today. A pool pairs your stock with USDC and can pay rewards, but if the price moves you can end up with less than if you had just held it. Nothing moves unless you choose it.
+        A pool pairs your stock with USDC and can pay rewards, but if the price moves you can end up with less than if you had just held it. Some stocks also have reward programmes or managed vaults. Nothing moves unless you choose it.
       </p>
       {failed ? (
         <p role="status">Pool rates couldn&apos;t be read just now.</p>
@@ -64,6 +64,13 @@ export default function EarnWithThis({ symbols }: { symbols: string[] }) {
           ))}
         </ul>
       )}
+      <p className="flex flex-wrap gap-x-3">
+        {symbols.slice(0, 6).map((s) => (
+          <Link key={s} href={`/lend?stock=${encodeURIComponent(s)}`} className="inline-flex min-h-11 items-center font-bold text-[var(--brand-text)] underline">
+            All options for {s}
+          </Link>
+        ))}
+      </p>
     </section>
   );
 }

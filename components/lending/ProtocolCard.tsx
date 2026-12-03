@@ -66,8 +66,10 @@ export default function ProtocolCard({
         </div>
 
         {/* 2-line clamped description with Details button */}
-        <p className="text-xs text-[var(--ink-muted)] line-clamp-2 leading-relaxed">
-          {option.type === "fixed"
+        <p className="text-xs text-[var(--ink-muted)] leading-relaxed">
+          {option.externalOnly
+            ? option.riskNotes[0]
+            : option.type === "fixed"
             ? `Morpho Midnight 60-day fixed duration market for ${option.stockSymbol}. Fixed term APR until maturity.`
             : option.type === "strategy"
               ? `Superform SuperStocks automated yield vault. Routes stock collateral across verified lending protocols and Base gauges.`
@@ -93,7 +95,7 @@ export default function ProtocolCard({
             {option.supplyApy > 0 ? `${option.supplyApy.toFixed(2)}%` : "—"}
           </p>
           <span className="text-[11px] text-[var(--ink-dim)]">
-            {option.supplyApy > 0 ? "Securities yield" : "Collateral only"}
+            {option.externalOnly ? "Varies, not guaranteed" : option.supplyApy > 0 ? "Securities yield" : "Collateral only"}
           </span>
         </div>
 
@@ -188,7 +190,7 @@ export default function ProtocolCard({
             onClick={onOpenSupply}
             className="py-2.5 px-3 rounded-xl bg-[var(--primary)] text-white hover:bg-[var(--brand-hover)] font-bold text-xs shadow-xs transition flex items-center justify-center gap-1.5 cursor-pointer active:scale-[0.98]"
           >
-            <span>{option.type === "strategy" ? "Deposit to Strategy" : "Supply"}</span>
+            <span>{option.externalOnly ? `Open on ${option.protocolName}` : option.type === "strategy" ? "Deposit to Strategy" : "Supply"}</span>
           </button>
 
           {/* Secondary Action Button (Borrow) */}
@@ -214,7 +216,7 @@ export default function ProtocolCard({
             rel="noopener noreferrer"
             className="hover:text-[var(--brand-text)] inline-flex items-center gap-1"
           >
-            <span>Contract verified</span>
+            <span>{option.externalOnly ? "Contract" : "Contract verified"}</span>
             <ExternalLink size={9} />
           </a>
           <span>updated live</span>
