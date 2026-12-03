@@ -8,6 +8,7 @@ const chain = vi.hoisted(() => ({
   outcome: { kind: "success" } as
     | { kind: "success"; mined?: string }
     | { kind: "reverted" }
+    | { kind: "userOp"; sender: string; ok: boolean }
     | { kind: "never" }
     | { kind: "replaced"; reason: "cancelled" | "replaced" | "repriced" },
   waits: 0,
@@ -20,6 +21,17 @@ vi.mock("@/lib/utils/base-rpc", () => ({
       if (o.kind === "never") throw new Error("timed out");
       if (o.kind === "replaced") a.onReplaced?.({ reason: o.reason });
       if (o.kind === "reverted") return { status: "reverted" };
+      if (o.kind === "userOp") {
+        const word = (n: number) => String(n).padStart(64, "0");
+        return {
+          status: "success",
+          logs: [{
+            address: "0x5FF137D4b0FDCD49DcA30c7CF57E578a026d2789",
+            topics: ["0x49628fd1471006c1482da88028e9ce4dbb080b815c9b0344d39e5a8e6ec1419f", `0x${word(1)}`, `0x${o.sender.slice(2).padStart(64, "0")}`, `0x${word(0)}`],
+            data: `0x${word(7)}${word(o.ok ? 1 : 0)}${word(100)}${word(100)}`,
+          }],
+        };
+      }
       return { status: "success", ...(o.kind === "success" && o.mined ? { transactionHash: o.mined } : {}) };
     },
     getTransaction: async () => ({}),
@@ -77,6 +89,29 @@ describe("a send is done only when the chain says so", () => {
       await expect(send(conn)).rejects.toThrow(/not confirmed yet/i);
     });
   }
+
+  it("a smart wallet operation that reverted inside a successful bundle is not a success", async () => {
+    chain.outcome = { kind: "userOp", sender: USER, ok: false };
+    await expect(send("coinbase")).rejects.toThrow(/reverted/i);
+    chain.outcome = { kind: "userOp", sender: USER, ok: true };
+    expect(await send("coinbase")).toBe(HASH);
+    // Someone else's failed operation in the same bundle says nothing about ours.
+    chain.outcome = { kind: "userOp", sender: "0x3333333333333333333333333333333333333333", ok: false };
+    expect(await send("coinbase")).toBe(HASH);
+  });
+
+  it("a confirmed batch with one reverted receipt is not a success", async () => {
+    const provider = {
+      request: async ({ method }: { method: string }) => {
+        if (method === "eth_chainId") return "0x2105";
+        if (method === "eth_accounts") return [USER];
+        if (method === "wallet_sendCalls") return { id: "batch-1" };
+        if (method === "wallet_getCallsStatus") return { status: 200, receipts: [{ transactionHash: HASH, status: "0x1" }, { transactionHash: SPEED_UP, status: "0x0" }] };
+        return null;
+      },
+    };
+    await expect(sendAppTransactions("coinbase", USER, calls, { provider })).rejects.toThrow(/reverted/i);
+  });
 
   it("a sped-up transaction counts, and the hash that mined is the one returned", async () => {
     chain.outcome = { kind: "replaced", reason: "repriced" };

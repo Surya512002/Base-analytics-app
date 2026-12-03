@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect, useMemo, useCallback, useRef } from "react";
 import dynamic from "next/dynamic";
-import { ChevronDown, Flame, TrendingDown, TrendingUp } from "lucide-react";
+import { ArrowLeftRight, ChevronDown, Flame, TrendingDown, TrendingUp } from "lucide-react";
 import { useSearchParams } from "next/navigation";
 import type { WalletAppState } from "@/hooks/useWalletApp";
 import type { LaunchedToken } from "@/lib/launchpad/types";
@@ -379,6 +379,11 @@ export default function ExploreHub({
       <div className="space-y-3">
         <div className="flex flex-wrap items-baseline justify-between gap-x-4">
           <h2 className="font-display text-3xl font-bold text-[var(--ink)]">Markets</h2>
+          {selected && (
+            <a href="#market-swap" className="inline-flex min-h-11 items-center gap-1.5 self-center rounded-full bg-[var(--brand)] px-5 text-sm font-bold text-white">
+              <ArrowLeftRight size={16} aria-hidden /> Swap
+            </a>
+          )}
           {board.items.length > 0 && (
             <p className="text-[13px] text-[var(--ink-muted)]">
               {counts.stocks} stocks and {counts.tokens} tokens{counts.launched > 0 ? `, plus ${counts.launched} launched here` : ""}.

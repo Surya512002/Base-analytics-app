@@ -84,6 +84,13 @@ describe("calls that move a tokenized stock", () => {
     expect(bundleCallsViaMulticall3([ethTransfer, ethTransfer]).gas).toBeUndefined();
   });
 
+  it("pads a bundled stock swap, so a wallet that sends its own estimate still has spare gas", () => {
+    // The pad is a third call inside the bundle; a bundle without a stock is left alone.
+    const count = (data: string) => Number(BigInt(`0x${data.slice(74, 138)}`));
+    expect(count(bundleCallsViaMulticall3([stockSwap, ethTransfer]).data)).toBe(3);
+    expect(count(bundleCallsViaMulticall3([ethTransfer, ethTransfer]).data)).toBe(2);
+  });
+
   it("adds the gas pad only to batches that carry a stock call", () => {
     expect(withStockGasPad([ethTransfer])).toHaveLength(1);
     expect(withStockGasPad([usdcApprove, withStockGasHint(stockSwap)])).toHaveLength(3);

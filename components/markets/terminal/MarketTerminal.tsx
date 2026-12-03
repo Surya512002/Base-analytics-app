@@ -229,7 +229,7 @@ export default function MarketTerminal({
       </div>
 
       {selected && (
-        <div className="order-1 min-w-0 space-y-2 lg:order-none lg:col-start-2 xl:col-start-3">
+        <section id="market-swap" aria-label="Swap" className="order-1 min-w-0 scroll-mt-24 space-y-2 lg:order-none lg:col-start-2 xl:col-start-3">
           <div role="group" aria-label="Buy or sell" className="grid grid-cols-2 gap-1.5">
             {(["buy", "sell"] as const).map((s) => (
               <button key={s} type="button" aria-pressed={side === s} onClick={() => setSide(s)} className={`${chip(side === s)} !min-h-11 text-sm`}>
@@ -252,7 +252,7 @@ export default function MarketTerminal({
               {ready ? ready.error ?? "This token cannot be traded here." : "Loading the order form…"}
             </p>
           )}
-        </div>
+        </section>
       )}
     </div>
   );

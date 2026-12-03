@@ -276,7 +276,10 @@ export function canBundleViaMulticall3(calls: ContractCall[]): boolean {
 /** Pack multiple app calls into a single Multicall3 transaction (EOA fallback). */
 export function bundleCallsViaMulticall3(calls: ContractCall[]): ContractCall {
   let totalValue = BigInt(0);
-  const inner = calls.map((call) => {
+  // A wallet may ignore our gas limit and send its own estimate, the bare minimum: a real Farcaster stock buy
+  // was estimated at 522k and reverted with "IG". The pad makes any estimate leave the stock calls spare gas.
+  const padded = withStockGasPad(calls.map(withStockGasHint));
+  const inner = padded.map((call) => {
     const value = call.value ?? BigInt(0);
     totalValue += value;
     let callData: Hex = call.data;
