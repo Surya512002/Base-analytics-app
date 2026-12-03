@@ -61,6 +61,7 @@ import VerifiedBadge from "@/components/ui/VerifiedBadge";
 import { computeTradeSafety } from "@/lib/markets/price-impact-service";
 import { floorFor, rememberQuote, type ShownQuote } from "@/lib/swap/price-guard";
 import { ROUTE_OPTIONS } from "@/components/swap/RouterPanel";
+import { QUICK_USD_AMOUNTS, isListedStock, stockTradeLabel } from "@/lib/swap/quick-trade";
 
 const SLIPPAGE_PRESETS = ["0.1", "0.5", "1", "3"];
 /** One-tap pay amounts when paying with ETH. */
@@ -72,9 +73,18 @@ const QUOTE_REFRESH_INTERVAL_SEC = 15;
 
 function defaultFromAmount(counter?: SwapCounter | null): string {
   if (!counter || counter.kind === "eth") return "0.01";
+  // A whole share can be more than the wallet holds, so a stock sale starts empty with percent buttons.
+  if (isListedStock(counter)) return "";
   const sym = counter.symbol ? counter.symbol.toUpperCase() : "";
-  return DOLLAR_PEGGED.has(sym) ? "10" : "1";
+  return DOLLAR_PEGGED.has(sym) ? "20" : "1";
 }
+
+const quickChip = (on: boolean) =>
+  `tap-target cursor-pointer rounded-full border px-2.5 py-1 font-mono text-[11px] font-bold transition ${
+    on
+      ? "border-[var(--brand)] bg-[var(--brand)] text-white"
+      : "border-[var(--border-subtle)] bg-[var(--surface)] text-[var(--ink-muted)] hover:border-[var(--brand)]/50 hover:text-[var(--ink)]"
+  }`;
 
 function parseSlippageBps(raw: string): number {
   const n = parseFloat(raw);
@@ -667,7 +677,15 @@ export default function DexSwapCard({
     // final route really uses (it can differ from the default router), and browser wallets
     // get it bundled into one atomic order.
 
-    return { label: `Swap ${counterSymbol(from)} → ${counterSymbol(to)}`, disabled: false, action: "swap" };
+    const stockLabel = stockTradeLabel({
+      fromSymbol: counterSymbol(from),
+      toSymbol: counterSymbol(to),
+      amount: payAmountNum,
+      payIsDollar: DOLLAR_PEGGED.has(counterSymbol(from).toUpperCase()),
+      fromIsStock: isListedStock(from),
+      toIsStock: isListedStock(to),
+    });
+    return { label: stockLabel ?? `Swap ${counterSymbol(from)} → ${counterSymbol(to)}`, disabled: false, action: "swap" };
   }, [
     guestMode,
     wallet,
@@ -819,7 +837,8 @@ export default function DexSwapCard({
             {wallet && !guestMode && (
               <div className="flex items-center gap-1 font-mono text-[11px]">
                 <span>Bal: {formatTokenBalanceDisplay(fromBalance, fromDecimals)}</span>
-                <div className="inline-flex items-center gap-0.5 ml-1">
+                {/* A stock sale has its own, larger percent buttons under the amount. */}
+                <div className={isListedStock(from) ? "hidden" : "inline-flex items-center gap-0.5 ml-1"}>
                   <button
                     type="button"
                     onClick={() => handleSetPct(0.25)}
@@ -871,21 +890,21 @@ export default function DexSwapCard({
             </button>
           </div>
 
-          {from.kind === "eth" && (
-            <div className="mt-2 flex flex-wrap gap-1.5" aria-label="Quick amounts">
-              {QUICK_ETH_AMOUNTS.map((v) => (
-                <button
-                  key={v}
-                  type="button"
-                  aria-pressed={amount === v}
-                  onClick={() => setAmount(v)}
-                  className={`tap-target cursor-pointer rounded-full border px-2.5 py-1 font-mono text-[11px] font-bold transition ${
-                    amount === v
-                      ? "border-[var(--brand)] bg-[var(--brand)] text-white"
-                      : "border-[var(--border-subtle)] bg-[var(--surface)] text-[var(--ink-muted)] hover:border-[var(--brand)]/50 hover:text-[var(--ink)]"
-                  }`}
-                >
-                  {v} ETH
+          {(from.kind === "eth" || DOLLAR_PEGGED.has(from.symbol.toUpperCase())) && (
+            <div className="mt-2 flex flex-wrap gap-1.5" role="group" aria-label="Quick amounts">
+              {(from.kind === "eth" ? QUICK_ETH_AMOUNTS : QUICK_USD_AMOUNTS).map((v) => (
+                <button key={v} type="button" aria-pressed={amount === v} onClick={() => setAmount(v)} className={quickChip(amount === v)}>
+                  {from.kind === "eth" ? `${v} ETH` : `$${v}`}
+                </button>
+              ))}
+            </div>
+          )}
+
+          {isListedStock(from) && wallet && !guestMode && (
+            <div className="mt-2 grid grid-cols-3 gap-1.5" role="group" aria-label="Sell part of your holding">
+              {([[0.25, "25%"], [0.5, "50%"], [-1, "Max"]] as const).map(([fraction, label]) => (
+                <button key={label} type="button" disabled={fromBalance <= 0} onClick={() => handleSetPct(fraction)} className={`${quickChip(false)} min-h-11 disabled:cursor-not-allowed disabled:opacity-50`}>
+                  {label}
                 </button>
               ))}
             </div>
@@ -1120,7 +1139,7 @@ export default function DexSwapCard({
                     <div className="flex items-center justify-between">
                       <span>Price Impact</span>
                       <span className={priceImpactBadge?.colorClass ?? "text-[var(--ink)]"}>
-                        {priceImpactPct != null ? `${priceImpactPct.toFixed(2)}%` : "< 0.05%"}
+                        {priceImpactPct != null ? `${priceImpactPct.toFixed(2)}%` : "—"}
                       </span>
                     </div>
 

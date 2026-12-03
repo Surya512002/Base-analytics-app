@@ -1,7 +1,7 @@
 "use client";
 
+import BuySell from "@/components/markets/BuySell";
 import React, { useState, useMemo } from "react";
-import Link from "next/link";
 import {
   Search,
   ArrowUpDown,
@@ -9,7 +9,6 @@ import {
   ChevronDown,
   Star,
   Info,
-  ArrowRight,
 } from "lucide-react";
 import type { StockMarketItem } from "@/lib/markets/types";
 import { computeTradeSafety } from "@/lib/markets/price-impact-service";
@@ -331,13 +330,7 @@ export default function StockMarketsTable({
 
                   {/* Quick Action: Swap */}
                   <td className="py-3.5 px-3 text-right" onClick={(e) => e.stopPropagation()}>
-                    <Link
-                      href={`/swap?buy=${stock.address}`}
-                      className="inline-flex items-center gap-1 py-1 px-2.5 rounded-xl text-xs font-bold bg-[var(--brand)] text-white hover:opacity-90 active:scale-95 transition"
-                    >
-                      <span>Swap</span>
-                      <ArrowRight size={11} />
-                    </Link>
+                    <BuySell address={stock.address} symbol={stock.symbol} />
                   </td>
                 </tr>
               );
@@ -435,13 +428,7 @@ export default function StockMarketsTable({
                 className="flex items-center justify-end pt-1"
                 onClick={(e) => e.stopPropagation()}
               >
-                <Link
-                  href={`/swap?buy=${stock.address}`}
-                  className="min-h-[44px] px-4 rounded-xl text-xs font-bold bg-[var(--brand)] text-white flex items-center gap-1.5 active:scale-95 transition"
-                >
-                  <span>Trade {stock.symbol}</span>
-                  <ArrowRight size={13} />
-                </Link>
+                <BuySell address={stock.address} symbol={stock.symbol} large />
               </div>
             </div>
           );

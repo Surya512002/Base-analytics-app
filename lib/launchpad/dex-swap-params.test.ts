@@ -28,6 +28,12 @@ describe("resolveDexSwapRoute", () => {
     expect(route?.needsAggregator).toBe(false);
   });
 
+  it("routes stock → USDC as a sale on the stock's own pool", () => {
+    const nvda = launchedToCounter({ address: "0xb20000000000000000000078ee7ce2fE4908108C", symbol: "NVDAc", decimals: 8 });
+    expect(resolveDexSwapRoute(nvda, usdc)).toMatchObject({ direction: "sell", pageToken: { symbol: "NVDAc" }, receiveAsset: "usdc", counterDecimals: 6, needsAggregator: false });
+    expect(resolveDexSwapRoute(usdc, nvda)).toMatchObject({ direction: "buy", pageToken: { symbol: "NVDAc" } });
+  });
+
   it("routes token → token via aggregator", () => {
     const route = resolveDexSwapRoute(brett, usdc);
     expect(route?.direction).toBe("buy");

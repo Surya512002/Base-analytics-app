@@ -1,7 +1,8 @@
 import type { SwapCounter } from "@/components/launchpad/TokenPickerDialog";
 import { enrichSwapCounter } from "@/lib/launchpad/token-logo";
 import { WETH_BASE } from "@/lib/launchpad/uniswap";
-import type { SwapAsset } from "@/lib/launchpad/tokens-base";
+import { USDC_BASE, USDC_DECIMALS, type SwapAsset } from "@/lib/launchpad/tokens-base";
+import { isListedStock } from "@/lib/swap/quick-trade";
 
 export type SwapTokenMeta = {
   address: string;
@@ -77,9 +78,11 @@ export function resolveDexSwapRoute(
     return null;
   }
 
-  const needsAggregator = f.kind !== "eth" && t.kind !== "eth";
+  // Stock pools pair with USDC and the aggregator has no route for them, so this must be quoted as a sale.
+  const stockToUsdc = isListedStock(f) && t.kind === "token" && t.address.toLowerCase() === USDC_BASE.toLowerCase();
+  const needsAggregator = f.kind !== "eth" && t.kind !== "eth" && !stockToUsdc;
 
-  if (t.kind === "eth") {
+  if (t.kind === "eth" || stockToUsdc) {
     if (f.kind === "eth") return null;
     const page: SwapTokenMeta = {
       address: f.address,
@@ -91,12 +94,12 @@ export function resolveDexSwapRoute(
       pageToken: page,
       direction: "sell",
       payAsset: "token",
-      receiveAsset: "eth",
+      receiveAsset: stockToUsdc ? "usdc" : "eth",
       payToken: f.address,
       receiveToken: null,
-      counterDecimals: 18,
+      counterDecimals: stockToUsdc ? USDC_DECIMALS : 18,
       payCounter: f,
-      receiveCounter: { kind: "eth" },
+      receiveCounter: t,
       needsAggregator,
     };
   }
