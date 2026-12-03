@@ -56,8 +56,6 @@ describe("Top Yield Spotlight & Explore Vault Protocol Audit", () => {
         rewardToken: "AERO",
         stakedAmount: 0,
         stakedUsd: 0,
-        pendingRewards: 0,
-        pendingRewardsUsd: 0,
         contractAddress: "0xA282064541Bb45Caa046fB9f21a240671aBB7f46",
       },
     ];

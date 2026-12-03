@@ -36,8 +36,6 @@ import TopYieldSpotlight from "./TopYieldSpotlight";
 import YieldFinder from "./YieldFinder";
 import ActionDrawer, { type DrawerActionTab } from "./ActionDrawer";
 import LendingActionModal from "./LendingActionModal";
-import { buildAttributedGaugeClaimCall } from "@/lib/lending/builder-attribution";
-import { sendAppTransactions } from "@/lib/utils/send-app-tx";
 import { createBatchedBaseReadClient } from "@/lib/utils/base-rpc";
 import { getStockQuotes, type StockQuote } from "@/lib/stocks/stock-prices";
 import StockPortfolio from "@/components/stocks/StockPortfolio";
@@ -118,8 +116,6 @@ export default function LendingHub({
   const [walletBalances, setWalletBalances] = useState<Record<string, number>>({});
   const [isLoadingBalances, setIsLoadingBalances] = useState(false);
 
-  // Claim pending state for gauges
-  const [_claimingGaugeId, setClaimingGaugeId] = useState<string | null>(null);
 
   // Discovered markets state from /api/markets, seeded with verified onchain baseline
   const [discoveredMarkets, setDiscoveredMarkets] = useState<import("@/lib/lending/discovery/types").NormalizedMarket[]>(() => getBaselineVerifiedMarkets());
@@ -401,8 +397,6 @@ export default function LendingHub({
           rewardToken: m.protocol === "beefy" ? "BEEFY" : m.protocol === "pendle" ? "PENDLE" : "AERO",
           stakedAmount: 0,
           stakedUsd: 0,
-          pendingRewards: 0,
-          pendingRewardsUsd: 0,
           contractAddress: (m.contractAddress || m.supplyAsset.address) as `0x${string}`,
         };
       });
@@ -697,40 +691,6 @@ export default function LendingHub({
     handleExplorerAction(market, market.type === "borrow" ? "borrow" : "supply");
   };
 
-  // Handle Gauge Claim directly
-  const handleClaimGauge = async (gauge: GaugeRowData) => {
-    if (!userAddress) {
-      if (onRequestConnect) onRequestConnect();
-      return;
-    }
-
-    setClaimingGaugeId(gauge.id);
-    try {
-      const claimCall = buildAttributedGaugeClaimCall(
-        gauge.contractAddress,
-        userAddress as `0x${string}`
-      );
-      const hash = await sendAppTransactions(
-        connType ?? "injected",
-        userAddress,
-        [claimCall]
-      );
-
-      if (hash) {
-        showToast(
-          `Claimed AERO rewards for ${gauge.pairName}!`,
-          `Transaction: ${hash.slice(0, 10)}...`
-        );
-        void loadUserPositions(userAddress, true);
-      }
-    } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : "Failed to claim rewards";
-      showToast("Claim transaction failed", msg);
-    } finally {
-      setClaimingGaugeId(null);
-    }
-  };
-
   // Current stock wallet balance for AssetDetailView
   const currentStockBalance = selectedStockSymbol ? walletBalances[selectedStockSymbol] ?? null : null;
   const currentStockBalanceUsd =
@@ -937,7 +897,6 @@ export default function LendingHub({
             };
             handleOpenMarketModal(market, "unstake");
           }}
-          onClaim={handleClaimGauge}
         />
       ) : activeTab === "finder" ? (
         /* MULTI-PROTOCOL YIELD SCANNER */
