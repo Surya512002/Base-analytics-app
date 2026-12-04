@@ -59,7 +59,7 @@ import { getTokenizedStockByAddress, getTokenizedStockBySymbol } from "@/lib/sto
 import { isVerifiedBaseToken } from "@/lib/swap/verified-tokens";
 import VerifiedBadge from "@/components/ui/VerifiedBadge";
 import { computeTradeSafety } from "@/lib/markets/price-impact-service";
-import { floorFor, rememberQuote, type ShownQuote } from "@/lib/swap/price-guard";
+import { DEFAULT_SLIPPAGE_PCT, floorFor, rememberQuote, type ShownQuote } from "@/lib/swap/price-guard";
 import { ROUTE_OPTIONS } from "@/components/swap/RouterPanel";
 import { QUICK_USD_AMOUNTS, isListedStock, stockTradeLabel } from "@/lib/swap/quick-trade";
 import SellBackNotice from "@/components/swap/SellBackNotice";
@@ -149,7 +149,7 @@ export default function DexSwapCard({
   const [to, setTo] = useState<SwapCounter | null>(currentBuyToken ?? null);
   const [pickerSide, setPickerSide] = useState<"from" | "to" | null>(null);
   const [amount, setAmount] = useState(initialAmount && parseFloat(initialAmount) > 0 ? initialAmount : "0.01");
-  const [slippage, setSlippage] = useState("0.1");
+  const [slippage, setSlippage] = useState(String(DEFAULT_SLIPPAGE_PCT));
 
   useEffect(() => {
     if (initialAmount && parseFloat(initialAmount) > 0) {
