@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import { Loader2, Search, Star } from "lucide-react";
 import CandleChart, { type Candle } from "@/components/trade/CandleChart";
 import DexSwapCard from "@/components/swap/DexSwapCard";
+import { buyPayWith } from "@/lib/swap/quick-trade";
 import ShareCount from "@/components/stocks/ShareCount";
 import type { SwapCounter } from "@/components/launchpad/TokenPickerDialog";
 import type { WalletAppState } from "@/hooks/useWalletApp";
@@ -244,7 +245,7 @@ export default function MarketTerminal({
               guestMode={guestMode}
               compact
               onRequestConnect={onRequestConnect}
-              prefillFromCounter={side === "sell" ? ready.counter : null}
+              prefillFromCounter={side === "sell" ? ready.counter : buyPayWith(ready.counter)}
               currentBuyToken={side === "buy" ? ready.counter : USDC}
             />
           ) : (

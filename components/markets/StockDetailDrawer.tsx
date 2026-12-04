@@ -1,5 +1,6 @@
 "use client";
 
+import BuySell from "@/components/markets/BuySell";
 import React, { useState } from "react";
 import Link from "next/link";
 import {
@@ -316,14 +317,7 @@ export default function StockDetailDrawer({
 
         {/* Bottom Sticky Action Bar */}
         <div className="pt-4 border-t border-[var(--border-subtle)] space-y-3">
-          <Link
-            href={`/swap?buy=${stock.address}`}
-            onClick={onClose}
-            className="w-full py-3.5 px-4 rounded-2xl bg-[var(--brand)] text-white font-bold text-sm flex items-center justify-center gap-2 hover:opacity-95 active:scale-[0.98] transition shadow-md"
-          >
-            <span>Trade {stock.symbol} on Base</span>
-            <ArrowRight size={16} />
-          </Link>
+          <BuySell address={stock.address} symbol={stock.symbol} large onNavigate={onClose} />
 
           {canAutomateStock(stock.address) && (
             <div className="grid grid-cols-2 gap-2">

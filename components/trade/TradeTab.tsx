@@ -8,6 +8,7 @@ import { ChevronDown, Loader2, Maximize2, Minimize2, Search, Star, TrendingDown,
 import type { WalletAppState } from "@/hooks/useWalletApp";
 import type { TradeMarket } from "@/app/api/trade/markets/route";
 import DexSwapCard from "@/components/swap/DexSwapCard";
+import { buyPayWith } from "@/lib/swap/quick-trade";
 import OrdersView from "@/components/swap/orders/OrdersView";
 import Link from "next/link";
 import MyOrdersPanel from "@/components/swap/orders/MyOrdersPanel";
@@ -348,7 +349,7 @@ export default function TradeTab({
   // The swap card only applies a "pay with" token that arrives after it mounted, so hand it over one render later.
   const [sellPrefill, setSellPrefill] = useState<SwapCounter | null>(null);
   useEffect(() => {
-    setSellPrefill(side === "sell" && ticket === "market" ? swapPick : null);
+    setSellPrefill(ticket !== "market" ? null : side === "sell" ? swapPick : buyPayWith(swapPick));
   }, [side, ticket, swapPick, market?.address]);
 
   const onOrderTab = ticket === "limit" || ticket === "stop";
@@ -799,16 +800,25 @@ export default function TradeTab({
         )}
       </div>
 
-      {/* Phone: jump to the ticket */}
+      {/* Phone: Buy and Sell stay within reach and jump to the ticket */}
       {market && (
         <div className="fixed inset-x-3 bottom-[calc(env(safe-area-inset-bottom,0px)+84px)] z-40 lg:hidden">
-          <button
-            type="button"
-            onClick={() => ticketRef.current?.scrollIntoView({ behavior: "smooth", block: "start" })}
-            className="h-12 w-full rounded-2xl bg-[var(--brand)] text-sm font-extrabold text-white shadow-lg"
-          >
-            Trade {market.symbol}
-          </button>
+          <div className="grid grid-cols-2 gap-2">
+            {(["buy", "sell"] as const).map((s) => (
+              <button
+                key={s}
+                type="button"
+                onClick={() => {
+                  pickSide(s);
+                  setTicket("market");
+                  ticketRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+                }}
+                className={`h-12 w-full rounded-2xl text-sm font-extrabold text-white shadow-lg ${s === "buy" ? "bg-green-600" : "bg-red-600"}`}
+              >
+                {s === "buy" ? "Buy" : "Sell"} {market.symbol}
+              </button>
+            ))}
+          </div>
         </div>
       )}
     </div>
