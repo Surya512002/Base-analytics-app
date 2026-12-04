@@ -62,6 +62,9 @@ import { computeTradeSafety } from "@/lib/markets/price-impact-service";
 import { floorFor, rememberQuote, type ShownQuote } from "@/lib/swap/price-guard";
 import { ROUTE_OPTIONS } from "@/components/swap/RouterPanel";
 import { QUICK_USD_AMOUNTS, isListedStock, stockTradeLabel } from "@/lib/swap/quick-trade";
+import SellBackNotice from "@/components/swap/SellBackNotice";
+import { useBuySellBack } from "@/hooks/useBuySellBack";
+import { sellBackLossPct, thinLevel } from "@/lib/stocks/sell-back";
 
 const SLIPPAGE_PRESETS = ["0.1", "0.5", "1", "3"];
 /** One-tap pay amounts when paying with ETH. */
@@ -193,6 +196,9 @@ export default function DexSwapCard({
   // Transaction Status Animation State
   const [txSuccessHash, setTxSuccessHash] = useState<string | null>(null);
   const [confirmHighImpact, setConfirmHighImpact] = useState(false);
+  const [acceptThin, setAcceptThin] = useState(false);
+  /** Which buy the quote on screen belongs to. */
+  const [quotedKey, setQuotedKey] = useState<string | null>(null);
 
   // Ref to prevent circular state ping-pong between parent and child
   const lastBuyPropRef = useRef<SwapCounter | null>(currentBuyToken ?? null);
@@ -216,6 +222,7 @@ export default function DexSwapCard({
   // Reset high impact acknowledgement when pair or amount changes
   useEffect(() => {
     setConfirmHighImpact(false);
+    setAcceptThin(false);
   }, [amount, from, to]);
 
   // Handle prefill tokens
@@ -465,6 +472,7 @@ export default function DexSwapCard({
         setQuoteImpactBps(q.priceImpactBps ?? null);
         setIsLaunchedToken(Boolean(q.isLaunchedToken));
 
+        setQuotedKey(q.hasLiquidity ? [route.pageToken.address, route.payAsset, route.payToken, quoteAmount, dex].join("|") : null);
         const outDec =
           q.outDecimals ?? (route.direction === "buy" ? pageDecimals : route.counterDecimals);
         shownQuote.current = q.hasLiquidity
@@ -574,6 +582,16 @@ export default function DexSwapCard({
     [priceImpactPct]
   );
 
+  // A stock bought into a thin pool can be worth far less the moment you own it, so it is checked first.
+  const stockBuyKey =
+    route?.direction === "buy" && isListedStock(to) && !isListedStock(from) && hasLiquidity !== false && payAmountNum > 0
+      ? [route.pageToken.address, route.payAsset, route.payToken, quoteAmount, dex].join("|")
+      : null;
+  const sellBack = useBuySellBack({ buyKey: stockBuyKey, quotedKey, token: route?.pageToken.address ?? "", decimals: pageDecimals, units: quoteOutUnits });
+  const spentUsd = fromUsd != null && payAmountNum > 0 ? payAmountNum * fromUsd : null;
+  const sellBackLoss = sellBackLossPct(spentUsd, sellBack.backUsd);
+  const needsThinAccept = Boolean(stockBuyKey) && thinLevel(sellBackLoss) === "very-thin" && !acceptThin;
+
   const insufficientBalance =
     Boolean(wallet) &&
     !guestMode &&
@@ -673,6 +691,13 @@ export default function DexSwapCard({
       };
     }
 
+    if (stockBuyKey && sellBack.checking) {
+      return { label: "Checking sell-back…", disabled: true, action: "checking_sell_back" };
+    }
+    if (needsThinAccept) {
+      return { label: "Very thin stock: accept the loss above", disabled: true, action: "thin_blocked" };
+    }
+
     // No separate approval step: the swap itself adds an exact approval for the contract the
     // final route really uses (it can differ from the default router), and browser wallets
     // get it bundled into one atomic order.
@@ -705,6 +730,9 @@ export default function DexSwapCard({
     from,
     tradeSafety,
     confirmHighImpact,
+    stockBuyKey,
+    sellBack.checking,
+    needsThinAccept,
   ]);
 
   // Execute Swap
@@ -1292,6 +1320,10 @@ export default function DexSwapCard({
                 : "Buying and selling tokenized stocks isn't available in your region. Your tokens stay in your own wallet."}
             </p>
           </div>
+        )}
+
+        {stockBuyKey && quoteOut && (
+          <SellBackNotice checking={sellBack.checking} spentUsd={spentUsd} backUsd={sellBack.backUsd} lossPct={sellBackLoss} accepted={acceptThin} onAccept={setAcceptThin} />
         )}
 
         {/* Real-time Price Impact Safety Layer (Warn on 5-15%, Block / Require Confirmation on >15%) */}

@@ -11,7 +11,8 @@ import {
   Info,
 } from "lucide-react";
 import type { StockMarketItem } from "@/lib/markets/types";
-import { computeTradeSafety } from "@/lib/markets/price-impact-service";
+import { useSellBack } from "@/hooks/useSellBack";
+import { THIN_BADGE, sellBackLabel, thinLevel } from "@/lib/stocks/sell-back";
 import TokenLogo from "@/components/ui/TokenLogo";
 import { knownCategories } from "@/lib/stocks/tokenized-stocks-registry";
 
@@ -46,6 +47,9 @@ export default function StockMarketsTable({
   const [selectedCategory, setSelectedCategory] = useState<string>("all");
   const [sortCol, setSortCol] = useState<SortColumn>("liquidity");
   const [sortDir, setSortDir] = useState<"asc" | "desc">("desc");
+
+  const losses = useSellBack(stocks.map((s) => s.address));
+  const lossOf = (address: string): number | undefined => losses[address.toLowerCase()];
 
   const categories = useMemo(() => {
     return ["all", ...knownCategories(stocks.map((s) => s.category.toLowerCase()))];
@@ -93,8 +97,10 @@ export default function StockMarketsTable({
         valA = a.tradingLiquidity;
         valB = b.tradingLiquidity;
       } else if (sortCol === "impact") {
-        valA = a.priceImpact10k ?? 999;
-        valB = b.priceImpact10k ?? 999;
+        // Unread stocks stay at the bottom whichever way the column is sorted.
+        const unread = sortDir === "asc" ? Infinity : -1;
+        valA = losses[a.address.toLowerCase()] ?? unread;
+        valB = losses[b.address.toLowerCase()] ?? unread;
       } else if (sortCol === "collateral") {
         valA = a.usedAsCollateral ?? 0;
         valB = b.usedAsCollateral ?? 0;
@@ -104,7 +110,7 @@ export default function StockMarketsTable({
     });
 
     return list;
-  }, [stocks, searchQuery, selectedCategory, sortCol, sortDir]);
+  }, [stocks, searchQuery, selectedCategory, sortCol, sortDir, losses]);
 
   return (
     <div
@@ -201,10 +207,10 @@ export default function StockMarketsTable({
                 className="py-3 px-3 text-right cursor-pointer hover:text-[var(--ink)] transition select-none"
               >
                 <div className="flex items-center justify-end gap-1">
-                  <span>Impact on $10K</span>
+                  <span>$20 sell-back cost</span>
                   <div
                     className="cursor-help"
-                    title="Realized percentage price impact for a $10,000 USD trade."
+                    title="What you lose buying $20 and selling it straight back, app fee included, from live pools."
                   >
                     <Info size={11} className="text-[var(--ink-muted)]" />
                   </div>
@@ -239,7 +245,6 @@ export default function StockMarketsTable({
           </thead>
           <tbody className="divide-y divide-[var(--border-subtle)] text-xs">
             {filteredStocks.map((stock) => {
-              const safety = computeTradeSafety(stock.priceImpact10k);
               const isWatched = watchlist.includes(stock.address.toLowerCase());
 
               return (
@@ -312,12 +317,12 @@ export default function StockMarketsTable({
                     </span>
                   </td>
 
-                  {/* Price Impact on $10K */}
+                  {/* Cost of buying $20 and selling it straight back */}
                   <td className="py-3.5 px-3 text-right">
                     <span
-                      className={`inline-block px-2 py-0.5 rounded-lg text-[11px] font-bold border tabular-nums ${safety.badgeColorClass}`}
+                      className={`inline-block px-2 py-0.5 rounded-lg text-[11px] font-bold border tabular-nums ${THIN_BADGE[thinLevel(lossOf(stock.address))]}`}
                     >
-                      {safety.badgeLabel}
+                      {sellBackLabel(lossOf(stock.address))}
                     </span>
                   </td>
 
@@ -342,7 +347,6 @@ export default function StockMarketsTable({
       {/* MOBILE VIEW (< 768px): Cards Layout (Zero Horizontal Overflow) */}
       <div className="md:hidden space-y-3">
         {filteredStocks.map((stock) => {
-          const safety = computeTradeSafety(stock.priceImpact10k);
           const isWatched = watchlist.includes(stock.address.toLowerCase());
 
           return (
@@ -408,11 +412,11 @@ export default function StockMarketsTable({
                   </span>
                 </div>
                 <div>
-                  <span className="text-[11px] text-[var(--ink-muted)] block">Impact on $10K</span>
+                  <span className="text-[11px] text-[var(--ink-muted)] block">$20 sell-back cost</span>
                   <span
-                    className={`inline-block px-1.5 py-0.2 rounded text-[11px] font-bold border tabular-nums ${safety.badgeColorClass}`}
+                    className={`inline-block px-1.5 py-0.2 rounded text-[11px] font-bold border tabular-nums ${THIN_BADGE[thinLevel(lossOf(stock.address))]}`}
                   >
-                    {safety.badgeLabel}
+                    {sellBackLabel(lossOf(stock.address))}
                   </span>
                 </div>
                 <div>

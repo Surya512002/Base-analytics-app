@@ -16,7 +16,8 @@ import {
 } from "lucide-react";
 import type { StockMarketItem } from "@/lib/markets/types";
 import { OFFICIAL_TRADE_VENUES } from "@/lib/markets/types";
-import { computeTradeSafety } from "@/lib/markets/price-impact-service";
+import { useSellBack } from "@/hooks/useSellBack";
+import { THIN_BADGE, sellBackLabel, thinLevel } from "@/lib/stocks/sell-back";
 import BodyPortal from "@/components/ui/BodyPortal";
 import ShareCount from "@/components/stocks/ShareCount";
 import { automateLink, canAutomateStock } from "@/src/lib/limitOrders/automate";
@@ -47,9 +48,11 @@ export default function StockDetailDrawer({
   const [copied, setCopied] = useState(false);
   const [showAllVenues, setShowAllVenues] = useState(false);
 
+  const losses = useSellBack(open && stock ? [stock.address] : []);
+
   if (!open || !stock) return null;
 
-  const safety = computeTradeSafety(stock.priceImpact10k);
+  const loss = losses[stock.address.toLowerCase()];
   const displayedVenues = showAllVenues
     ? OFFICIAL_TRADE_VENUES
     : OFFICIAL_TRADE_VENUES.slice(0, 4);
@@ -187,16 +190,16 @@ export default function StockDetailDrawer({
 
             <div className="p-3.5 rounded-2xl bg-[var(--surface-2)]/60 border border-[var(--border-subtle)] space-y-1">
               <span className="text-[11px] text-[var(--ink-muted)] font-medium flex items-center gap-1">
-                Impact on $10K
+                $20 sell-back cost
               </span>
               <div>
                 <span
-                  className={`inline-block px-2 py-0.5 rounded-lg text-xs font-bold border tabular-nums ${safety.badgeColorClass}`}
+                  className={`inline-block px-2 py-0.5 rounded-lg text-xs font-bold border tabular-nums ${THIN_BADGE[thinLevel(loss)]}`}
                 >
-                  {safety.badgeLabel}
+                  {sellBackLabel(loss)}
                 </span>
               </div>
-              <span className="text-[11px] text-[var(--ink-muted)] block">Real market order impact</span>
+              <span className="text-[11px] text-[var(--ink-muted)] block">Buy $20, sell straight back</span>
             </div>
 
             <div className="p-3.5 rounded-2xl bg-[var(--surface-2)]/60 border border-[var(--border-subtle)] space-y-1 col-span-2">
