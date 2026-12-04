@@ -61,8 +61,10 @@ import VerifiedBadge from "@/components/ui/VerifiedBadge";
 import { computeTradeSafety } from "@/lib/markets/price-impact-service";
 import { DEFAULT_SLIPPAGE_PCT, floorFor, rememberQuote, type ShownQuote } from "@/lib/swap/price-guard";
 import { ROUTE_OPTIONS } from "@/components/swap/RouterPanel";
-import { QUICK_USD_AMOUNTS, isListedStock, stockTradeLabel } from "@/lib/swap/quick-trade";
+import { QUICK_USD_AMOUNTS, USDC_PAY, isListedStock, stockTradeLabel } from "@/lib/swap/quick-trade";
 import SellBackNotice from "@/components/swap/SellBackNotice";
+import TradeSummary, { type FinishedTrade } from "@/components/swap/TradeSummary";
+import { readReceived } from "@/lib/swap/after-trade";
 import { useBuySellBack } from "@/hooks/useBuySellBack";
 import { sellBackLossPct, thinLevel } from "@/lib/stocks/sell-back";
 
@@ -196,6 +198,7 @@ export default function DexSwapCard({
   // Transaction Status Animation State
   const [txSuccessHash, setTxSuccessHash] = useState<string | null>(null);
   const [confirmHighImpact, setConfirmHighImpact] = useState(false);
+  const [finished, setFinished] = useState<(FinishedTrade & { key: string }) | null>(null);
   const [acceptThin, setAcceptThin] = useState(false);
   /** Which buy the quote on screen belongs to. */
   const [quotedKey, setQuotedKey] = useState<string | null>(null);
@@ -754,9 +757,32 @@ export default function DexSwapCard({
     setShowSwapPreview(true);
   };
 
+  // The summary belongs to one wallet and pair, so switching either one hides it.
+  const tradeKey = [wallet?.address, from.kind === "token" ? from.address : from.kind, to?.kind === "token" ? to.address : to?.kind].join("|");
+
   const handleConfirmSwap = async () => {
     if (!route || !to) return;
     setShowSwapPreview(false);
+    setFinished(null);
+    const owner = wallet?.address as `0x${string}` | undefined;
+    const readBalance = async () => {
+      if (!owner) throw new Error("no wallet");
+      const pub = createBasePublicClient();
+      if (to.kind === "eth") return pub.getBalance({ address: owner });
+      return pub.readContract({ address: to.address as `0x${string}`, abi: ERC20_ABI, functionName: "balanceOf", args: [owner] });
+    };
+    // Not awaited here, so the wallet prompt isn't held up; it resolves long before the swap is mined.
+    const balanceBefore: Promise<bigint | null> = readBalance().catch(() => null);
+    const trade: FinishedTrade & { key: string } = {
+      key: tradeKey,
+      paid: sanitizeTokenAmountInput(amount, quoteAmountDecimals) || amount,
+      paidSymbol: counterSymbol(from),
+      symbol: counterSymbol(to),
+      decimals: route.direction === "buy" ? pageDecimals : counterDecimalsOf(to),
+      got: null,
+      holding: null,
+      reading: true,
+    };
     const ok = await handleTokenSwap({
       token: route.pageToken.address,
       symbol: route.pageToken.symbol,
@@ -779,12 +805,37 @@ export default function DexSwapCard({
 
     if (ok) {
       setTxSuccessHash("confirmed");
+      setFinished(trade);
+      void balanceBefore
+        .then((before) => readReceived(readBalance, before))
+        .then((read) => {
+          setFinished((cur) => (cur === trade ? { ...trade, ...read, reading: false } : cur));
+          setBalanceTick((t) => t + 1);
+        });
       setAmount(defaultFromAmount(from));
       setQuoteOut(null);
       setBalanceTick((t) => t + 1);
       setTimeout(() => setBalanceTick((t) => t + 1), 3000);
       setTimeout(() => setTxSuccessHash(null), 8000);
     }
+  };
+
+  /** Sets the ticket up to sell back exactly what the last buy delivered; the user still reviews and confirms. */
+  const sellJustBought = (got: bigint, decimals: number) => {
+    if (!to) return;
+    const sellToken = to;
+    const receive = isListedStock(sellToken) ? USDC_PAY : ETH_COUNTER;
+    lastBuyPropRef.current = receive;
+    lastFromPropRef.current = sellToken;
+    setFrom(sellToken);
+    setTo(receive);
+    setAmount(formatUnits(got, decimals));
+    setQuoteOut(null);
+    setMinReceive(null);
+    setFinished(null);
+    setTxSuccessHash(null);
+    onBuyTokenChange?.(receive);
+    onSellTokenChange?.(sellToken);
   };
 
   // Invertable Exchange Rate String
@@ -1409,29 +1460,14 @@ export default function DexSwapCard({
           )}
         </button>
 
-        {/* Transaction Success Banner with BaseScan link */}
-        {txSuccessHash && (
-          <motion.div
-            initial={{ opacity: 0, y: 4 }}
-            animate={{ opacity: 1, y: 0 }}
-            className="p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-700 dark:text-emerald-400 text-xs flex items-center justify-between"
-          >
-            <div className="flex items-center gap-2 font-bold">
-              <CheckCircle2 size={15} />
-              <span>Swap transaction confirmed on Base</span>
-            </div>
-            {wallet?.address && (
-              <a
-                href={`https://basescan.org/address/${wallet.address}#tokentxns`}
-                target="_blank"
-                rel="noreferrer"
-                className="inline-flex items-center gap-1 font-bold underline hover:opacity-80"
-              >
-                <span>BaseScan</span>
-                <ExternalLink size={12} />
-              </a>
-            )}
-          </motion.div>
+        {finished && finished.key === tradeKey && wallet && (
+          <TradeSummary
+            trade={finished}
+            wallet={wallet.address}
+            holdingUsd={finished.holding != null && toUsd != null ? Number(formatUnits(finished.holding, finished.decimals)) * toUsd : null}
+            onSell={to?.kind === "token" && !DOLLAR_PEGGED.has(to.symbol.toUpperCase()) ? () => sellJustBought(finished.got!, finished.decimals) : undefined}
+            onClose={() => setFinished(null)}
+          />
         )}
 
         {/* Card Footer Note */}
