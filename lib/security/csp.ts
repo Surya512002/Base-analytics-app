@@ -33,6 +33,10 @@ export const BASE_CONNECT_SRC_SOURCES = [
   "'self'",
   "https://mainnet.base.org",
   "https://sepolia.base.org",
+  // The browser falls back to these when mainnet.base.org throttles (lib/utils/base-rpc.ts).
+  "https://base-rpc.publicnode.com",
+  "https://base.drpc.org",
+  "https://1rpc.io",
   "https://*.alchemy.com",
   "https://api.developer.coinbase.com",
   "https://keys.coinbase.com",
