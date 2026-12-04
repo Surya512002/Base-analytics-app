@@ -22,6 +22,7 @@ import {
 } from "@/src/lib/limitOrders/orderMath";
 import type { MarketState } from "@/src/lib/limitOrders/useLimitOrders";
 import EditOrderModal from "./EditOrderModal";
+import OrderRadar from "./OrderRadar";
 import { priceText } from "@/src/lib/limitOrders/priceBasis";
 
 interface MyOrdersPanelProps {
@@ -211,6 +212,12 @@ export default function MyOrdersPanel({
           </span>
         </div>
 
+        {isOpen && !isExpired && (
+          <div className="px-2">
+            <OrderRadar kind={orderKind} trigger={order.triggerPrice} market={market} nowSec={currentTimeSec} />
+          </div>
+        )}
+
         {/* Trailing details */}
         {isTrailing && (
           <div className="text-[11px] text-[var(--ink-muted)] px-2.5 py-1.5 rounded-xl bg-purple-500/5 border border-purple-500/10 flex items-center justify-between">
@@ -340,6 +347,7 @@ export default function MyOrdersPanel({
             <div className="text-[11px] text-[var(--ink-muted)]">
               Status: {ORDER_STATUS[takeProfitLeg.status]}
             </div>
+            {isOpen && !isExpired && <OrderRadar kind="LIMIT_SELL" trigger={takeProfitLeg.triggerPrice} market={market} nowSec={currentTimeSec} />}
           </div>
 
           {/* Stop-loss leg */}
@@ -359,6 +367,7 @@ export default function MyOrdersPanel({
             <div className="text-[11px] text-[var(--ink-muted)]">
               Status: {ORDER_STATUS[stopLossLeg.status]}
             </div>
+            {isOpen && !isExpired && <OrderRadar kind="STOP_LOSS" trigger={stopLossLeg.triggerPrice} market={market} nowSec={currentTimeSec} />}
           </div>
         </div>
 
