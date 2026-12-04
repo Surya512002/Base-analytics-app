@@ -4,6 +4,7 @@ import {
   buildConnectSrcDirective,
   BASE_CONNECT_SRC_SOURCES,
 } from "@/lib/security/csp";
+import { getBaseRpcUrls } from "@/lib/utils/base-rpc";
 import fs from "fs";
 import path from "path";
 
@@ -77,6 +78,14 @@ describe("C1: CSP connect-src Security & Sanitization", () => {
     const directiveWithGarbage = buildConnectSrcDirective(garbageInputs);
     const baseDirective = `connect-src ${BASE_CONNECT_SRC_SOURCES.join(" ")}`;
     expect(directiveWithGarbage).toBe(baseDirective);
+  });
+
+  it("allows every Base RPC the browser can fall back to", () => {
+    const allowed = buildConnectSrcDirective([]).split(" ");
+    for (const url of getBaseRpcUrls()) {
+      const { origin, hostname } = new URL(url);
+      if (!hostname.endsWith(".alchemy.com")) expect(allowed).toContain(origin);
+    }
   });
 
   it("never includes server-only env variables in next.config.ts headers", () => {
