@@ -13,6 +13,7 @@ import { basketLegs, BASKETS, MIN_PER_LEG } from "@/components/stocks/basket-mat
 import { BASE_OFFICIAL_STOCKS } from "@/lib/stocks/base-verified";
 import { equalTargets, mixReturnPct } from "@/lib/stocks/portfolio-math";
 import { STOCK_DECIMALS, useBasketQuotes, useUsdcBalance } from "@/hooks/useBasketQuotes";
+import { DEFAULT_SLIPPAGE_PCT } from "@/lib/swap/price-guard";
 
 export const MAX_BUY_STOCKS = 10;
 const AMOUNTS = [10, 25, 50, 100];
@@ -35,7 +36,7 @@ export default function BasketBuyNow({ app, onConnectWallet, onRepeat }: { app: 
   const wallet = app.wallet?.address ?? null;
   const [symbols, setSymbols] = useState<string[]>(PRESETS[0]?.symbols ?? []);
   const [total, setTotal] = useState("25");
-  const [slippage, setSlippage] = useState(0.1);
+  const [slippage, setSlippage] = useState(DEFAULT_SLIPPAGE_PCT);
   const [accepted, setAccepted] = useState(false);
   const [bought, setBought] = useState(0);
   const [boughtSymbols, setBoughtSymbols] = useState<string[]>([]);

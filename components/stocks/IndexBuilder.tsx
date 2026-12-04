@@ -31,6 +31,7 @@ import {
   targetsKey,
   type IndexIssue,
 } from "@/lib/stocks/index-builder";
+import { DEFAULT_SLIPPAGE_PCT } from "@/lib/swap/price-guard";
 
 const STOCKS = new Map(BASE_OFFICIAL_STOCKS.map((s) => [s.symbol, s]));
 const BY_ADDRESS = new Map(BASE_OFFICIAL_STOCKS.map((s) => [s.address.toLowerCase(), s.symbol]));
@@ -78,7 +79,7 @@ export default function IndexBuilder({ app, onConnectWallet }: { app: WalletAppS
   const [maxPct, setMaxPct] = useState(String(DEFAULT_INDEX_RULES.maxPct));
   const [cashPct, setCashPct] = useState(String(DEFAULT_INDEX_RULES.cashPct));
   const [total, setTotal] = useState("100");
-  const [slippage, setSlippage] = useState(0.1);
+  const [slippage, setSlippage] = useState(DEFAULT_SLIPPAGE_PCT);
   const [accepted, setAccepted] = useState(false);
   const [reviewing, setReviewing] = useState(false);
   const [done, setDone] = useState<"bought" | "saved" | null>(null);
