@@ -63,6 +63,9 @@ import { DEFAULT_SLIPPAGE_PCT, floorFor, rememberQuote, type ShownQuote } from "
 import { ROUTE_OPTIONS } from "@/components/swap/RouterPanel";
 import { QUICK_USD_AMOUNTS, USDC_PAY, isListedStock, stockTradeLabel } from "@/lib/swap/quick-trade";
 import SellBackNotice from "@/components/swap/SellBackNotice";
+import { USDC_BASE } from "@/lib/launchpad/tokens-base";
+import { useCostBasis } from "@/hooks/useCostBasis";
+import { SaleCost } from "@/components/stocks/CostNotes";
 import TradeSummary, { type FinishedTrade } from "@/components/swap/TradeSummary";
 import { readReceived } from "@/lib/swap/after-trade";
 import { useBuySellBack } from "@/hooks/useBuySellBack";
@@ -73,6 +76,7 @@ const SLIPPAGE_PRESETS = ["0.1", "0.5", "1", "3"];
 const QUICK_ETH_AMOUNTS = ["0.01", "0.05", "0.1", "0.5"];
 const MAX_ETH_FRACTION = 0.97;
 const MAX_TOKEN_FRACTION = 0.995;
+const USDC_PAY_ADDRESS = USDC_BASE.toLowerCase();
 const DOLLAR_PEGGED = new Set(["USDC", "USDT", "DAI", "USDBC", "USDbC", "USDS", "USDE"]);
 const QUOTE_REFRESH_INTERVAL_SEC = 15;
 
@@ -593,6 +597,10 @@ export default function DexSwapCard({
   const sellBack = useBuySellBack({ buyKey: stockBuyKey, quotedKey, token: route?.pageToken.address ?? "", decimals: pageDecimals, units: quoteOutUnits });
   const spentUsd = fromUsd != null && payAmountNum > 0 ? payAmountNum * fromUsd : null;
   const sellBackLoss = sellBackLossPct(spentUsd, sellBack.backUsd);
+  // Selling a stock for dollars: what this quote returns against what those tokens cost.
+  const sellingForUsd = route?.direction === "sell" && isListedStock(from) && to?.kind === "token" && to.address.toLowerCase() === USDC_PAY_ADDRESS;
+  const cost = useCostBasis(sellingForUsd && !guestMode ? wallet?.address : null, balanceTick);
+  const saleQuoted = sellingForUsd && hasLiquidity === true && quotedKey === [route.pageToken.address, route.payAsset, route.payToken, quoteAmount, dex].join("|");
   const needsThinAccept = Boolean(stockBuyKey) && thinLevel(sellBackLoss) === "very-thin" && !acceptThin;
 
   const insufficientBalance =
@@ -1375,6 +1383,10 @@ export default function DexSwapCard({
 
         {stockBuyKey && quoteOut && (
           <SellBackNotice checking={sellBack.checking} spentUsd={spentUsd} backUsd={sellBack.backUsd} lossPct={sellBackLoss} accepted={acceptThin} onAccept={setAcceptThin} />
+        )}
+
+        {saleQuoted && route && (
+          <SaleCost cost={cost} token={route.pageToken.address} symbol={route.pageToken.symbol} sellQty={payAmountNum} receiveUsd={quoteOutUnits} />
         )}
 
         {/* Real-time Price Impact Safety Layer (Warn on 5-15%, Block / Require Confirmation on >15%) */}

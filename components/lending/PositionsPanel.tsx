@@ -63,10 +63,9 @@ export default function PositionsPanel({
     (acc, p) => acc + p.borrowedUsd * (p.apr || 0),
     0
   );
-  const netApy =
-    totalSuppliedUsd > 0
-      ? (weightedSupplyApy - weightedBorrowApr) / Math.max(1, netUsd)
-      : 0;
+  // A loan whose rate couldn't be read would make the net look better than it is, so show a dash.
+  const rateMissing = positions.some((p) => p.borrowedUsd > 0 && !p.apr);
+  const netApy = rateMissing ? null : totalSuppliedUsd > 0 ? (weightedSupplyApy - weightedBorrowApr) / Math.max(1, netUsd) : 0;
 
   // Aggregate health factor only when debt exists
   let overallHealthFactor: number | null = null;
@@ -401,8 +400,8 @@ export default function PositionsPanel({
 
         <div className="pop p-3 rounded-xl bg-[var(--surface-2)] border border-[var(--border-subtle)]">
           <span className="text-[11px] text-[var(--ink-muted)]">Net APY</span>
-          <p className="text-sm font-mono font-black text-emerald-600 dark:text-emerald-400 mt-0.5">
-            {netApy > 0 ? `+${netApy.toFixed(2)}%` : `${netApy.toFixed(2)}%`}
+          <p className={`text-sm font-mono font-black mt-0.5 ${netApy == null ? "text-[var(--ink)]" : netApy < 0 ? "text-red-500" : "text-emerald-600 dark:text-emerald-400"}`}>
+            {netApy == null ? "—" : netApy > 0 ? `+${netApy.toFixed(2)}%` : `${netApy.toFixed(2)}%`}
           </p>
         </div>
 
@@ -412,6 +411,8 @@ export default function PositionsPanel({
             {positions.length} Positions
           </p>
         </div>
+      </div>
+
       {/* 4. Real On-chain Positions Rows */}
       <div className="space-y-2">
           <div className="flex items-center justify-between text-xs font-bold text-[var(--ink-muted)] px-1">
@@ -469,12 +470,18 @@ export default function PositionsPanel({
                       </span>
                     )}
 
-                    <span>
-                      Rate:{" "}
-                      <strong className="text-emerald-600 dark:text-emerald-400">
-                        {pos.apy.toFixed(2)}% APY
-                      </strong>
-                    </span>
+                    {pos.borrowedUsd > 0 ? (
+                      <span>
+                        Loan rate: <strong className="text-[var(--ink)]">{pos.apr ? `${pos.apr.toFixed(2)}% a year` : "—"}</strong>
+                      </span>
+                    ) : (
+                      <span>
+                        Rate:{" "}
+                        <strong className="text-emerald-600 dark:text-emerald-400">
+                          {pos.apy.toFixed(2)}% APY
+                        </strong>
+                      </span>
+                    )}
 
                     {pos.borrowedUsd > 0 && pos.healthFactor !== null && (
                       <span>
@@ -550,7 +557,6 @@ export default function PositionsPanel({
             ))}
           </div>
         </div>
-      </div>
     </div>
   );
 }

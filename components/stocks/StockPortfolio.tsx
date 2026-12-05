@@ -5,6 +5,9 @@ import Link from "next/link";
 import { Loader2, PieChart, Plus, RefreshCw, Scale, Trash2, TrendingUp, Wallet } from "lucide-react";
 import { useWalletHoldings } from "@/hooks/useWalletHoldings";
 import ShareCount from "@/components/stocks/ShareCount";
+import { HoldingCost } from "@/components/stocks/CostNotes";
+import { useCostBasis } from "@/hooks/useCostBasis";
+import WaitingRewards from "@/components/stocks/WaitingRewards";
 import IndexBorrowCard from "@/components/stocks/IndexBorrowCard";
 import { useIndexBorrow } from "@/hooks/useIndexBorrow";
 import { formatUnits } from "viem";
@@ -102,7 +105,10 @@ export default function StockPortfolio({
   const rowBySymbol = useMemo(() => new Map(rows.map((r) => [r.symbol, r])), [rows]);
 
   const borrow = useIndexBorrow(walletAddress);
+  const [costVersion, setCostVersion] = useState(0);
+  const cost = useCostBasis(walletAddress, costVersion);
   const refreshAll = () => {
+    setCostVersion((v) => v + 1);
     void holdings.refresh?.();
     void borrow.refresh();
   };
@@ -299,6 +305,8 @@ export default function StockPortfolio({
         </button>
       </div>
 
+      {walletAddress && <WaitingRewards wallet={walletAddress} version={costVersion} />}
+
       {held.length === 0 ? (
         <div className="rounded-2xl border border-dashed border-[var(--border-subtle)] p-6 text-center text-xs text-[var(--ink-muted)]">
           Buy a stock or a basket first, then come back to set your mix.
@@ -322,6 +330,7 @@ export default function StockPortfolio({
                     <span className="block text-[11px] text-[var(--ink-muted)]">{usd(a.valueUsd)}</span>
                     {h.lockedTokens > 0 && <span className="block text-[11px] font-bold text-[var(--brand-text)]">{h.balance > 0 ? "Partly locked" : "Locked"}</span>}
                     <ShareCount token={h.address} tokens={h.balance + h.lockedTokens} className="block text-[11px] text-[var(--ink-muted)]" />
+                    <HoldingCost cost={cost} token={h.address} qty={h.balance + h.lockedTokens} priceUsd={h.price} />
                     {returns[a.symbol]?.[30] != null && (
                       <span className={`block text-[11px] font-bold ${(returns[a.symbol]![30] as number) >= 0 ? "text-emerald-600 dark:text-emerald-300" : "text-red-500"}`}>30d {signedPct(returns[a.symbol]![30] as number)}</span>
                     )}
