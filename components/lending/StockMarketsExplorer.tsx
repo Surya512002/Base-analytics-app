@@ -211,7 +211,7 @@ export default function StockMarketsExplorer({
           {
             label: "Top lending APY",
             value: pct(stats.earn?.supplyApy),
-            note: stats.earn ? `${(stats.earn.collateralAsset ?? stats.earn.supplyAsset).symbol} · ${stats.earn.venue}` : "No plain lending market now",
+            note: stats.earn ? `${(stats.earn.collateralAsset ?? stats.earn.supplyAsset).symbol} · ${stats.earn.venue}${stats.earn.rewardsOnly ? " rewards, can end" : ""}` : "No plain lending market now",
             icon: Coins,
             color: "#10B981",
           },
@@ -637,7 +637,7 @@ function MarketRow({
   return (
     <li className="flex flex-col gap-2 rounded-xl border border-[var(--border-subtle)] p-2.5 sm:flex-row sm:flex-wrap sm:items-center">
       <div className="flex min-w-0 flex-1 items-center gap-2">
-        <span className={`shrink-0 rounded-full px-1.5 py-0.5 text-[11px] font-black uppercase ${KIND_STYLE[m.kind]}`}>{KIND_LABEL[m.kind]}</span>
+        <span className={`shrink-0 rounded-full px-1.5 py-0.5 text-[11px] font-black uppercase ${KIND_STYLE[m.kind]}`}>{m.rewardsOnly ? "Rewards" : KIND_LABEL[m.kind]}</span>
         <span className="min-w-0">
           <span className="block truncate text-xs font-bold text-[var(--ink)]">
             {m.venue} · {m.kind === "borrow" ? `${m.collateralAsset?.symbol} → USDC` : m.supplyAsset.symbol}

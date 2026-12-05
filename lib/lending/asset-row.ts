@@ -22,6 +22,8 @@ export interface AssetMarketRow {
   /** Plain lending only (no liquidity-pool vaults), for headline figures. 0 when there is none. */
   bestLendApy?: number;
   bestLendProtocol?: string;
+  /** True when that rate is only a reward campaign, which can end. */
+  bestLendRewards?: boolean;
   supplyKindChip?: string;
   bestBorrowApr: number | null;
   bestBorrowProtocol: string | null;
