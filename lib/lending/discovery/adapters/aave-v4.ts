@@ -73,6 +73,7 @@ export const aaveV4Adapter: DiscoveryAdapter = {
         collateralAsset: undefined,
         borrowAsset: undefined,
         supplyApy: Number(reward.toFixed(2)),
+        rewardsOnly: true,
         borrowApr: undefined,
         maxLtv: 0,
         liquidityUsd: 0,

@@ -5,7 +5,7 @@ import type { NormalizedMarket, DiscoveryProtocol } from "@/lib/lending/discover
 import { MIN_TVL_USD } from "@/lib/lending/constants";
 
 export type MarketRole = "lend" | "borrow" | "lp_vault";
-export type KindChip = "Lend" | "Borrow" | "LP Vault" | "DEX LP" | "Pendle PT/YT" | "Strategy";
+export type KindChip = "Lend" | "Rewards" | "Borrow" | "LP Vault" | "DEX LP" | "Pendle PT/YT" | "Strategy";
 
 export interface ClassifiedMarketOption {
   id: string;
@@ -141,6 +141,10 @@ export function classifyMarketForStock(
     if (m.note) {
       riskNote = m.note;
       riskNotes.splice(0, riskNotes.length, m.note);
+    }
+    if (m.rewardsOnly) {
+      roleLabel = "Rewards for supplying";
+      kindChip = "Rewards";
     }
   } else {
     role = "lp_vault";

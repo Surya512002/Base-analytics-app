@@ -245,6 +245,14 @@ describe("Lend & Stake Pipeline Consistency (Phase 1)", () => {
     expect(detailComparison.bestSupplyOption?.protocolName).toBe("Aerodrome Finance");
   });
 
+  it("calls a reward-only supply market Rewards, not Lend", async () => {
+    const spcx = getBaseStockBySymbol("SPCXc")!;
+    const plain = deriveStockMarketOptions(spcx, mockMarkets).bestLendOption!;
+    const paidByCampaign = mockMarkets.map((m) => (m.marketId === plain.marketId ? { ...m, rewardsOnly: true } : m));
+    const option = deriveStockMarketOptions(spcx, paidByCampaign).bestLendOption!;
+    expect(option).toMatchObject({ kindChip: "Rewards", roleLabel: "Rewards for supplying", supplyApy: plain.supplyApy });
+  });
+
   it("distinguishes pure stock lending from collateral-only borrowing for SPCXc", async () => {
     const spcxStock = getBaseStockBySymbol("SPCXc");
     expect(spcxStock).toBeDefined();

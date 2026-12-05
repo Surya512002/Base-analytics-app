@@ -292,6 +292,7 @@ export default function LendingHub({
       const supplyKindChip = summary.bestOverallYieldOption?.kindChip;
       const bestLendApy = summary.bestLendOption?.supplyApy ?? 0;
       const bestLendProtocol = summary.bestLendOption?.protocolLabel ?? "";
+      const bestLendRewards = summary.bestLendOption?.rawMarket.rewardsOnly;
 
       const bestBorrowApr = summary.bestBorrowOption?.borrowApr ?? null;
       const bestBorrowProtocol = summary.bestBorrowOption?.protocolLabel ?? null;
@@ -354,6 +355,7 @@ export default function LendingHub({
         bestSupplyApy,
         bestLendApy,
         bestLendProtocol,
+        bestLendRewards,
         bestSupplyProtocol,
         supplyKindChip,
         bestBorrowApr,
