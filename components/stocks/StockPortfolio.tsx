@@ -8,6 +8,8 @@ import ShareCount from "@/components/stocks/ShareCount";
 import { HoldingCost } from "@/components/stocks/CostNotes";
 import { useCostBasis } from "@/hooks/useCostBasis";
 import WaitingRewards from "@/components/stocks/WaitingRewards";
+import TradeHistory from "@/components/stocks/TradeHistory";
+import IdleUsdc from "@/components/stocks/IdleUsdc";
 import IndexBorrowCard from "@/components/stocks/IndexBorrowCard";
 import { useIndexBorrow } from "@/hooks/useIndexBorrow";
 import { formatUnits } from "viem";
@@ -307,6 +309,8 @@ export default function StockPortfolio({
 
       {walletAddress && <WaitingRewards wallet={walletAddress} version={costVersion} />}
 
+      <IdleUsdc walletAddress={walletAddress} connType={connType} version={costVersion} />
+
       {held.length === 0 ? (
         <div className="rounded-2xl border border-dashed border-[var(--border-subtle)] p-6 text-center text-xs text-[var(--ink-muted)]">
           Buy a stock or a basket first, then come back to set your mix.
@@ -597,6 +601,7 @@ export default function StockPortfolio({
       )}
 
       <IndexBorrowCard walletAddress={walletAddress} connType={connType} preferred={targets ? Object.keys(targets) : null} borrow={borrow} />
+      <TradeHistory cost={cost} />
     </section>
   );
 }
