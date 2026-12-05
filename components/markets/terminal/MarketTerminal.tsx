@@ -11,6 +11,10 @@ import type { WalletAppState } from "@/hooks/useWalletApp";
 import { USDC_BASE } from "@/lib/launchpad/tokens-base";
 import { resolveSwapToken } from "@/lib/swap/token-metadata";
 import { mostTradedItems, topGainers, topLosers, type MarketItem } from "@/lib/markets/board";
+import { useStockReferences } from "@/hooks/useStockReferences";
+import { WIDE_GAP_PCT, gapText, referenceGap, type Reference } from "@/lib/markets/reference-gap";
+import { ageText } from "@/lib/stocks/chainlink-reference";
+import { getEquityMarketStatus } from "@/lib/stocks/nav-tracker";
 import { Change, Logo, compactUsd, frame, priceText } from "./MarketBits";
 
 const USDC: SwapCounter = { kind: "token", address: USDC_BASE, symbol: "USDC", name: "USD Coin", decimals: 6, isVerified: true, isUnverified: false };
@@ -48,7 +52,26 @@ function filterItems(items: MarketItem[], filter: Filter, query: string, watchli
   return q ? base.filter((x) => x.symbol.toLowerCase().includes(q) || x.name.toLowerCase().includes(q) || x.address.toLowerCase() === q) : base;
 }
 
-function PriceChart({ item }: { item: MarketItem }) {
+const gapTone = (pct: number) => (Math.abs(pct) >= WIDE_GAP_PCT ? "font-bold text-amber-700 dark:text-amber-300" : "text-[var(--ink-muted)]");
+
+/** Whether the real stock market is open, and how this on-chain price compares with the stock's own. */
+function StockReference({ item, reference }: { item: MarketItem; reference: Reference | undefined }) {
+  const gap = referenceGap(item.priceUsd, reference);
+  return (
+    <p className="mt-2 rounded-2xl bg-[var(--surface-2)] px-3 py-2 text-[13px] text-[var(--ink-muted)]">
+      <b className="text-[var(--ink)]">US stocks: {getEquityMarketStatus().statusText}.</b>{" "}
+      {gap == null || !reference ? (
+        "Stock price to compare with: —"
+      ) : (
+        <span className={gapTone(gap)}>
+          Price here is {gapText(gap)} the Chainlink stock price of {priceText(reference.price)}, updated {ageText(reference.updatedAt)}.
+        </span>
+      )}
+    </p>
+  );
+}
+
+function PriceChart({ item, reference }: { item: MarketItem; reference: Reference | undefined }) {
   const [tf, setTf] = useState<(typeof TIMEFRAMES)[number]>("1h");
   const [data, setData] = useState<{ key: string; candles: Candle[]; note: string | null }>({ key: "", candles: [], note: null });
   const key = `${item.address}-${tf}`;
@@ -103,6 +126,7 @@ function PriceChart({ item }: { item: MarketItem }) {
           <b className="block text-sm tabular-nums text-[var(--ink)]">{compactUsd(item.volume24h)}</b>
         </p>
       </div>
+      {item.kind === "stock" && <StockReference item={item} reference={reference} />}
       <div role="group" aria-label="Time per candle" className="flex gap-1.5 py-2.5">
         {TIMEFRAMES.map((t) => (
           <button key={t} type="button" aria-pressed={tf === t} onClick={() => setTf(t)} className={chip(tf === t)}>
@@ -153,6 +177,7 @@ export default function MarketTerminal({
   const [query, setQuery] = useState("");
   const [side, setSide] = useState<"buy" | "sell">("buy");
   const rows = useMemo(() => filterItems(items, filter, query, watchlist), [items, filter, query, watchlist]);
+  const references = useStockReferences();
 
   // Name and decimals come from the token itself, as on the Swap screen, never from a price feed.
   const address = selected?.address ?? null;
@@ -198,6 +223,7 @@ export default function MarketTerminal({
           {rows.map((x) => {
             const on = selected?.address === x.address;
             const watched = watchlist.includes(x.address.toLowerCase());
+            const gap = x.kind === "stock" ? referenceGap(x.priceUsd, references[x.address.toLowerCase()]) : null;
             return (
               <li key={x.address} className={`flex items-center rounded-2xl ${on ? "bg-[var(--brand-soft)]" : "hover:bg-[var(--surface-2)]"}`}>
                 <button
@@ -218,6 +244,11 @@ export default function MarketTerminal({
                   <span className="text-right tabular-nums">
                     <span className="block text-sm font-bold text-[var(--ink)]">{priceText(x.priceUsd)}</span>
                     <Change value={x.change24h} className="block text-[13px]" />
+                    {gap != null && (
+                      <span className={`block text-[11px] ${gapTone(gap)}`} title="This price against the Chainlink stock price">
+                        {Math.abs(gap) < 0.05 ? "at ref" : `${gap > 0 ? "+" : "−"}${Math.abs(gap).toFixed(1)}% vs ref`}
+                      </span>
+                    )}
                   </span>
                 </button>
               </li>
@@ -228,7 +259,7 @@ export default function MarketTerminal({
 
       <div className="order-1 min-w-0 lg:order-none">
         {selected ? (
-          <PriceChart item={selected} />
+          <PriceChart item={selected} reference={references[selected.address.toLowerCase()]} />
         ) : (
           <p role="status" className={`${frame} grid h-[460px] place-items-center text-[13px] text-[var(--ink-muted)]`}>
             {loading ? "Loading markets…" : "Markets are not available right now."}

@@ -1,6 +1,6 @@
 import { parseAbi } from "viem";
 import { TOKENIZED_STOCKS_REGISTRY } from "@/lib/stocks/tokenized-stocks-registry";
-import { createBasePublicClient } from "@/lib/utils/base-rpc";
+import { createBasePublicClient, createBatchedBaseReadClient } from "@/lib/utils/base-rpc";
 
 const FEED_ABI = parseAbi(["function latestRoundData() view returns (uint80, int256, uint256, uint256, uint80)"]);
 
@@ -19,6 +19,25 @@ export async function readChainlinkReference(stockAddress: string): Promise<{ pr
   } catch {
     return null;
   }
+}
+
+/** All feeds read together; a feed that fails is left out. Throws when none could be read. */
+export async function readChainlinkReferences(): Promise<Record<string, { price: number; updatedAt: number }>> {
+  const client = createBatchedBaseReadClient();
+  const feeds = TOKENIZED_STOCKS_REGISTRY.filter((s) => s.priceFeed.type === "chainlink" && s.priceFeed.address);
+  const read = await Promise.all(
+    feeds.map(async (s) => {
+      try {
+        const [, answer, , updatedAt] = await client.readContract({ address: s.priceFeed.address!, abi: FEED_ABI, functionName: "latestRoundData" });
+        return answer > 0n ? ([s.address.toLowerCase(), { price: Number(answer) / 1e8, updatedAt: Number(updatedAt) }] as const) : null;
+      } catch {
+        return null;
+      }
+    })
+  );
+  const found = read.filter((r) => r !== null);
+  if (found.length === 0) throw new Error("no reference price could be read");
+  return Object.fromEntries(found);
 }
 
 export function ageText(updatedAtSec: number, nowSec = Math.floor(Date.now() / 1000)): string {
