@@ -15,6 +15,7 @@ import { useSellBack } from "@/hooks/useSellBack";
 import { THIN_BADGE, sellBackLabel, thinLevel } from "@/lib/stocks/sell-back";
 import TokenLogo from "@/components/ui/TokenLogo";
 import { knownCategories } from "@/lib/stocks/tokenized-stocks-registry";
+import { STOCK_SORT_LABEL, sortStocks, volume24h, type StockSort } from "@/lib/markets/stock-sort";
 
 interface StockMarketsTableProps {
   stocks: StockMarketItem[];
@@ -25,7 +26,8 @@ interface StockMarketsTableProps {
   className?: string;
 }
 
-type SortColumn = "price" | "change" | "liquidity" | "impact" | "collateral";
+/** Rows shown before "Show all", so a phone page isn't a mile long. */
+const FIRST_ROWS = 8;
 
 function formatUsdDisplay(val: number | null | undefined): string {
   if (val == null || isNaN(val) || val <= 0) return "—";
@@ -45,8 +47,9 @@ export default function StockMarketsTable({
 }: StockMarketsTableProps) {
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedCategory, setSelectedCategory] = useState<string>("all");
-  const [sortCol, setSortCol] = useState<SortColumn>("liquidity");
+  const [sortCol, setSortCol] = useState<StockSort>("liquidity");
   const [sortDir, setSortDir] = useState<"asc" | "desc">("desc");
+  const [showAll, setShowAll] = useState(false);
 
   const losses = useSellBack(stocks.map((s) => s.address));
   const lossOf = (address: string): number | undefined => losses[address.toLowerCase()];
@@ -55,15 +58,25 @@ export default function StockMarketsTable({
     return ["all", ...knownCategories(stocks.map((s) => s.category.toLowerCase()))];
   }, [stocks]);
 
-  const handleSort = (col: SortColumn) => {
-    if (sortCol === col) {
-      setSortDir((prev) => (prev === "asc" ? "desc" : "asc"));
-    } else {
-      setSortCol(col);
-      // For impact, lower is better so default to asc, for others default desc
-      setSortDir(col === "impact" ? "asc" : "desc");
-    }
+  // For sell-back cost lower is better, so it starts ascending; the rest start with the largest.
+  const sortBy = (col: StockSort) => {
+    setSortCol(col);
+    setSortDir(col === "impact" ? "asc" : "desc");
   };
+  const handleSort = (col: StockSort) => {
+    if (sortCol === col) setSortDir((prev) => (prev === "asc" ? "desc" : "asc"));
+    else sortBy(col);
+  };
+
+  const sortHeader = (col: StockSort, label: string, info?: string) => (
+    <th aria-sort={sortCol === col ? (sortDir === "asc" ? "ascending" : "descending") : "none"} className="py-3 px-2 text-right">
+      <button type="button" onClick={() => handleSort(col)} title={info} className="inline-flex cursor-pointer items-center justify-end gap-1 uppercase hover:text-[var(--ink)]">
+        <span>{label}</span>
+        {info && <Info size={11} aria-hidden />}
+        {sortCol === col ? (sortDir === "asc" ? <ChevronUp size={12} /> : <ChevronDown size={12} />) : <ArrowUpDown size={11} className="opacity-40" />}
+      </button>
+    </th>
+  );
 
   const filteredStocks = useMemo(() => {
     let list = [...stocks];
@@ -83,34 +96,10 @@ export default function StockMarketsTable({
       list = list.filter((s) => s.category.toLowerCase() === selectedCategory);
     }
 
-    list.sort((a, b) => {
-      let valA: number = 0;
-      let valB: number = 0;
-
-      if (sortCol === "price") {
-        valA = a.price;
-        valB = b.price;
-      } else if (sortCol === "change") {
-        valA = a.change24h;
-        valB = b.change24h;
-      } else if (sortCol === "liquidity") {
-        valA = a.tradingLiquidity;
-        valB = b.tradingLiquidity;
-      } else if (sortCol === "impact") {
-        // Unread stocks stay at the bottom whichever way the column is sorted.
-        const unread = sortDir === "asc" ? Infinity : -1;
-        valA = losses[a.address.toLowerCase()] ?? unread;
-        valB = losses[b.address.toLowerCase()] ?? unread;
-      } else if (sortCol === "collateral") {
-        valA = a.usedAsCollateral ?? 0;
-        valB = b.usedAsCollateral ?? 0;
-      }
-
-      return sortDir === "asc" ? valA - valB : valB - valA;
-    });
-
-    return list;
+    return sortStocks(list, sortCol, sortDir, (address) => losses[address.toLowerCase()]);
   }, [stocks, searchQuery, selectedCategory, sortCol, sortDir, losses]);
+
+  const shownStocks = showAll || searchQuery.trim() ? filteredStocks : filteredStocks.slice(0, FIRST_ROWS);
 
   return (
     <div
@@ -170,81 +159,17 @@ export default function StockMarketsTable({
             <tr className="border-b border-[var(--border-subtle)] text-[11px] font-bold text-[var(--ink-muted)] uppercase tracking-wider">
               <th className="py-3 px-3 w-8"></th>
               <th className="py-3 px-3">Stock</th>
-              <th
-                onClick={() => handleSort("price")}
-                className="py-3 px-3 text-right cursor-pointer hover:text-[var(--ink)] transition select-none"
-              >
-                <div className="flex items-center justify-end gap-1">
-                  <span>Token Price</span>
-                  {sortCol === "price" ? (
-                    sortDir === "asc" ? <ChevronUp size={12} /> : <ChevronDown size={12} />
-                  ) : (
-                    <ArrowUpDown size={11} className="opacity-40" />
-                  )}
-                </div>
-              </th>
-              <th
-                onClick={() => handleSort("liquidity")}
-                className="py-3 px-3 text-right cursor-pointer hover:text-[var(--ink)] transition select-none"
-              >
-                <div className="flex items-center justify-end gap-1">
-                  <span>Trading Liquidity</span>
-                  <div
-                    className="cursor-help"
-                    title="Estimated pool depth available in primary DEX paired pools (USDC)."
-                  >
-                    <Info size={11} className="text-[var(--ink-muted)]" />
-                  </div>
-                  {sortCol === "liquidity" ? (
-                    sortDir === "asc" ? <ChevronUp size={12} /> : <ChevronDown size={12} />
-                  ) : (
-                    <ArrowUpDown size={11} className="opacity-40" />
-                  )}
-                </div>
-              </th>
-              <th
-                onClick={() => handleSort("impact")}
-                className="py-3 px-3 text-right cursor-pointer hover:text-[var(--ink)] transition select-none"
-              >
-                <div className="flex items-center justify-end gap-1">
-                  <span>$20 sell-back cost</span>
-                  <div
-                    className="cursor-help"
-                    title="What you lose buying $20 and selling it straight back, app fee included, from live pools."
-                  >
-                    <Info size={11} className="text-[var(--ink-muted)]" />
-                  </div>
-                  {sortCol === "impact" ? (
-                    sortDir === "asc" ? <ChevronUp size={12} /> : <ChevronDown size={12} />
-                  ) : (
-                    <ArrowUpDown size={11} className="opacity-40" />
-                  )}
-                </div>
-              </th>
-              <th
-                onClick={() => handleSort("collateral")}
-                className="py-3 px-3 text-right cursor-pointer hover:text-[var(--ink)] transition select-none"
-              >
-                <div className="flex items-center justify-end gap-1">
-                  <span>Used as Collateral</span>
-                  <div
-                    className="cursor-help"
-                    title="Total USD value supplied as collateral in lending markets."
-                  >
-                    <Info size={11} className="text-[var(--ink-muted)]" />
-                  </div>
-                  {sortCol === "collateral" ? (
-                    sortDir === "asc" ? <ChevronUp size={12} /> : <ChevronDown size={12} />
-                  ) : (
-                    <ArrowUpDown size={11} className="opacity-40" />
-                  )}
-                </div>
-              </th>
+              {sortHeader("price", "Price")}
+              {sortHeader("change", "24h")}
+              {sortHeader("volume", "24h volume", "Traded in the last 24 hours across the stock's pools on Base.")}
+              {sortHeader("liquidity", "Liquidity", "Estimated depth of the stock's main pools on Base.")}
+              {sortHeader("impact", "$20 sell-back", "What you lose buying $20 and selling it straight back, app fee included, from live pools.")}
+              {sortHeader("collateral", "Collateral", "Total value supplied as collateral in lending markets.")}
               <th className="py-3 px-3 text-right w-24">Action</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-[var(--border-subtle)] text-xs">
-            {filteredStocks.map((stock) => {
+            {shownStocks.map((stock) => {
               const isWatched = watchlist.includes(stock.address.toLowerCase());
 
               return (
@@ -291,23 +216,17 @@ export default function StockMarketsTable({
                     </div>
                   </td>
 
-                  {/* Price + 24h Change */}
-                  <td className="py-3.5 px-3 text-right">
-                    <div className="flex flex-col items-end">
-                      <span className="font-bold text-[var(--ink)] tabular-nums">
-                        ${stock.price.toFixed(2)}
-                      </span>
-                      <span
-                        className={`text-[11px] font-bold tabular-nums flex items-center gap-0.5 ${
-                          stock.change24h >= 0
-                            ? "text-emerald-600 dark:text-emerald-400"
-                            : "text-rose-600 dark:text-rose-400"
-                        }`}
-                      >
-                        {stock.change24h >= 0 ? "+" : ""}
-                        {stock.change24h.toFixed(2)}%
-                      </span>
-                    </div>
+                  <td className="py-3.5 px-2 text-right">
+                    <span className="font-bold text-[var(--ink)] tabular-nums">${stock.price.toFixed(2)}</span>
+                  </td>
+                  <td className="py-3.5 px-2 text-right">
+                    <span className={`font-bold tabular-nums ${stock.change24h >= 0 ? "text-emerald-600 dark:text-emerald-400" : "text-rose-600 dark:text-rose-400"}`}>
+                      {stock.change24h >= 0 ? "+" : ""}
+                      {stock.change24h.toFixed(2)}%
+                    </span>
+                  </td>
+                  <td className="py-3.5 px-2 text-right">
+                    <span className="font-semibold text-[var(--ink)] tabular-nums">{formatUsdDisplay(volume24h(stock))}</span>
                   </td>
 
                   {/* Trading Liquidity */}
@@ -344,100 +263,71 @@ export default function StockMarketsTable({
         </table>
       </div>
 
-      {/* MOBILE VIEW (< 768px): Cards Layout (Zero Horizontal Overflow) */}
-      <div className="md:hidden space-y-3">
-        {filteredStocks.map((stock) => {
+      {/* Phone: one compact card per stock, sorted from the menu above it */}
+      <div className="md:hidden space-y-2">
+        <div className="flex items-center gap-2">
+          <label className="flex min-w-0 flex-1 items-center gap-2 text-xs text-[var(--ink-muted)]">
+            Sort by
+            <select value={sortCol} onChange={(e) => sortBy(e.target.value as StockSort)} className="min-h-11 min-w-0 flex-1 rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-2)] px-2 text-sm font-bold text-[var(--ink)]">
+              {Object.entries(STOCK_SORT_LABEL).map(([value, label]) => (
+                <option key={value} value={value}>{label}</option>
+              ))}
+            </select>
+          </label>
+          <button type="button" onClick={() => handleSort(sortCol)} aria-label={sortDir === "asc" ? "Smallest first. Show largest first" : "Largest first. Show smallest first"} className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-[var(--border-subtle)] text-[var(--ink)]">
+            {sortDir === "asc" ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
+          </button>
+        </div>
+
+        {shownStocks.map((stock) => {
           const isWatched = watchlist.includes(stock.address.toLowerCase());
 
           return (
-            <div
-              key={stock.address}
-              onClick={() => onSelectStock?.(stock)}
-              className="p-4 rounded-2xl bg-[var(--surface-2)]/60 border border-[var(--border-subtle)] space-y-3 cursor-pointer active:scale-[0.98] transition"
-            >
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-2.5 min-w-0">
-                  <TokenLogo address={stock.address} symbol={stock.symbol} size={36} />
-                  <div className="min-w-0">
-                    <div className="flex items-center gap-1.5">
-                      <span className="font-bold text-sm text-[var(--ink)]">{stock.symbol}</span>
-                      <span className="text-[11px] text-[var(--ink-muted)]">
-                        · {stock.underlyingTicker}
-                      </span>
-                    </div>
-                    <p className="text-xs text-[var(--ink-muted)] truncate max-w-[160px]">
-                      {stock.name}
-                    </p>
-                  </div>
+            <div key={stock.address} onClick={() => onSelectStock?.(stock)} className="cursor-pointer space-y-2 rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-2)]/60 p-3">
+              <div className="flex items-center gap-2">
+                <TokenLogo address={stock.address} symbol={stock.symbol} size={32} />
+                <div className="min-w-0 flex-1">
+                  <span className="block text-sm font-bold text-[var(--ink)]">{stock.symbol}</span>
+                  <span className="block truncate text-[11px] text-[var(--ink-muted)]">{stock.name}</span>
                 </div>
-
-                <div className="flex items-center gap-2">
-                  <button
-                    type="button"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      onToggleWatchlist?.(stock.address);
-                    }}
-                    className="p-2 min-h-[44px] min-w-[44px] flex items-center justify-center text-[var(--ink-muted)] hover:text-amber-500"
-                    aria-label="Toggle watchlist"
-                  >
-                    <Star
-                      size={16}
-                      className={isWatched ? "fill-amber-400 text-amber-500" : ""}
-                    />
-                  </button>
-
-                  <div className="text-right">
-                    <div className="text-sm font-black text-[var(--ink)] tabular-nums">
-                      ${stock.price.toFixed(2)}
-                    </div>
-                    <span
-                      className={`text-[11px] font-bold tabular-nums ${
-                        stock.change24h >= 0 ? "text-emerald-500" : "text-rose-500"
-                      }`}
-                    >
-                      {stock.change24h >= 0 ? "+" : ""}
-                      {stock.change24h.toFixed(2)}%
-                    </span>
-                  </div>
+                <div className="text-right tabular-nums">
+                  <span className="block text-sm font-black text-[var(--ink)]">${stock.price.toFixed(2)}</span>
+                  <span className={`block text-[11px] font-bold ${stock.change24h >= 0 ? "text-emerald-600 dark:text-emerald-400" : "text-rose-600 dark:text-rose-400"}`}>
+                    {stock.change24h >= 0 ? "+" : ""}
+                    {stock.change24h.toFixed(2)}%
+                  </span>
                 </div>
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    onToggleWatchlist?.(stock.address);
+                  }}
+                  className="flex h-11 w-9 shrink-0 items-center justify-center text-[var(--ink-muted)]"
+                  aria-label="Toggle watchlist"
+                >
+                  <Star size={16} className={isWatched ? "fill-amber-400 text-amber-500" : ""} />
+                </button>
               </div>
-
-              {/* Mobile Stats Row */}
-              <div className="grid grid-cols-3 gap-2 pt-2 border-t border-[var(--border-subtle)] text-[11px]">
-                <div>
-                  <span className="text-[11px] text-[var(--ink-muted)] block">Liquidity</span>
-                  <span className="font-semibold text-[var(--ink)] tabular-nums">
-                    {formatUsdDisplay(stock.tradingLiquidity)}
-                  </span>
-                </div>
-                <div>
-                  <span className="text-[11px] text-[var(--ink-muted)] block">$20 sell-back cost</span>
-                  <span
-                    className={`inline-block px-1.5 py-0.2 rounded text-[11px] font-bold border tabular-nums ${THIN_BADGE[thinLevel(lossOf(stock.address))]}`}
-                  >
-                    {sellBackLabel(lossOf(stock.address))}
-                  </span>
-                </div>
-                <div>
-                  <span className="text-[11px] text-[var(--ink-muted)] block">Collateral</span>
-                  <span className="font-semibold text-[var(--ink)] tabular-nums">
-                    {formatUsdDisplay(stock.usedAsCollateral)}
-                  </span>
-                </div>
+              <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-[var(--ink-muted)] tabular-nums">
+                <span>Vol <strong className="text-[var(--ink)]">{formatUsdDisplay(volume24h(stock))}</strong></span>
+                <span>Liq <strong className="text-[var(--ink)]">{formatUsdDisplay(stock.tradingLiquidity)}</strong></span>
+                <span className={`rounded border px-1.5 font-bold ${THIN_BADGE[thinLevel(lossOf(stock.address))]}`}>$20 sell-back {sellBackLabel(lossOf(stock.address))}</span>
+                {sortCol === "collateral" && <span>Collateral <strong className="text-[var(--ink)]">{formatUsdDisplay(stock.usedAsCollateral)}</strong></span>}
               </div>
-
-              {/* Mobile Action Bar */}
-              <div
-                className="flex items-center justify-end pt-1"
-                onClick={(e) => e.stopPropagation()}
-              >
+              <div className="flex" onClick={(e) => e.stopPropagation()}>
                 <BuySell address={stock.address} symbol={stock.symbol} large />
               </div>
             </div>
           );
         })}
       </div>
+
+      {shownStocks.length < filteredStocks.length && (
+        <button type="button" onClick={() => setShowAll(true)} className="mx-auto flex min-h-11 cursor-pointer items-center rounded-xl border border-[var(--border-subtle)] px-5 text-sm font-bold text-[var(--brand-text)] hover:border-[var(--brand)]">
+          Show all {filteredStocks.length} stocks
+        </button>
+      )}
 
       {filteredStocks.length === 0 && !loading && (
         <div className="py-12 text-center text-xs text-[var(--ink-muted)]">

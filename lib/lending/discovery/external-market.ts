@@ -26,6 +26,7 @@ export function externalMarket(x: {
   link: string;
   strategy?: boolean;
   sharedDepth?: string;
+  average?: NormalizedMarket["average"];
 }): NormalizedMarket {
   const stock = asset(x.stock);
   const pool = x.kind === "pool";
@@ -49,6 +50,7 @@ export function externalMarket(x: {
     strategy: x.strategy,
     sharedDepth: x.sharedDepth,
     note: x.note,
+    average: x.average,
     riskFlags: [],
     sourceLink: x.link,
     lastUpdated: new Date().toISOString(),

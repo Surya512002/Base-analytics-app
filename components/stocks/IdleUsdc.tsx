@@ -18,7 +18,7 @@ const button = "min-h-11 cursor-pointer rounded-xl px-4 text-xs font-bold disabl
 type Run = { kind: "idle" } | { kind: "working" | "error"; text: string } | { kind: "done"; text: string; hash: string };
 
 /** Cash from a sale earns nothing in a wallet. This lends it on Aave and brings it back, from here. */
-export default function IdleUsdc({ walletAddress, connType, version = 0 }: { walletAddress: string | null; connType: ConnectionType | null; version?: number }) {
+export default function IdleUsdc({ walletAddress, connType, version = 0, onChanged }: { walletAddress: string | null; connType: ConnectionType | null; version?: number; onChanged?: () => void }) {
   const compliance = useCompliance();
   const [market, setMarket] = useState<UsdcMarket | null>(null);
   const [read, setRead] = useState<{ user: string; account: UsdcAccount } | null>(null);
@@ -63,6 +63,7 @@ export default function IdleUsdc({ walletAddress, connType, version = 0 }: { wal
       if (receipt.status !== "success") return setRun({ kind: "error", text: "The transaction was reverted on Base." });
       setRun({ kind: "done", text: done, hash });
       setAmount("");
+      onChanged?.();
     } catch (e) {
       const text = e instanceof Error ? e.message : String(e);
       setRun({ kind: "error", text: /reject|denied|cancel|4001/i.test(text) ? "You cancelled in your wallet." : text.split("\n")[0]!.slice(0, 200) });
@@ -75,7 +76,7 @@ export default function IdleUsdc({ walletAddress, connType, version = 0 }: { wal
   const yearly = market && wallet != null && wallet >= 1 ? (wallet * market.ratePct) / 100 : null;
 
   return (
-    <section aria-label="Earn on idle USDC" className="space-y-3 rounded-3xl border border-[var(--border-subtle)] bg-[var(--surface)] p-4 text-xs text-[var(--ink-muted)] sm:p-5">
+    <section id="idle-usdc" aria-label="Earn on idle USDC" className="scroll-mt-20 space-y-3 rounded-3xl border border-[var(--border-subtle)] bg-[var(--surface)] p-4 text-xs text-[var(--ink-muted)] sm:p-5">
       <div className="flex items-start justify-between gap-3">
         <h3 className="flex items-center gap-2 text-sm font-black text-[var(--ink)]">
           <PiggyBank size={16} aria-hidden className="text-[var(--brand-text)]" /> Earn on idle USDC

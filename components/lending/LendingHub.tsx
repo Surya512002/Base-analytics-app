@@ -6,6 +6,8 @@ import { BASE_STOCKS, ALL_BASE_STOCKS } from "@/lib/stocks/base-stocks";
 import { isNewStock } from "@/lib/stocks/tokenized-stocks-registry";
 import { BASE_LENDING_MARKETS } from "@/lib/lending/markets";
 import IdleUsdc from "@/components/stocks/IdleUsdc";
+import { AAVE_USDC_POSITION_ID, readAaveUsdcPositionRows } from "@/lib/lending/idle-usdc";
+import type { PublicClient } from "viem";
 import type { LendingMarket } from "@/lib/lending/types";
 import {
   getUnifiedStockLendingComparison,
@@ -396,6 +398,7 @@ export default function LendingHub({
           stockSymbol: stockSym,
           category: "equities",
           gaugeApr: m.supplyApy,
+          average: m.average,
           tvlUsd: m.tvlUsd || m.liquidityUsd,
           rewardToken: m.protocol === "beefy" ? "BEEFY" : m.protocol === "pendle" ? "PENDLE" : "AERO",
           stakedAmount: 0,
@@ -555,6 +558,8 @@ export default function LendingHub({
       let retryPositions: UserProtocolPosition[] = [];
       if (protocol.toLowerCase().includes("beefy")) {
         retryPositions = await readBeefyPositions(userAddress as `0x${string}`);
+      } else if (protocol === "Aave V3") {
+        retryPositions = await readAaveUsdcPositionRows(createBatchedBaseReadClient() as PublicClient, userAddress as `0x${string}`);
       } else if (protocol.toLowerCase().includes("aave")) {
         retryPositions = await readAavePositions(userAddress as `0x${string}`);
       } else if (protocol.toLowerCase().includes("aerodrome")) {
@@ -726,6 +731,13 @@ export default function LendingHub({
       onRequestConnect={onRequestConnect}
       isMockData={isMockPositionsData}
       onOpenAction={(marketId, action) => {
+        // The USDC deposit is managed on the idle-USDC card, which sits on the markets tab.
+        if (marketId === AAVE_USDC_POSITION_ID) {
+          setActiveTab("markets");
+          setSelectedStockSymbol(null);
+          setTimeout(() => document.getElementById("idle-usdc")?.scrollIntoView({ behavior: "smooth", block: "start" }), 50);
+          return;
+        }
         // Check if it's a gauge action
         const gaugeMatch = gaugeRows.find(
           (g) => g.id === marketId || g.contractAddress === marketId
@@ -831,7 +843,13 @@ export default function LendingHub({
       {/* Under the tabs on My Stocks, so a late-loading panel does not push the page away from them. */}
       {positionsFirst && activeTab === "portfolio" && positionsPanel}
 
-      {activeTab === "markets" && <IdleUsdc walletAddress={userAddress ?? null} connType={connType} />}
+      {activeTab === "markets" && isConnected && (
+        <button type="button" onClick={() => setActiveTab("portfolio")} className="flex min-h-11 w-full cursor-pointer items-center justify-between rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface)] px-4 text-xs font-bold text-[var(--brand-text)] hover:border-[var(--brand)]">
+          <span>What can my stocks earn?</span>
+          <span aria-hidden>&rarr;</span>
+        </button>
+      )}
+      {activeTab === "markets" && <IdleUsdc walletAddress={userAddress ?? null} connType={connType} onChanged={() => userAddress && void loadUserPositions(userAddress, true)} />}
 
       {/* 5. ACTIVE SHOWCASE VIEW */}
       {activeTab === "orders" ? (
@@ -844,6 +862,7 @@ export default function LendingHub({
             walletAddress={userAddress}
             onRequestConnect={onRequestConnect}
             rows={stockRows}
+            markets={hasLiveMarkets ? discoveredMarkets : []}
             onSwap={app.handleTokenSwap}
             connType={app.connType}
             onOpenStock={(symbol) => {

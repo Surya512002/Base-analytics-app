@@ -22,6 +22,7 @@ export function parseDexPools(pools: LlamaPool[], project: string, protocol: Dis
       kind: "pool",
       poolSymbol: `${stock.symbol}-${quote}`,
       apy: p.apyBase + p.apyReward,
+      average: p.average,
       tvlUsd: p.tvlUsd,
       note: "Liquidity pool: the rate is one day of trading fees annualised and swings widely. You can end up with less than if you had just held the stock.",
       link: link(stock.address),

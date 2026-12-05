@@ -23,6 +23,7 @@ import type { AssetMarketRow } from "@/lib/lending/asset-row";
 import { knownCategories } from "@/lib/stocks/tokenized-stocks-registry";
 import type { SmartVaultTarget } from "@/components/lending/SmartVaultDrawer";
 import {
+  averageLabel,
   borrowCapacity,
   classifyStockMarket,
   groupMarketsByStock,
@@ -73,6 +74,9 @@ const priceLine = (row?: AssetMarketRow) =>
  * depth across every protocol, with filters, a calculator, and side-by-side compare.
  * Every market here is verified by contract address against Base's official stock registry.
  */
+/** Stocks shown before "Show all", so a phone page stays short. */
+const FIRST_STOCKS = 8;
+
 export default function StockMarketsExplorer({
   markets,
   rows,
@@ -120,6 +124,7 @@ export default function StockMarketsExplorer({
   // Deepest first: ranking by rate would put small, volatile pool vaults on top.
   const [sort, setSort] = useState<Sort>("depth");
   const [showSmall, setShowSmall] = useState(false);
+  const [showEveryStock, setShowEveryStock] = useState(false);
   const [open, setOpen] = useState<string | null>(null);
   const [compare, setCompare] = useState<string[]>([]);
   const [compareOpen, setCompareOpen] = useState(false);
@@ -349,8 +354,9 @@ export default function StockMarketsExplorer({
           No stocks match. Try another filter{showAllStocks ? "" : " or show all stocks"}{showSmall ? "" : " and markets under $1K"}.
         </div>
       ) : (
+        <>
         <ul className="space-y-2.5">
-          {groups.map((g) => {
+          {(showEveryStock || query.trim() ? groups : groups.slice(0, FIRST_STOCKS)).map((g) => {
             const isOpen = open === g.symbol;
             const inCompare = compare.includes(g.symbol);
             return (
@@ -392,6 +398,7 @@ export default function StockMarketsExplorer({
                       <span className="block truncate text-[11px] text-[var(--ink-dim)]">
                         {g.bestEarn ? `${g.bestEarn.venue}${g.bestEarn.kind === "lp" ? " · pool vault" : g.bestEarn.strategy ? " · strategy" : ""}` : "—"}
                       </span>
+                      {g.bestEarn?.average && <span className="block text-[11px] text-[var(--ink-muted)]">{averageLabel(g.bestEarn.average)}</span>}
                     </span>
                     <span className="hidden min-w-[96px] text-right md:block">
                       <span className="block text-[11px] font-semibold text-[var(--ink-muted)]">Borrow USDC</span>
@@ -425,6 +432,7 @@ export default function StockMarketsExplorer({
                   <div className="rounded-xl bg-[var(--surface-2)] px-2.5 py-1.5">
                     <p className="text-[11px] text-[var(--ink-muted)]">Best yield{g.bestEarn?.kind === "lp" ? " · pool vault" : g.bestEarn?.strategy ? " · strategy" : ""}</p>
                     <p className="font-mono text-sm font-black text-emerald-600 dark:text-emerald-400">{pct(g.bestEarn?.supplyApy)}</p>
+                    {g.bestEarn?.average && <p className="text-[11px] text-[var(--ink-muted)]">{averageLabel(g.bestEarn.average)}</p>}
                   </div>
                   <div className="rounded-xl bg-[var(--surface-2)] px-2.5 py-1.5">
                     <p className="text-[11px] text-[var(--ink-muted)]">Borrow · max LTV</p>
@@ -460,6 +468,12 @@ export default function StockMarketsExplorer({
             );
           })}
         </ul>
+        {!showEveryStock && !query.trim() && groups.length > FIRST_STOCKS && (
+          <button type="button" onClick={() => setShowEveryStock(true)} className="mx-auto flex min-h-11 cursor-pointer items-center rounded-xl border border-[var(--border-subtle)] px-5 text-sm font-bold text-[var(--brand-text)] hover:border-[var(--brand)]">
+            Show all {groups.length} stocks
+          </button>
+        )}
+        </>
       )}
 
       {unlisted.length > 0 && (
@@ -673,6 +687,7 @@ function MarketRow({
             <>
               <p className="font-mono text-sm font-black text-emerald-600 dark:text-emerald-400">{pct(m.supplyApy)}</p>
               <p className="text-[11px] text-[var(--ink-muted)]">APY</p>
+              {m.average && <p className="text-[11px] text-[var(--ink-muted)]">{averageLabel(m.average)}</p>}
             </>
           )}
         </div>
