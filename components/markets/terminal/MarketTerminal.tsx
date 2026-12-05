@@ -32,6 +32,9 @@ const chip = (on: boolean) =>
     on ? "bg-[var(--brand)] text-white" : "bg-[var(--surface-2)] text-[var(--ink)] hover:text-[var(--brand-text)]"
   }`;
 
+/** The list the address asks for: ?list=stocks, ?list=watch, or everything. */
+export const filterForList = (list: string | null | undefined): Filter => (list === "stocks" ? "stock" : list === "watch" ? "watch" : "all");
+
 function filterItems(items: MarketItem[], filter: Filter, query: string, watchlist: string[]): MarketItem[] {
   const q = query.trim().toLowerCase();
   const base =
@@ -131,7 +134,9 @@ export default function MarketTerminal({
   app,
   guestMode,
   onRequestConnect,
+  list,
 }: {
+  list?: string | null;
   items: MarketItem[];
   loading: boolean;
   selected: MarketItem | null;
@@ -142,7 +147,9 @@ export default function MarketTerminal({
   guestMode: boolean;
   onRequestConnect?: () => void;
 }) {
-  const [filter, setFilter] = useState<Filter>("all");
+  const [filter, setFilter] = useState<Filter>(() => filterForList(list));
+  // A menu link can arrive while this page is already open.
+  useEffect(() => setFilter(filterForList(list)), [list]);
   const [query, setQuery] = useState("");
   const [side, setSide] = useState<"buy" | "sell">("buy");
   const rows = useMemo(() => filterItems(items, filter, query, watchlist), [items, filter, query, watchlist]);

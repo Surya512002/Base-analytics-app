@@ -5,6 +5,8 @@ export { BUILDER_CODE };
 
 /** Minimum TVL/Liquidity threshold for verified yield rankings ($5,000) */
 export const MIN_TVL_USD = 5000;
+/** A pool or strategy smaller than this never supplies a "best yield": its rate swings on a few dollars of fees. */
+export const HEADLINE_POOL_MIN_TVL_USD = 50_000;
 
 /** Canonical Base Mainnet Protocol Addresses */
 export const MORPHO_BLUE_BASE = "0xBBBBBbbBBb9cC5e90e3b3Af64bdAF62C37EEFFCb" as const;

@@ -18,14 +18,17 @@ export type MarketItem = {
 
 /** Below these, one small trade can move a price a long way, so it is not ranked as a mover. */
 export const MOVER_MIN_VOLUME = 10_000;
-export const MOVER_MIN_LIQUIDITY = 10_000;
+/** Other tokens need much more behind them: thinly held ones post four-figure "gains". */
+export const TOKEN_MOVER_MIN_VOLUME = 100_000;
+export const TOKEN_MOVER_MIN_LIQUIDITY = 100_000;
 
 const ranked = (items: MarketItem[]) =>
   items.filter(
     (x) =>
       x.priceUsd !== null &&
-      (x.volume24h ?? 0) >= MOVER_MIN_VOLUME &&
-      (x.kind === "stock" || (x.liquidityUsd ?? 0) >= MOVER_MIN_LIQUIDITY)
+      (x.kind === "stock"
+        ? (x.volume24h ?? 0) >= MOVER_MIN_VOLUME
+        : (x.volume24h ?? 0) >= TOKEN_MOVER_MIN_VOLUME && (x.liquidityUsd ?? 0) >= TOKEN_MOVER_MIN_LIQUIDITY)
   );
 
 export const topGainers = (items: MarketItem[], n: number) =>
@@ -39,6 +42,17 @@ export const mostTradedItems = (items: MarketItem[], n: number) =>
 
 export const newestLaunches = (items: MarketItem[], n: number) =>
   items.filter((x) => x.kind === "launched").sort((a, b) => (b.createdAt ?? 0) - (a.createdAt ?? 0)).slice(0, n);
+
+/** The four headline cards: stocks first, and only a launch that can actually be priced. */
+export function highlights(items: MarketItem[]) {
+  const stocks = items.filter((x) => x.kind === "stock");
+  return {
+    gainer: topGainers(stocks, 1)[0],
+    traded: mostTradedItems(stocks, 1)[0],
+    faller: topLosers(stocks, 1)[0],
+    launch: newestLaunches(items.filter((x) => x.priceUsd !== null), 1)[0],
+  };
+}
 
 export type Rect<T> = { item: T; x: number; y: number; w: number; h: number };
 

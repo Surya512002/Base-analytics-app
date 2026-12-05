@@ -1,3 +1,4 @@
+import { HEADLINE_POOL_MIN_TVL_USD } from "@/lib/lending/constants";
 import type { NormalizedMarket } from "@/lib/lending/discovery/types";
 
 /**
@@ -33,6 +34,9 @@ export function isApyUnreliable(m: NormalizedMarket): boolean {
   return m.supplyApy > 100 && marketDepthUsd(m) < 10_000;
 }
 
+const isSmallPool = (m: NormalizedMarket & { kind: StockMarketKind }) =>
+  (m.kind === "lp" || Boolean(m.strategy)) && marketDepthUsd(m) < HEADLINE_POOL_MIN_TVL_USD;
+
 /** The only rate fit for a headline: plain lending of the stock. Pool vaults never headline. */
 export function topLendingMarket<T extends NormalizedMarket & { kind: StockMarketKind }>(markets: T[]): T | undefined {
   return markets
@@ -46,7 +50,7 @@ export type StockMarketGroup = {
   address: string;
   logo?: string;
   markets: Array<NormalizedMarket & { kind: StockMarketKind; venue: string }>;
-  /** Best yield from lend + LP markets that aren't flagged unreliable. */
+  /** Best yield from lend + LP markets, leaving out unreliable rates and small pools. */
   bestEarn: (NormalizedMarket & { kind: StockMarketKind; venue: string }) | null;
   /** Cheapest borrow (Morpho) with real liquidity, else cheapest overall. */
   bestBorrow: (NormalizedMarket & { kind: StockMarketKind; venue: string }) | null;
@@ -88,7 +92,7 @@ export function groupMarketsByStock(markets: NormalizedMarket[], minDepthUsd = 0
   }
 
   for (const g of byStock.values()) {
-    const earn = g.markets.filter((m) => m.kind !== "borrow" && m.supplyApy > 0 && !isApyUnreliable(m));
+    const earn = g.markets.filter((m) => m.kind !== "borrow" && m.supplyApy > 0 && !isApyUnreliable(m) && !isSmallPool(m));
     g.bestEarn = earn.sort((a, b) => b.supplyApy - a.supplyApy)[0] ?? null;
     const borrow = g.markets.filter((m) => m.kind === "borrow" && (m.borrowApr ?? 0) > 0);
     const liquid = borrow.filter((m) => (m.liquidityUsd || 0) > 0);
