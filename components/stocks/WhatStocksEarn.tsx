@@ -12,9 +12,6 @@ const FIRST_HOLDINGS = 5;
 
 type Choice = ReturnType<typeof earnChoices>[number];
 
-/** A pool paying over 100% a year swings too much to turn into dollars. */
-const jumpy = (m: Choice) => m.kind === "lp" && m.supplyApy > 100;
-
 function how(m: Choice): string {
   const kind =
     m.kind === "lp"
@@ -24,7 +21,7 @@ function how(m: Choice): string {
         : m.rewardsOnly
           ? "Deposit the stock; the rate is a reward campaign that can end"
           : "Deposit the stock";
-  return [kind, averageLabel(m.average), jumpy(m) ? "rate too jumpy to turn into dollars" : null].filter(Boolean).join(" · ");
+  return m.average ? `${kind} · ${averageLabel(m.average)}` : kind;
 }
 
 /** Venues the app deposits into open the stock's page; the rest open on their own site. */
@@ -40,7 +37,7 @@ function Open({ market, onOpen, className, children }: { market: Choice; onOpen:
   );
 }
 
-/** Each stock in the wallet with the simplest way to earn on it first, in dollars a year at today's rate. */
+/** Each stock in the wallet with the simplest way to earn on it first. Pools show a rate only, never dollars. */
 export default function WhatStocksEarn({
   holdings,
   markets,
@@ -61,9 +58,9 @@ export default function WhatStocksEarn({
       return { ...h, first, leftOut, higher: first ? rest.filter((m) => m.supplyApy > first.supplyApy) : [] };
     })
     .sort((a, b) => b.walletUsd - a.walletUsd);
-  // Pools stay out of the total: they need a second token and their rate is a day or so of fees.
+  // Pools get no dollar figure, here or in the total: they need a second token and their rate is a day or so of fees.
   const total = rows.reduce((sum, r) => sum + (r.first && r.first.kind !== "lp" ? yearlyEarnings(r.walletUsd, r.first.supplyApy) : 0), 0);
-  const perYear = (valueUsd: number, m: Choice) => (!jumpy(m) && valueUsd > 0 ? `about ${usd(yearlyEarnings(valueUsd, m.supplyApy))} a year` : "—");
+  const perYear = (valueUsd: number, m: Choice) => (m.kind === "lp" ? null : valueUsd > 0 ? `about ${usd(yearlyEarnings(valueUsd, m.supplyApy))} a year` : "—");
 
   return (
     <section aria-label="What your stocks can earn" className="space-y-3 rounded-3xl border border-[var(--border-subtle)] bg-[var(--surface)] p-4 text-xs text-[var(--ink-muted)] sm:p-5">
@@ -73,7 +70,7 @@ export default function WhatStocksEarn({
         </h3>
         {total > 0 && <span className="font-black tabular-nums text-[var(--ink)]">about {usd(total)} a year without pools</span>}
       </div>
-      <p>Wallet balances at today&apos;s rates, simplest option first. Rates change daily and nothing here is guaranteed.</p>
+      <p>Wallet balances at today&apos;s rates, simplest option first. Pools show their rate only. Rates change daily and nothing here is guaranteed.</p>
       {markets.length === 0 ? (
         <p role="status" className="font-bold">Reading today&apos;s rates…</p>
       ) : (
