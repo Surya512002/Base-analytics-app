@@ -1,6 +1,7 @@
 import { formatUnits, parseAbi, type PublicClient } from "viem";
 import { createBatchedBaseReadClient } from "@/lib/utils/base-rpc";
 import { readAaveV4PositionRows } from "./aave-v4/positions";
+import { readAaveUsdcPositionRows } from "./idle-usdc";
 import { readMorphoPositionRows } from "./morpho-positions";
 import type { NormalizedMarket } from "./discovery/types";
 import {
@@ -344,11 +345,12 @@ export async function fetchAllUserPositions(
   const errors: Record<string, string> = {};
   const allPositions: UserProtocolPosition[] = [];
 
-  const [beefyRes, aeroRes, aaveRes, morphoRes] = await Promise.allSettled([
+  const [beefyRes, aeroRes, aaveRes, morphoRes, usdcRes] = await Promise.allSettled([
     readBeefyPositions(userAddress),
     readAerodromeGaugePositions(userAddress),
     readAavePositions(userAddress),
     readMorphoPositionRows(createBatchedBaseReadClient() as unknown as PublicClient, userAddress, morphoMarkets),
+    readAaveUsdcPositionRows(createBatchedBaseReadClient() as unknown as PublicClient, userAddress),
   ]);
 
   if (beefyRes.status === "fulfilled") {
@@ -373,6 +375,12 @@ export async function fetchAllUserPositions(
     allPositions.push(...morphoRes.value);
   } else {
     errors["Morpho Blue"] = morphoRes.reason?.message || "Failed to query Morpho Blue";
+  }
+
+  if (usdcRes.status === "fulfilled") {
+    allPositions.push(...usdcRes.value);
+  } else {
+    errors["Aave V3"] = usdcRes.reason?.message || "Failed to query the Aave V3 USDC deposit";
   }
 
   return {

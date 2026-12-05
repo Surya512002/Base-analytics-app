@@ -15,6 +15,7 @@ export function parseMakinaPools(pools: LlamaPool[]): NormalizedMarket[] {
       kind: "lend",
       strategy: true,
       apy: p.apyBase + p.apyReward,
+      average: p.average,
       tvlUsd: p.tvlUsd,
       note: `Dialectic Yielding ${stock.symbol}: a managed strategy that can borrow against your stock. ${rate(p.apyBase)} from the strategy + ${rate(p.apyReward)} rewards. It can lose money; withdrawals may take time.`,
       link: `https://makina.finance/strategy/y${stock.symbol}`,

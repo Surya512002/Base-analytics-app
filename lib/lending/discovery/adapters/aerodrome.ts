@@ -4,6 +4,7 @@ import { base } from "viem/chains";
 import type { DiscoveryAdapter, NormalizedMarket } from "../types";
 import { getActiveTokenizedStocks } from "@/lib/stocks/tokenized-stocks-registry";
 import { USDC_BASE_ADDRESS, WETH_BASE_ADDRESS } from "@/lib/lending/constants";
+import { llamaAverage } from "../feeds";
 
 /**
  * Aerodrome Voter & Gauge Discovery on Base
@@ -142,6 +143,7 @@ export const aerodromeAdapter: DiscoveryAdapter = {
               },
               supplyApy: apy,
               stakingApr: apy,
+              average: llamaAverage(match),
               maxLtv: 0,
               liquidityUsd: tvlUsd,
               tvlUsd: tvlUsd,

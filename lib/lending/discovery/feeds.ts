@@ -45,6 +45,13 @@ export interface LlamaPool {
   apyReward: number;
   tvlUsd: number;
   tokens: string[];
+  average?: { apy: number; days: number };
+}
+
+/** DefiLlama's 30-day mean; under a week of history says too little to show. */
+export function llamaAverage(p: { apyMean30d?: unknown; count?: unknown }): { apy: number; days: number } | undefined {
+  const days = Math.min(30, Math.floor(Number(p.count) || 0));
+  return typeof p.apyMean30d === "number" && Number.isFinite(p.apyMean30d) && days >= 7 ? { apy: p.apyMean30d, days } : undefined;
 }
 
 const LLAMA_PROJECTS = new Set(["makina", "uniswap-v3", "uniswap-v4", "pancakeswap-amm-v3"]);
@@ -61,6 +68,7 @@ export function llamaBasePools(): Promise<LlamaPool[]> {
         apyReward: Number(p.apyReward) || 0,
         tvlUsd: Number(p.tvlUsd) || 0,
         tokens: (p.underlyingTokens ?? []).filter(Boolean).map((a: string) => a.toLowerCase()),
+        average: llamaAverage(p),
       }));
   });
 }

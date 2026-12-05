@@ -11,6 +11,7 @@ import {
 } from "lucide-react";
 
 import { HEADLINE_POOL_MIN_TVL_USD } from "@/lib/lending/constants";
+import { averageLabel } from "@/lib/lending/stock-market-groups";
 
 const AERODROME_CLAIM_URL = "https://aerodrome.finance/dash";
 
@@ -20,6 +21,7 @@ export interface GaugeRowData {
   stockSymbol: string;
   category: string;
   gaugeApr: number; // e.g. 38.45
+  average?: { apy: number; days: number };
   tvlUsd: number;
   rewardToken: string; // BEEFY, AERO, PENDLE
   stakedAmount: number;
@@ -35,6 +37,9 @@ interface GaugesTableProps {
   onOpenUnstake?: (gauge: GaugeRowData) => void;
 }
 
+/** Rows shown before "Show all", so a phone page stays short. */
+const FIRST_GAUGES = 10;
+
 export default function GaugesTable({
   gauges,
   isConnected,
@@ -45,6 +50,7 @@ export default function GaugesTable({
   const [searchQuery, setSearchQuery] = useState("");
   const [protocolFilter, setProtocolFilter] = useState<"all" | "beefy" | "aerodrome">("all");
   const [showHowItWorks, setShowHowItWorks] = useState(false);
+  const [showAllRows, setShowAllRows] = useState(false);
 
   const filteredGauges = useMemo(() => {
     let result = [...gauges];
@@ -180,7 +186,7 @@ export default function GaugesTable({
             </tr>
           </thead>
           <tbody className="divide-y divide-[var(--border-subtle)]/60 text-xs">
-            {filteredGauges.map((gauge) => {
+            {(showAllRows || searchQuery.trim() ? filteredGauges : filteredGauges.slice(0, FIRST_GAUGES)).map((gauge) => {
               const isBeefy = gauge.rewardToken === "BEEFY" || gauge.id.includes("beefy") || gauge.pairName.includes("Beefy");
               const isPendle = gauge.rewardToken === "PENDLE" || gauge.id.includes("pendle");
 
@@ -232,6 +238,7 @@ export default function GaugesTable({
                   <td className={`py-3 px-3 font-mono font-black text-sm ${gauge.tvlUsd < HEADLINE_POOL_MIN_TVL_USD ? "text-[var(--ink-muted)]" : "text-emerald-600 dark:text-emerald-400"}`}>
                     {gauge.gaugeApr > 0 ? `${gauge.gaugeApr.toFixed(2)}%` : "—"}
                     {gauge.tvlUsd < HEADLINE_POOL_MIN_TVL_USD && <span className="block font-sans text-[11px] font-bold text-amber-700 dark:text-amber-300">Small pool</span>}
+                    {gauge.average && <span className="block font-sans text-[11px] font-normal text-[var(--ink-muted)]">{averageLabel(gauge.average)}</span>}
                   </td>
 
                   <td className="py-3 px-3 font-mono text-[var(--ink)]">
@@ -303,6 +310,11 @@ export default function GaugesTable({
           </tbody>
         </table>
       </div>
+      {!showAllRows && !searchQuery.trim() && filteredGauges.length > FIRST_GAUGES && (
+        <button type="button" onClick={() => setShowAllRows(true)} className="mx-auto flex min-h-11 cursor-pointer items-center rounded-xl border border-[var(--border-subtle)] px-5 text-sm font-bold text-[var(--brand-text)] hover:border-[var(--brand)]">
+          Show all {filteredGauges.length} vaults and pools
+        </button>
+      )}
 
       {/* How Staking & Auto-Compounding Works Collapsible */}
       <div className="pt-2 border-t border-[var(--border-subtle)]">

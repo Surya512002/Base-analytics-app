@@ -10,6 +10,8 @@ import { useCostBasis } from "@/hooks/useCostBasis";
 import WaitingRewards from "@/components/stocks/WaitingRewards";
 import TradeHistory from "@/components/stocks/TradeHistory";
 import IdleUsdc from "@/components/stocks/IdleUsdc";
+import WhatStocksEarn from "@/components/stocks/WhatStocksEarn";
+import type { NormalizedMarket } from "@/lib/lending/discovery/types";
 import IndexBorrowCard from "@/components/stocks/IndexBorrowCard";
 import { useIndexBorrow } from "@/hooks/useIndexBorrow";
 import { formatUnits } from "viem";
@@ -91,7 +93,10 @@ export default function StockPortfolio({
   onOpenStock,
   onSwap,
   connType = null,
+  markets = [],
 }: {
+  /** Live Earn markets; empty until they are read. */
+  markets?: NormalizedMarket[];
   walletAddress: string | null;
   /** How the wallet is connected, for borrowing. */
   connType?: ConnectionType | null;
@@ -136,6 +141,8 @@ export default function StockPortfolio({
       ),
     [walletStocks, borrow.account]
   );
+  // Wallet part only, leaving out dust under a dollar; a stock with no price stays in, with a dash.
+  const earnable = held.filter((h) => h.balance > 0 && (!h.price || h.walletUsd >= 1));
   const lockedUsd = held.reduce((s, h) => s + h.lockedTokens * (h.price ?? 0), 0);
   const sellableUsd = useMemo(() => Object.fromEntries(held.map((h) => [h.symbol, h.walletUsd])), [held]);
 
@@ -310,6 +317,8 @@ export default function StockPortfolio({
       {walletAddress && <WaitingRewards wallet={walletAddress} version={costVersion} />}
 
       <IdleUsdc walletAddress={walletAddress} connType={connType} version={costVersion} />
+
+      {earnable.length > 0 && <WhatStocksEarn holdings={earnable} markets={markets} onOpenStock={onOpenStock} />}
 
       {held.length === 0 ? (
         <div className="rounded-2xl border border-dashed border-[var(--border-subtle)] p-6 text-center text-xs text-[var(--ink-muted)]">

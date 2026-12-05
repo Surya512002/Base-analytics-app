@@ -29,6 +29,11 @@ export function venueLabel(m: NormalizedMarket): string {
 /** Depth used for "small market" checks and sorting. */
 export const marketDepthUsd = (m: NormalizedMarket) => Math.max(m.liquidityUsd || 0, m.tvlUsd || 0);
 
+/** "30-day avg 12.3%" beside a rate, when its source keeps one. */
+export function averageLabel(average: NormalizedMarket["average"]): string | null {
+  return average ? `${average.days}-day avg ${average.apy.toFixed(average.apy >= 100 ? 0 : 1)}%` : null;
+}
+
 /** Very high APYs on tiny pools are mostly noise from a few dollars of rewards. */
 export function isApyUnreliable(m: NormalizedMarket): boolean {
   return m.supplyApy > 100 && marketDepthUsd(m) < 10_000;
@@ -36,6 +41,19 @@ export function isApyUnreliable(m: NormalizedMarket): boolean {
 
 const isSmallPool = (m: NormalizedMarket & { kind: StockMarketKind }) =>
   (m.kind === "lp" || Boolean(m.strategy)) && marketDepthUsd(m) < HEADLINE_POOL_MIN_TVL_USD;
+
+/**
+ * Ways to earn on one stock, simplest first: depositing the stock, then managed strategies, then
+ * liquidity pools; highest rate first within each. Only the best of each kind, and nothing too
+ * small or too wild to headline.
+ */
+export function earnChoices<T extends NormalizedMarket & { kind: StockMarketKind }>(markets: T[]): T[] {
+  const tier = (m: T) => (m.kind === "lp" ? 2 : m.strategy ? 1 : 0);
+  return markets
+    .filter((m) => m.kind !== "borrow" && m.status === "active" && (m.externalOnly || m.canSupply) && m.supplyApy > 0 && !isApyUnreliable(m) && !isSmallPool(m))
+    .sort((a, b) => tier(a) - tier(b) || b.supplyApy - a.supplyApy)
+    .filter((m, i, all) => i === 0 || tier(all[i - 1]!) !== tier(m));
+}
 
 /** The only rate fit for a headline: plain lending of the stock. Pool vaults never headline. */
 export function topLendingMarket<T extends NormalizedMarket & { kind: StockMarketKind }>(markets: T[]): T | undefined {

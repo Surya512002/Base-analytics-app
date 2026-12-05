@@ -67,6 +67,8 @@ export interface NormalizedMarket {
   strategy?: boolean;
   /** The whole rate is a reward campaign paid by someone else: the venue itself pays nothing. */
   rewardsOnly?: boolean;
+  /** The same source's average of this rate; `days` is how much history it covers, 30 at most. */
+  average?: { apy: number; days: number };
   /** Plain-words explanation of the rate and its main risk, shown with the market. */
   note?: string;
   /** Set when tvlUsd is already counted elsewhere or covers several stocks: shown instead of a depth, and left out of totals. */
