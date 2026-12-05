@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { getBaseStockBySymbol } from "@/lib/stocks/base-stocks";
 import { deriveStockMarketOptions } from "@/lib/lending/market-classifier";
-import { classifyStockMarket, topLendingMarket } from "@/lib/lending/stock-market-groups";
+import { classifyStockMarket, groupMarketsByStock, topLendingMarket } from "@/lib/lending/stock-market-groups";
 import type { NormalizedMarket } from "@/lib/lending/discovery/types";
 import { priceText } from "@/src/lib/limitOrders/priceBasis";
 
@@ -34,6 +34,15 @@ describe("headline lending rate", () => {
   });
   it("is empty when a stock only has pool vaults", () => {
     expect(deriveStockMarketOptions(stock, [vault]).bestLendOption).toBeNull();
+  });
+});
+
+describe("best yield", () => {
+  it("never comes from a small pool", () => {
+    const small = market({ ...vault, marketId: "s", tvlUsd: 2_000, liquidityUsd: 2_000, supplyApy: 90 });
+    expect(deriveStockMarketOptions(stock, [small, lend]).bestOverallYieldOption?.supplyApy).toBe(2.1);
+    expect(groupMarketsByStock([small, lend])[0]!.bestEarn?.supplyApy).toBe(2.1);
+    expect(groupMarketsByStock([vault, lend])[0]!.bestEarn?.supplyApy).toBe(1251.86);
   });
 });
 

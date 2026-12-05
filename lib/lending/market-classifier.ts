@@ -2,7 +2,7 @@ import type { Address } from "viem";
 import type { BaseStock } from "@/lib/stocks/base-stocks";
 import { areStockSymbolsEquivalent } from "@/lib/stocks/base-stocks";
 import type { NormalizedMarket, DiscoveryProtocol } from "@/lib/lending/discovery/types";
-import { MIN_TVL_USD } from "@/lib/lending/constants";
+import { HEADLINE_POOL_MIN_TVL_USD, MIN_TVL_USD } from "@/lib/lending/constants";
 
 export type MarketRole = "lend" | "borrow" | "lp_vault";
 export type KindChip = "Lend" | "Rewards" | "Borrow" | "LP Vault" | "DEX LP" | "Pendle PT/YT" | "Strategy";
@@ -259,9 +259,9 @@ export function deriveStockMarketOptions(
   const bestBorrowOption =
     fundedBorrowOptions.sort((a, b) => (a.borrowApr ?? 999) - (b.borrowApr ?? 999))[0] ?? null;
 
-  // 7. Select Best LP Option (LP / Vault yield, above MIN_TVL_USD)
+  // 7. Select Best LP Option (LP / Vault yield, only pools large enough to headline)
   const fundedLpOptions = options.filter(
-    (o) => o.role === "lp_vault" && !o.rawMarket.externalOnly && !o.isLowLiquidity && o.supplyApy > 0
+    (o) => o.role === "lp_vault" && !o.rawMarket.externalOnly && Math.max(o.liquidityUsd, o.tvlUsd) >= HEADLINE_POOL_MIN_TVL_USD && o.supplyApy > 0
   );
   const bestLpOption =
     fundedLpOptions.sort((a, b) => b.supplyApy - a.supplyApy)[0] ?? null;

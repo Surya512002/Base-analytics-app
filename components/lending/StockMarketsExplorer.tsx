@@ -333,6 +333,10 @@ export default function StockMarketsExplorer({
         </div>
       </div>
 
+      <p className="text-xs text-[var(--ink-muted)]">
+        &quot;Best yield&quot; on a pool is recent fees and rewards stretched over a year. It changes daily, and the deposit can be worth less if the price moves.
+      </p>
+
       {/* Stocks */}
       {loading && allGroups.length === 0 ? (
         <div className="space-y-2">

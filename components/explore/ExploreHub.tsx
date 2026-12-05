@@ -403,6 +403,7 @@ export default function ExploreHub({
           app={app}
           guestMode={guestMode}
           onRequestConnect={onRequestConnect}
+          list={listParam}
         />
         <div className="grid grid-cols-1 gap-3 lg:grid-cols-3">
           <MoverList title="Top gainers" icon={<TrendingUp size={18} />} items={topGainers(board.items, 5)} onPick={pickMarket} />
