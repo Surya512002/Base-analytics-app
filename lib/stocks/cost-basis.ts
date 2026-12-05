@@ -14,6 +14,21 @@ export interface Transfer {
   to: string;
   /** Token units, already divided by the token's decimals. */
   amount: number;
+  /** ISO time of the block, when the source gave it. */
+  time?: string;
+}
+
+/** One stock movement of the wallet. `usd` and `gainUsd` are null when they can't be known. */
+export interface StockTrade {
+  hash: string;
+  block: number;
+  time: string | null;
+  /** "in" and "out" are movements with no USDC price: gifts, ETH purchases, unclear batches. */
+  side: "buy" | "sell" | "in" | "out";
+  qty: number;
+  usd: number | null;
+  /** Sales only, and only when the cost of everything sold is known. */
+  gainUsd: number | null;
 }
 
 export interface CostPosition {
@@ -24,6 +39,8 @@ export interface CostPosition {
   unknownQty: number;
   /** Profit or loss already taken by selling for USDC, on the known part. */
   realizedUsd: number;
+  /** Oldest first. */
+  trades: StockTrade[];
 }
 
 export interface CostBasisRules {
@@ -36,11 +53,14 @@ export interface CostBasisRules {
   isStock: (token: string) => boolean;
 }
 
+/** Rounding and share-ratio dust we ignore when comparing token amounts. */
+const SLACK = 0.005;
+
 /** Token amounts below this are leftovers of floating point, not tokens. */
 const DUST = 1e-9;
 
 type Lot = { kq: number; kc: number; uq: number };
-type Pos = Lot & { parked: Lot; realized: number };
+type Pos = Lot & { parked: Lot; realized: number; trades: StockTrade[] };
 
 const empty = (): Lot => ({ kq: 0, kc: 0, uq: 0 });
 
@@ -108,7 +128,7 @@ export function costBasis(transfers: Transfer[], rules: CostBasisRules): Record<
   const positions = new Map<string, Pos>();
   const pos = (token: string) => {
     let p = positions.get(token);
-    if (!p) positions.set(token, (p = { ...empty(), parked: empty(), realized: 0 }));
+    if (!p) positions.set(token, (p = { ...empty(), parked: empty(), realized: 0, trades: [] }));
     return p;
   };
 
@@ -146,23 +166,34 @@ export function costBasis(transfers: Transfer[], rules: CostBasisRules): Record<
 
     for (const m of priceMoves(stock, money, fee, wallet)) {
       const p = pos(m.token);
+      if (m.qty === 0) continue;
+      const trade: StockTrade = {
+        hash: list[0]!.hash,
+        block: list[0]!.block,
+        time: list[0]!.time ?? null,
+        side: m.usd == null ? (m.qty > 0 ? "in" : "out") : m.qty > 0 ? "buy" : "sell",
+        qty: Math.abs(m.qty),
+        usd: m.usd == null ? null : Math.abs(m.usd),
+        gainUsd: null,
+      };
+      p.trades.push(trade);
       if (m.qty > 0) {
         if (m.usd == null) p.uq += m.qty;
         else add(p, { kq: m.qty, kc: -m.usd, uq: 0 });
-      } else if (m.qty < 0) {
+      } else {
         const sold = take(p, -m.qty);
-        if (m.usd != null) p.realized += m.usd * (sold.kq / -m.qty) - sold.kc;
+        if (m.usd == null) continue;
+        const gain = m.usd * (sold.kq / -m.qty) - sold.kc;
+        p.realized += gain;
+        if (sold.kq >= -m.qty * (1 - SLACK)) trade.gainUsd = gain;
       }
     }
   }
 
   return Object.fromEntries(
-    [...positions].map(([token, p]) => [token, { knownQty: p.kq + p.parked.kq, knownCostUsd: p.kc + p.parked.kc, unknownQty: p.uq + p.parked.uq, realizedUsd: p.realized }])
+    [...positions].map(([token, p]) => [token, { knownQty: p.kq + p.parked.kq, knownCostUsd: p.kc + p.parked.kc, unknownQty: p.uq + p.parked.uq, realizedUsd: p.realized, trades: p.trades }])
   );
 }
-
-/** Rounding and share-ratio dust we ignore when comparing token amounts. */
-const SLACK = 0.005;
 
 export interface HoldingResult {
   avgPaidUsd: number;

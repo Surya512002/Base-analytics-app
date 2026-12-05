@@ -5,6 +5,7 @@ import type { WalletAppState } from "@/hooks/useWalletApp";
 import { BASE_STOCKS, ALL_BASE_STOCKS } from "@/lib/stocks/base-stocks";
 import { isNewStock } from "@/lib/stocks/tokenized-stocks-registry";
 import { BASE_LENDING_MARKETS } from "@/lib/lending/markets";
+import IdleUsdc from "@/components/stocks/IdleUsdc";
 import type { LendingMarket } from "@/lib/lending/types";
 import {
   getUnifiedStockLendingComparison,
@@ -829,6 +830,8 @@ export default function LendingHub({
 
       {/* Under the tabs on My Stocks, so a late-loading panel does not push the page away from them. */}
       {positionsFirst && activeTab === "portfolio" && positionsPanel}
+
+      {activeTab === "markets" && <IdleUsdc walletAddress={userAddress ?? null} connType={connType} />}
 
       {/* 5. ACTIVE SHOWCASE VIEW */}
       {activeTab === "orders" ? (

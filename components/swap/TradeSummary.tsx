@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { CheckCircle2, ExternalLink, X } from "lucide-react";
 import { formatTokenAmount } from "@/lib/launchpad/format";
 
@@ -53,6 +54,11 @@ export default function TradeSummary({
         <button type="button" onClick={onSell} className="min-h-11 w-full cursor-pointer rounded-xl border border-rose-500/40 font-bold text-rose-600 dark:text-rose-400">
           Sell what you just bought
         </button>
+      )}
+      {trade.symbol === "USDC" && (
+        <Link href="/lend?view=portfolio" className="flex min-h-11 items-center justify-center rounded-xl border border-[var(--brand)] font-bold text-[var(--brand-text)]">
+          Earn on this USDC
+        </Link>
       )}
       <a href={`https://basescan.org/address/${wallet}#tokentxns`} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 font-bold underline hover:opacity-80">
         BaseScan <ExternalLink size={12} />

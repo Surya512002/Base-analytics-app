@@ -51,7 +51,7 @@ describe("costBasis", () => {
 });
 
 describe("results", () => {
-  const p = { knownQty: 2, knownCostUsd: 100, unknownQty: 0, realizedUsd: 0 };
+  const p = { knownQty: 2, knownCostUsd: 100, unknownQty: 0, realizedUsd: 0, trades: [] };
   it("prices a holding and a quoted sale against what was paid", () => {
     expect(holdingResult(p, 2, 60)).toMatchObject({ avgPaidUsd: 50, gainUsd: 20, gainPct: 20, partial: false });
     expect(holdingResult(p, 3, 60)).toMatchObject({ qty: 2, partial: true });

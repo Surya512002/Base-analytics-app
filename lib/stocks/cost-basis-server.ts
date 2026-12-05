@@ -8,7 +8,7 @@ import type { HistoryDeps } from "@/lib/plans/history-server";
 
 const MAX_PAGES = 4;
 
-type Row = { hash: string; blockNum: string; uniqueId?: string; from: string; to: string | null; rawContract?: { address?: string; value?: string; decimal?: string } };
+type Row = { hash: string; blockNum: string; uniqueId?: string; from: string; to: string | null; rawContract?: { address?: string; value?: string; decimal?: string }; metadata?: { blockTimestamp?: string } };
 
 /** One side (sent or received) of a wallet's transfers of `tokens`; `complete` is false when pages ran out. */
 async function side(deps: HistoryDeps, filter: object): Promise<{ rows: Row[]; complete: boolean }> {
@@ -16,7 +16,7 @@ async function side(deps: HistoryDeps, filter: object): Promise<{ rows: Row[]; c
   let pageKey: string | undefined;
   for (let page = 0; page < MAX_PAGES; page++) {
     const [res] = await deps.rpcBatch([
-      { method: "alchemy_getAssetTransfers", params: [{ toBlock: "latest", category: ["erc20"], order: "asc", maxCount: "0x3e8", excludeZeroValue: true, ...filter, ...(pageKey ? { pageKey } : {}) }] },
+      { method: "alchemy_getAssetTransfers", params: [{ toBlock: "latest", category: ["erc20"], order: "asc", maxCount: "0x3e8", excludeZeroValue: true, withMetadata: true, ...filter, ...(pageKey ? { pageKey } : {}) }] },
     ]);
     if (!res) throw new Error("transfer lookup failed");
     const data = res as { transfers?: Row[]; pageKey?: string };
@@ -31,7 +31,7 @@ function toTransfer(r: Row): Transfer | null {
   const { address, value, decimal } = r.rawContract ?? {};
   const logIndex = Number(r.uniqueId?.split(":").pop());
   if (!address || !value || !decimal || !r.to || !Number.isInteger(logIndex)) return null;
-  return { hash: r.hash, block: Number(r.blockNum), logIndex, token: address, from: r.from, to: r.to, amount: Number(BigInt(value)) / 10 ** Number(decimal) };
+  return { hash: r.hash, block: Number(r.blockNum), logIndex, token: address, from: r.from, to: r.to, amount: Number(BigInt(value)) / 10 ** Number(decimal), time: r.metadata?.blockTimestamp };
 }
 
 /**
