@@ -100,7 +100,7 @@ export default function PositionsPanel({
             <div>
               <h3 className="text-xs sm:text-sm font-black text-[var(--ink)]">Your Positions &amp; Health</h3>
               <p className="text-[11px] text-[var(--ink-muted)]">
-                Connect your wallet on Base to query live collateral deposits, debt, and gauge positions.
+                Connect your wallet to see what you&apos;ve lent, what you&apos;ve borrowed, and how safe each loan is.
               </p>
             </div>
           </div>
@@ -275,7 +275,7 @@ export default function PositionsPanel({
               <h2 className="text-sm font-black text-[var(--ink)]">Your Positions &amp; Health</h2>
             </div>
             <p className="text-xs text-[var(--ink-muted)]">
-              Verified on-chain collateral, debt, and gauge positions on Base mainnet
+              What you&apos;ve lent and borrowed, read from Base
             </p>
           </div>
         </div>

@@ -2,21 +2,34 @@
 
 import { useState } from "react";
 import { formatUnits } from "viem";
-import { Clock, Loader2, LogOut } from "lucide-react";
+import { Loader2, LogOut } from "lucide-react";
 import { fetchSwapQuote } from "@/lib/api/launchpad-client";
-import { getEquityMarketStatus } from "@/lib/stocks/nav-tracker";
+import StockPriceCompare from "@/components/stocks/StockPriceCompare";
+import { useStockReference } from "@/hooks/useStockReferences";
 import { checkExit, describeExit } from "@/lib/stocks/exit-check";
 import { USDC_DECIMALS } from "@/lib/launchpad/tokens-base";
 
 type State = { kind: "idle" } | { kind: "checking" } | { kind: "done"; text: string } | { kind: "failed" };
 
 /**
- * Two things worth knowing before trading a stock token: whether the real market is shut, and how
- * much could be sold on-chain before the price moves hard. Mount with `key={token}`.
+ * Two things worth knowing before trading a stock token: how its price here compares with the real
+ * stock's (and whether that market is open), and how much could be sold on-chain before the price moves hard. Mount with `key={token}`.
  */
-export default function StockMarketCheck({ token, symbol, decimals }: { token: string; symbol: string; decimals: number }) {
+export default function StockMarketCheck({
+  token,
+  symbol,
+  decimals,
+  priceUsd,
+  showPrices = true,
+}: {
+  token: string;
+  symbol: string;
+  decimals: number;
+  priceUsd: number | null;
+  showPrices?: boolean;
+}) {
   const [state, setState] = useState<State>({ kind: "idle" });
-  const market = getEquityMarketStatus();
+  const reference = useStockReference(showPrices ? token : null);
 
   const run = async () => {
     setState({ kind: "checking" });
@@ -42,15 +55,7 @@ export default function StockMarketCheck({ token, symbol, decimals }: { token: s
 
   return (
     <div className="space-y-2 rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-2)] p-3 text-xs">
-      {!market.isOpen && (
-        <p className="flex items-start gap-2 font-bold text-[var(--ink)]">
-          <Clock size={14} aria-hidden className="mt-0.5 shrink-0 text-amber-500" />
-          <span>
-            {market.statusText}.
-            <span className="font-normal text-[var(--ink-muted)]"> Trading here continues on-chain, so the price can differ from the last stock market price.</span>
-          </span>
-        </p>
-      )}
+      {showPrices && <StockPriceCompare symbol={symbol} priceUsd={priceUsd} reference={reference} className="-m-1 border-0 bg-transparent" />}
       <div role="status" className="flex flex-wrap items-center justify-between gap-2">
         <span className="flex min-w-0 flex-1 items-start gap-2 font-bold text-[var(--ink)]">
           <LogOut size={14} aria-hidden className="mt-0.5 shrink-0 text-[var(--brand-text)]" />

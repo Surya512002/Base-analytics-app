@@ -127,6 +127,8 @@ interface DexSwapCardProps {
   onActiveDexChange?: (venue: SwapVenue | null) => void;
   /** Smaller amounts, for a narrow column beside a chart. */
   compact?: boolean;
+  /** The page already shows the stock's price box (Base vs stock market price), so don't repeat it. */
+  pagePricesShown?: boolean;
 }
 
 export default function DexSwapCard({
@@ -148,6 +150,7 @@ export default function DexSwapCard({
   dex: chosenDex,
   onActiveDexChange,
   compact = false,
+  pagePricesShown = false,
 }: DexSwapCardProps) {
   const { wallet, walletCore, swapLoading, handleTokenSwap } = app;
 
@@ -1351,7 +1354,14 @@ export default function DexSwapCard({
         )}
 
         {listedStock?.kind === "token" && !isStockTradeRestricted && (
-          <StockMarketCheck key={listedStock.address} token={listedStock.address} symbol={listedStock.symbol} decimals={listedStock.decimals} />
+          <StockMarketCheck
+            key={listedStock.address}
+            token={listedStock.address}
+            symbol={listedStock.symbol}
+            decimals={listedStock.decimals}
+            priceUsd={route?.pageToken.address.toLowerCase() === listedStock.address.toLowerCase() ? pageTokenUsd : null}
+            showPrices={!pagePricesShown}
+          />
         )}
 
         {stockTradability && stockTradability.status === "restricted" && (
