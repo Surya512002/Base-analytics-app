@@ -1,5 +1,6 @@
 "use client";
 
+import { knownErc20Decimals } from "@/lib/launchpad/erc20-meta";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Loader2, Search, X } from "lucide-react";
@@ -38,6 +39,8 @@ export function counterSymbol(counter?: SwapCounter | null): string {
 
 export function counterDecimalsOf(counter?: SwapCounter | null): number {
   if (!counter || counter.kind === "eth") return 18;
+  const known = counter.address ? knownErc20Decimals(counter.address) : null;
+  if (known != null) return known; // a stock's 8 wins over a guessed 18 from a list
   return typeof counter.decimals === "number" && counter.decimals > 0 ? counter.decimals : 18;
 }
 
