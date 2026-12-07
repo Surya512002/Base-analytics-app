@@ -91,27 +91,6 @@ export interface UserMarketPosition {
   healthFactor?: number;
 }
 
-export interface UserMorphoPosition {
-  marketId: `0x${string}`;
-  marketName: string;
-  collateralSymbol: string;
-  loanSymbol: string;
-  collateralAmount: bigint;
-  collateralFormatted: string;
-  collateralUsd: number;
-  borrowedAmount: bigint;
-  borrowedFormatted: string;
-  borrowedUsd: number;
-  suppliedLoanAmount?: bigint;
-  suppliedLoanUsd?: number;
-  healthFactor: number;
-  lltvPct: number;
-  currentLtvPct: number;
-  availableBorrowUsd: number;
-  oracleStatus: "active" | "paused";
-  isHealthy: boolean;
-}
-
 export interface UserStockPortfolioPosition {
   symbol: string;
   name: string;

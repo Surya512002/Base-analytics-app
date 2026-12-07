@@ -168,12 +168,12 @@ export default function LendingActionModal({
   const numAmount = parseFloat(amount) || 0;
   const apyRate =
     action === "borrow"
-      ? (market.borrowApr ?? 3.5) / 100
+      ? market.borrowApr != null ? market.borrowApr / 100 : null
       : action === "stake"
         ? (market.stakingApr ?? market.supplyApy) / 100
         : market.supplyApy / 100;
 
-  const estimatedYearlyYield = numAmount * apyRate;
+  const estimatedYearlyYield = numAmount * (apyRate ?? 0);
   const estimatedDailyYield = estimatedYearlyYield / 365;
 
   const handleQuickPercent = (pct: number) => {
@@ -628,11 +628,11 @@ export default function LendingActionModal({
                 </div>
               </div>
             )}
-            {numAmount > 0 && (
+            {numAmount > 0 && apyRate != null && (
               <div className="pt-2 border-t border-[var(--border-subtle)] flex justify-between items-center text-[var(--ink)]">
                 <span className="flex items-center gap-1 text-[var(--ink-muted)]">
                   <TrendingUp size={12} className="text-emerald-700 dark:text-emerald-400" />
-                  Est. Yearly Return
+                  {action === "borrow" ? "Est. Yearly Interest" : "Est. Yearly Return"}
                 </span>
                 <span className="font-bold text-emerald-700 dark:text-emerald-400">
                   {estimatedYearlyYield.toFixed(activeAsset.decimals === 6 ? 2 : 4)} {activeAsset.symbol} (~${estimatedDailyYield.toFixed(2)}/day)

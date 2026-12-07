@@ -460,7 +460,7 @@ function ActionDrawerContent({
   const yearlySupplyEarnings = parsedAmount * (supplyApyVal / 100);
 
   // Projected Borrow Metrics
-  const monthlyBorrowCost = (parsedAmount * ((option.borrowApr ?? 3.5) / 100)) / 12;
+  const monthlyBorrowCost = option.borrowApr != null ? (parsedAmount * (option.borrowApr / 100)) / 12 : null;
 
   // High risk or high LTV check
   const isHighRisk = option.riskLevel === "high";
@@ -909,25 +909,19 @@ function ActionDrawerContent({
                   <div className="flex justify-between">
                     <span>Borrow APR:</span>
                     <span className="font-mono font-bold text-[var(--ink)]">
-                      {option.borrowApr != null ? `${option.borrowApr.toFixed(2)}%` : "3.20%"}
+                      {option.borrowApr != null ? `${option.borrowApr.toFixed(2)}%` : "—"}
                     </span>
                   </div>
                   <div className="flex justify-between">
                     <span>Current Max LTV:</span>
                     <span className="font-mono font-bold text-[var(--ink)]">
-                      {option.maxLtv != null ? `${option.maxLtv}%` : "75%"}
+                      {option.maxLtv != null ? `${option.maxLtv}%` : "—"}
                     </span>
                   </div>
                   <div className="flex justify-between">
                     <span>Est. Monthly Interest:</span>
                     <span className="font-mono font-bold text-[var(--ink)]">
-                      ~${monthlyBorrowCost.toFixed(2)} USDC
-                    </span>
-                  </div>
-                  <div className="flex justify-between">
-                    <span>Liquidation Buffer:</span>
-                    <span className="font-mono font-bold text-emerald-600 dark:text-emerald-400">
-                      Safe (&gt;1.5 Health)
+                      {monthlyBorrowCost != null ? `~$${monthlyBorrowCost.toFixed(2)} USDC` : "—"}
                     </span>
                   </div>
                 </div>
