@@ -7,7 +7,6 @@ import {
 } from "@/lib/utils/voucher";
 import { getBaseStockBySymbol } from "@/lib/stocks/base-stocks";
 import AppLogo from "@/components/ui/AppLogo";
-import { TrendingUp } from "lucide-react";
 
 function BaseNetworkBadge({ size = "sm" }: { size?: "sm" | "md" }) {
   const dim = size === "md" ? "w-5 h-5" : "w-4 h-4";

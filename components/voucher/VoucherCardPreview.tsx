@@ -11,7 +11,7 @@ import {
 import { getBaseStockBySymbol } from "@/lib/stocks/base-stocks";
 import ShareCount from "@/components/stocks/ShareCount";
 import AppLogo from "@/components/ui/AppLogo";
-import { ShieldCheck, AlertCircle } from "lucide-react";
+import { AlertCircle } from "lucide-react";
 import type { CardTheme } from "./voucher-types";
 import { CARD_THEME_OPTIONS } from "./voucher-constants";
 

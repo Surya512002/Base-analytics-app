@@ -1,9 +1,8 @@
 "use client";
 
 import { useState, useRef, useEffect } from "react";
-import ActivePill from "@/components/ui/motion/ActivePill";
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import { useRouter } from "next/navigation";
 import ActivePlace from "@/components/shell/ActivePlace";
 import { PLACE_HREF, TOP_NAV } from "@/lib/nav/directory";
 import {
@@ -49,7 +48,6 @@ export default function AppHeader({
   siweSigningIn,
   onSiweSignIn,
 }: AppHeaderProps) {
-  const pathname = usePathname();
   const router = useRouter();
   const profileHref = walletAddress ? `/creator/${walletAddress}` : "/profile";
 

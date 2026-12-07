@@ -5,8 +5,6 @@ import {
   fetchBlockscoutTxs,
 } from "@/lib/api/blockscout";
 import {
-  fetchAlchemyTxsFast,
-  fetchAlchemyTxsIncoming,
   fetchAlchemyTxsUnified,
 } from "@/lib/api/alchemy";
 import { fetchBasescanAllFast } from "@/lib/api/basescan";

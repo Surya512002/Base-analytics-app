@@ -365,7 +365,6 @@ export async function analyzeWalletAddress(
 
   const {
     dexTradeCount,
-    dexVolumeUSD,
     dexVolumeETH,
     dexTradeCount30d,
     dexVolumeUSD30d,

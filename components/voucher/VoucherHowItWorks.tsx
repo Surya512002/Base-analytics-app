@@ -4,12 +4,6 @@ import React, { useState } from "react";
 import {
   ChevronDown,
   HelpCircle,
-  Sparkles,
-  Zap,
-  ShieldCheck,
-  Gift,
-  Share2,
-  Wallet,
 } from "lucide-react";
 import { TOKENIZED_STOCKS_LABEL } from "@/lib/stocks/stock-count";
 

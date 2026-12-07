@@ -73,7 +73,6 @@ export default function LendingActionModal({
   const [walletBalance, setWalletBalance] = useState<number | null>(null);
   const [walletBalanceRaw, setWalletBalanceRaw] = useState<bigint>(BigInt(0));
   const [loadingBalance, setLoadingBalance] = useState(false);
-  const [balanceError, setBalanceError] = useState(false);
 
   const availableActions: ActionModalType[] = [];
   if (market.category === "stocks_borrow" || market.category === "crypto_borrow") {
