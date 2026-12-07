@@ -418,7 +418,6 @@ export default function LendingHub({
   const [isRefreshingPositions, setIsRefreshingPositions] = useState<boolean>(false);
   const [lastPositionsUpdated, setLastPositionsUpdated] = useState<number>(() => Date.now());
   const [positionsSecondsAgo, setPositionsSecondsAgo] = useState<number>(0);
-  const [isMockPositionsData, setIsMockPositionsData] = useState<boolean>(false);
   const [isWrongNetwork, setIsWrongNetwork] = useState<boolean>(false);
 
   // Check if wallet is on Base (8453 / 0x2105)
@@ -484,7 +483,6 @@ export default function LendingHub({
       const res = await fetchAllUserPositions(addr as `0x${string}`, discoveredRef.current);
       setUserPositions(res.positions);
       setPositionsErrors(res.errors);
-      setIsMockPositionsData(res.isMockData);
       setLastPositionsUpdated(Date.now());
     } catch (err: unknown) {
       console.error("Failed to read user positions:", err);
@@ -520,7 +518,6 @@ export default function LendingHub({
       setUserPositions([]);
       setPositionsErrors({});
       setIsLoadingPositions(false);
-      setIsMockPositionsData(false);
       return;
     }
     void loadUserPositions(userAddress);
@@ -729,7 +726,6 @@ export default function LendingHub({
       isRefreshing={isRefreshingPositions}
       lastUpdatedSecondsAgo={positionsSecondsAgo}
       onRequestConnect={onRequestConnect}
-      isMockData={isMockPositionsData}
       onOpenAction={(marketId, action) => {
         // The USDC deposit is managed on the idle-USDC card, which sits on the markets tab.
         if (marketId === AAVE_USDC_POSITION_ID) {

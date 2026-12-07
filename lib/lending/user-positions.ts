@@ -55,7 +55,6 @@ export interface PositionsFetchResult {
   positions: UserProtocolPosition[];
   errors: Record<string, string>;
   timestamp: number;
-  isMockData: boolean;
 }
 
 /** Result of one multicall entry when `allowFailure: true`. */
@@ -299,49 +298,6 @@ export async function fetchAllUserPositions(
   /** The Morpho markets the discovery engine found; without them Morpho loans are not read. */
   morphoMarkets: readonly NormalizedMarket[] = []
 ): Promise<PositionsFetchResult> {
-  const isMockEnabled =
-    typeof process !== "undefined" &&
-    process.env.NEXT_PUBLIC_USE_MOCK_POSITIONS === "true";
-
-  if (isMockEnabled) {
-    return {
-      positions: [
-        {
-          id: "mock-beefy-nvda",
-          protocol: "beefy",
-          protocolName: "Beefy Finance",
-          protocolBadge: "Demo Vault",
-          marketId: "mock-beefy-nvda",
-          marketName: "NVDAc-USDC Auto-Compounder",
-          assetSymbol: "NVDAc",
-          assetName: "NVIDIA Corp (Coinbase B20)",
-          assetAddress: "0xb20000000000000000000078ee7ce2fe4908108c",
-          type: "supplied",
-          suppliedAmount: 5.0,
-          borrowedAmount: 200.0,
-          suppliedFormatted: "5.0000 vault shares",
-          borrowedFormatted: "200.00 USDC",
-          suppliedUsd: 691.25,
-          borrowedUsd: 200.0,
-          apy: 0,
-          apr: 0,
-          healthFactor: 2.66,
-          ltv: 28.9,
-          liquidationPrice: 51.95,
-          explorerUrl: "https://basescan.org/address/0xD317fDf7e7E3BA9dc9A73CAe2E54732646866025",
-          contractAddress: "0xD317fDf7e7E3BA9dc9A73CAe2E54732646866025",
-          canAdd: true,
-          canWithdraw: true,
-          canBorrow: false,
-          canRepay: false,
-        },
-      ],
-      errors: {},
-      timestamp: Date.now(),
-      isMockData: true,
-    };
-  }
-
   const errors: Record<string, string> = {};
   const allPositions: UserProtocolPosition[] = [];
 
@@ -387,6 +343,5 @@ export async function fetchAllUserPositions(
     positions: allPositions,
     errors,
     timestamp: Date.now(),
-    isMockData: false,
   };
 }

@@ -48,7 +48,6 @@ describe("Base Mainnet Fork & On-Chain Protocol Verification", () => {
   it("verifies real on-chain position reader returns ZERO positions for a fresh wallet (no fake fallbacks)", async () => {
     const result = await fetchAllUserPositions(freshWallet);
 
-    expect(result.isMockData).toBe(false);
     expect(result.positions).toEqual([]);
     expect(result.positions.length).toBe(0);
   });
