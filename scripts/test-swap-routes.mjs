@@ -68,6 +68,8 @@ function resolveBaseUrl() {
 }
 
 const BASE = resolveBaseUrl();
+/** The live check runs from GitHub machines in the US, which the app blocks; this key lets its API calls through. */
+const HEADERS = process.env.LIVE_CHECK_TOKEN ? { authorization: `Bearer ${process.env.LIVE_CHECK_TOKEN}` } : {};
 
 const USDC = "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913";
 /** Brett on Base — liquid on multiple DEXes. */
@@ -194,7 +196,7 @@ const CASES = [
 async function preflight() {
   const url = `${BASE}/api/launchpad/status`;
   try {
-    const res = await fetch(url, { cache: "no-store", signal: AbortSignal.timeout(12_000) });
+    const res = await fetch(url, { cache: "no-store", headers: HEADERS, signal: AbortSignal.timeout(12_000) });
     const ct = res.headers.get("content-type") || "";
     if (!res.ok) {
       throw new Error(`HTTP ${res.status} from ${url}`);
@@ -238,7 +240,7 @@ async function dexScreenerUsd(token) {
 
 async function quoteOnce(testCase) {
   const qs = new URLSearchParams(testCase.params);
-  const res = await fetch(`${BASE}/api/launchpad/quote?${qs}`, { cache: "no-store", signal: AbortSignal.timeout(20_000) });
+  const res = await fetch(`${BASE}/api/launchpad/quote?${qs}`, { cache: "no-store", headers: HEADERS, signal: AbortSignal.timeout(20_000) });
   const ct = res.headers.get("content-type") || "";
   if (!ct.includes("application/json")) throw new Error(`non-JSON response: ${(await res.text()).slice(0, 60)}`);
   return res.json();
@@ -279,7 +281,7 @@ async function runCase(testCase, usd) {
 
 /** The app's own price for the stock must match DexScreener's: a stale cached copy once showed a day-old price. */
 async function checkPriceFresh(stockUsd) {
-  const res = await fetch(`${BASE}/api/launchpad/token/${STOCK}`, { cache: "no-store", signal: AbortSignal.timeout(20_000) });
+  const res = await fetch(`${BASE}/api/launchpad/token/${STOCK}`, { cache: "no-store", headers: HEADERS, signal: AbortSignal.timeout(20_000) });
   const d = await res.json();
   const pairs = (d.pairs ?? []).filter((p) => p.baseToken?.address?.toLowerCase() === STOCK.toLowerCase());
   pairs.sort((a, b) => (b.liquidity?.usd ?? 0) - (a.liquidity?.usd ?? 0));

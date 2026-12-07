@@ -3,6 +3,9 @@ name: Live site check
 # CI tests a fresh build; some bugs only appear on the running site (stale cached prices, settings that
 # exist only on Vercel). This runs the same swap and price checks against production every 30 minutes.
 # A failed run makes GitHub email the repository owner.
+#
+# GitHub's machines are in the US, which the app blocks. Pages are expected to answer 451 there (that also
+# shows the block works); API calls carry LIVE_CHECK_TOKEN, which lib/compliance/us-block.ts lets through.
 on:
   schedule:
     - cron: "7,37 * * * *"
@@ -28,13 +31,21 @@ jobs:
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: .nvmrc
-      - name: Pages load
+      - name: Site answers
         run: |
+          code=$(curl -s -o /dev/null -w "%{http_code}" --max-time 30 "$SITE/api/health")
+          echo "/api/health → $code"
+          [ "$code" = "200" ] || exit 1
+          # 451 from a US machine is the block working; 200 if GitHub ever runs this from elsewhere.
           for path in / /swap /trade /explore /lend; do
             code=$(curl -s -o /dev/null -w "%{http_code}" --max-time 30 "$SITE$path")
             echo "$path → $code"
-            [ "$code" = "200" ] || exit 1
+            [ "$code" = "451" ] || [ "$code" = "200" ] || exit 1
           done
       # No npm install: the script uses only Node's own modules.
       - name: Swap quotes make sense and prices are fresh
-        run: SWAP_ROUTES_URL="$SITE" node scripts/test-swap-routes.mjs
+        env:
+          LIVE_CHECK_TOKEN: ${{ secrets.LIVE_CHECK_TOKEN }}
+        run: |
+          [ -n "$LIVE_CHECK_TOKEN" ] || { echo "LIVE_CHECK_TOKEN secret is missing"; exit 1; }
+          SWAP_ROUTES_URL="$SITE" node scripts/test-swap-routes.mjs
