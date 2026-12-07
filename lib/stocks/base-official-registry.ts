@@ -3,13 +3,13 @@
  *
  * Source: https://www.base.org/stocks#registry (Listings), read from the rendered page on
  * 2026-11-14: 358 entries; 57 more mirrored on 2026-11-25 (415 entries,
- * the same address set as Coinbase's list at api.coinbase.com/v1/tokenized-stocks). Addresses are taken verbatim from each row's basescan link.
+ * the same address set as Coinbase's list at api.coinbase.com/v1/tokenized-stocks); 63 more from that list on 2026-12-07 (478). Addresses are taken verbatim from each row's basescan link.
  * Base: "If a token is not on this list, Coinbase did not issue it."
  *
  * Format: [ticker, company name, contract address]. Do not edit by hand except to mirror the
  * official page; test/stocks/base-verified.test.ts checks checksums and uniqueness.
  */
-export const BASE_OFFICIAL_REGISTRY_READ_AT = "2026-11-25";
+export const BASE_OFFICIAL_REGISTRY_READ_AT = "2026-12-07";
 export const BASE_OFFICIAL_REGISTRY_URL = "https://www.base.org/stocks#registry";
 
 export const BASE_OFFICIAL_REGISTRY: ReadonlyArray<readonly [string, string, `0x${string}`]> = [
@@ -429,4 +429,68 @@ export const BASE_OFFICIAL_REGISTRY: ReadonlyArray<readonly [string, string, `0x
   ["VRDNc", "Viridian Therapeutics, Inc.", "0xb200000000000000000000ef8D64f65302eC1FB2"],
   ["WAYc", "Waystar Holding Corp.", "0xB2000000000000000000003496C04Fcfee6997E0"],
   ["YELPc", "Yelp Inc.", "0xB2000000000000000000006454926Ad8576DC50e"],
+  // Added 2026-12-07 from Coinbase's list (api.coinbase.com/v1/tokenized-stocks), same issuer.
+  ["ADMAc", "ADMA Biologics, Inc.", "0xB200000000000000000000d227F83fe318931fc7"],
+  ["ADSKc", "Autodesk, Inc.", "0xb200000000000000000000aA6470078CC929CF50"],
+  ["AMBQc", "Ambiq Micro, Inc.", "0xB200000000000000000000dB2EEE4ED9679CA6B5"],
+  ["ANABc", "AnaptysBio, Inc.", "0xB20000000000000000000033C413E9C60Ca72224"],
+  ["ARDXc", "Ardelyx, Inc.", "0xb200000000000000000000e649C3975Da76D336D"],
+  ["ARQTc", "Arcutis Biotherapeutics, Inc.", "0xB2000000000000000000009a939D1e9e1b909251"],
+  ["AVTXc", "Avalo Therapeutics, Inc.", "0xB2000000000000000000007cB36dD99e733e56c6"],
+  ["AXSMc", "Axsome Therapeutics, Inc.", "0xb200000000000000000000c6a2d6413925fC136f"],
+  ["BBWIc", "Bath & Body Works, Inc.", "0xb200000000000000000000935d115e89010E4e0C"],
+  ["BCRXc", "BioCryst Pharmaceuticals, Inc.", "0xb200000000000000000000675818e8a4AcA737B0"],
+  ["BILLc", "BILL Holdings, Inc.", "0xb2000000000000000000005d391f5778C856A625"],
+  ["BOXc", "Box, Inc.", "0xb200000000000000000000Fe850D3B1339314e46"],
+  ["CELCc", "Celcuity Inc.", "0xb2000000000000000000008f7ee7D4321CEcF830"],
+  ["CLDXc", "Celldex Therapeutics, Inc.", "0xB2000000000000000000006e57824DaFb1b66f21"],
+  ["COLLc", "Collegium Pharmaceutical, Inc.", "0xB200000000000000000000837A87D5b129bf756e"],
+  ["CORTc", "Corcept Therapeutics Incorporated", "0xB2000000000000000000007EcCD52cEda8960c32"],
+  ["DTEc", "DTE Energy Company", "0xB200000000000000000000238d18CEEdc0d8fFb5"],
+  ["DXCc", "DXC Technology Company", "0xb2000000000000000000008292436d44743BFd96"],
+  ["EPAMc", "EPAM Systems, Inc.", "0xB200000000000000000000e6EEB25F3917454Cc7"],
+  ["EXELc", "Exelixis, Inc.", "0xB200000000000000000000a396b64e3df80d5f0f"],
+  ["GERNc", "Geron Corporation", "0xB2000000000000000000008310362a22b2F33304"],
+  ["GLUEc", "Monte Rosa Therapeutics, Inc.", "0xb200000000000000000000c5C66837C8cEbF2Dfe"],
+  ["HALOc", "Halozyme Therapeutics, Inc.", "0xB20000000000000000000047a6EDD44359F79A9e"],
+  ["HUBSc", "HubSpot, Inc.", "0xB2000000000000000000002505CADf02C8a515ED"],
+  ["IMMXc", "Immix Biopharma, Inc.", "0xB2000000000000000000002dD78499a8d966BedE"],
+  ["INBXc", "Inhibrx Biosciences, Inc.", "0xb2000000000000000000000EE7e0F15C17cfeaA7"],
+  ["INCYc", "Incyte Corporation", "0xb200000000000000000000A2fda6767891924F2d"],
+  ["INODc", "Innodata Inc.", "0xB200000000000000000000c72eF08AAE0A18AAcF"],
+  ["INSMc", "Insmed Incorporated", "0xB200000000000000000000f172eB345a07c963Ea"],
+  ["IOTc", "Samsara Inc.", "0xB200000000000000000000828945c9970fe196b3"],
+  ["IPGPc", "IPG Photonics Corporation", "0xB200000000000000000000bD3B33215F594C3864"],
+  ["IRWDc", "Ironwood Pharmaceuticals, Inc.", "0xb2000000000000000000007B4Cae7584CdAE2eE9"],
+  ["KOPNc", "Kopin Corporation", "0xB200000000000000000000584316B78ae62565Fd"],
+  ["KURAc", "Kura Oncology, Inc.", "0xB2000000000000000000006B1E307720e41eA08C"],
+  ["MANEc", "Veradermics, Incorporated", "0xb200000000000000000000E547F9DC9499D79625"],
+  ["MIRMc", "Mirum Pharmaceuticals, Inc.", "0xb200000000000000000000eE36d68cbA26e46C1A"],
+  ["MNKDc", "MannKind Corporation", "0xB2000000000000000000000Da4a3Bd919C4C4408"],
+  ["NCNOc", "nCino, Inc.", "0xB200000000000000000000BE12213c22Be20Bd15"],
+  ["OLMAc", "Olema Oncology, Inc.", "0xB200000000000000000000E27eE68303D79914F1"],
+  ["ONTOc", "Onto Innovation Inc.", "0xb200000000000000000000d8E05C498d81D2ee89"],
+  ["Pc", "Everpure, Inc.", "0xB200000000000000000000edA6Af31FC74a03054"],
+  ["PCVXc", "Vaxcyte, Inc.", "0xB200000000000000000000AC0B2Fac555D4BF264"],
+  ["PHATc", "Phathom Pharmaceuticals, Inc.", "0xB200000000000000000000b5D38f253f432Df018"],
+  ["PRAXc", "Praxis Precision Medicines, Inc.", "0xb20000000000000000000060b0B6e14c9BBd1939"],
+  ["PTGXc", "Protagonist Therapeutics, Inc.", "0xB200000000000000000000eE08e8330c9BD8dE2A"],
+  ["RLAYc", "Relay Therapeutics, Inc.", "0xb200000000000000000000cFc4750e6EDbA676e2"],
+  ["RMBSc", "Rambus Inc.", "0xb2000000000000000000009A011B0f3d531e045A"],
+  ["RXTc", "Rackspace Technology, Inc.", "0xb200000000000000000000604233eC314D321265"],
+  ["SAILc", "SailPoint, Inc.", "0xb2000000000000000000005f70980A7864dA6FA6"],
+  ["SMMTc", "Summit Therapeutics Inc.", "0xb200000000000000000000Bd5C201c8b3030EfC2"],
+  ["SMTCc", "Semtech Corporation", "0xB2000000000000000000000DcE8Fb127AdA8c4b0"],
+  ["SVRAc", "Savara Inc.", "0xb20000000000000000000096a4B561977B9Cf205"],
+  ["TDCc", "Teradata Corporation", "0xb200000000000000000000C7AE77BA53222f80B0"],
+  ["TNGXc", "Tango Therapeutics, Inc.", "0xb200000000000000000000cD740c7A29AfAe38a4"],
+  ["TWLOc", "Twilio Inc.", "0xB2000000000000000000001Efb895a436EF861c6"],
+  ["UCTTc", "Ultra Clean Holdings, Inc.", "0xB200000000000000000000285Cb300d7e27dA1eE"],
+  ["UTHRc", "United Therapeutics Corporation", "0xB200000000000000000000eBF10bd33CCB8e1eAd"],
+  ["VICRc", "Vicor Corporation", "0xB20000000000000000000062f12d594eC5f0d9dF"],
+  ["VIRc", "Vir Biotechnology, Inc.", "0xb2000000000000000000004092621cfc02e8A521"],
+  ["VSTMc", "Verastem, Inc.", "0xb2000000000000000000002aF8913bDeef12eE0A"],
+  ["WDAYc", "Workday, Inc.", "0xB200000000000000000000439057aBbEbD3164E6"],
+  ["XNCRc", "Xencor, Inc.", "0xb2000000000000000000004bfc005c86Bb282E68"],
+  ["ZBIOc", "Zenas BioPharma, Inc.", "0xb2000000000000000000006c1C35e679F48aF867"],
 ];

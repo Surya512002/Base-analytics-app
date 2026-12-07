@@ -13,10 +13,10 @@ import { getTokenizedStockBySymbol, isLiveStockAddress } from "@/lib/stocks/toke
 import { ALL_BASE_STOCKS, BASE_STOCKS } from "@/lib/stocks/base-stocks";
 
 describe("Base official stock list (base.org copy)", () => {
-  it("mirrors every stock Base lists (415), with valid checksummed, unique addresses", () => {
-    expect(BASE_OFFICIAL_REGISTRY).toHaveLength(415);
+  it("mirrors every stock Base lists (478), with valid checksummed, unique addresses", () => {
+    expect(BASE_OFFICIAL_REGISTRY).toHaveLength(478);
     for (const [, , address] of BASE_OFFICIAL_REGISTRY) expect(getAddress(address)).toBe(address);
-    expect(new Set(BASE_OFFICIAL_REGISTRY.map(([, , a]) => a.toLowerCase())).size).toBe(415);
+    expect(new Set(BASE_OFFICIAL_REGISTRY.map(([, , a]) => a.toLowerCase())).size).toBe(478);
   });
 
   it("every Coinbase stock with tokens in circulation is on base.org's list", () => {
