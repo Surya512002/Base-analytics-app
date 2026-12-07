@@ -1,7 +1,7 @@
 {
-  "auditDate": "2026-11-02T03:37:22.473Z",
-  "totalTokensAudited": 304,
-  "coveredBySourcesAtoD": 304,
+  "auditDate": "2026-12-07T15:32:39.903Z",
+  "totalTokensAudited": 564,
+  "coveredBySourcesAtoD": 564,
   "relyingOnPlaceholderCount": 0,
   "tokensRelyingOnPlaceholder": [],
   "tokens": [
@@ -3710,6 +3710,3646 @@
         "sourceA_registry": true,
         "sourceB_selfHosted": true,
         "sourceC_officialList": true,
+        "sourceD_dexProvider": false
+      },
+      "resolvedSource": "registry",
+      "placeholderUsed": false
+    },
+    {
+      "symbol": "ABSIc",
+      "name": "Absci Corporation",
+      "address": "0xb20000000000000000000010718397ACA876A20a",
+      "category": "stock",
+      "sources": {
+        "sourceA_registry": true,
+        "sourceB_selfHosted": true,
+        "sourceC_officialList": false,
+        "sourceD_dexProvider": false
+      },
+      "resolvedSource": "registry",
+      "placeholderUsed": false
+    },
+    {
+      "symbol": "ABTc",
+      "name": "Abbott Laboratories",
+      "address": "0xb200000000000000000000D6351D2Eb7ED29bf0b",
+      "category": "stock",
+      "sources": {
+        "sourceA_registry": true,
+        "sourceB_selfHosted": true,
+        "sourceC_officialList": false,
+        "sourceD_dexProvider": false
+      },
+      "resolvedSource": "registry",
+      "placeholderUsed": false
+    },
+    {
+      "symbol": "ACMRc",
+      "name": "ACM Research, Inc.",
+      "address": "0xB200000000000000000000Bd0EA991Ec5B5A8A03",
+      "category": "stock",
+      "sources": {
+        "sourceA_registry": true,
+        "sourceB_selfHosted": true,
+        "sourceC_officialList": false,
+        "sourceD_dexProvider": false
+      },
+      "resolvedSource": "registry",
+      "placeholderUsed": false
+    },
+    {
+      "symbol": "ADBEc",
+      "name": "Adobe Inc.",
+      "address": "0xB20000000000000000000034533Ed3961f222Cd4",
+      "category": "stock",
+      "sources": {
+        "sourceA_registry": true,
+        "sourceB_selfHosted": true,
+        "sourceC_officialList": false,
+        "sourceD_dexProvider": false
+      },
+      "resolvedSource": "registry",
+      "placeholderUsed": false
+    },
+    {
+      "symbol": "ADIc",
+      "name": "Analog Devices, Inc.",
+      "address": "0xB200000000000000000000c33e458d1f892A7917",
+      "category": "stock",
+      "sources": {
+        "sourceA_registry": true,
+        "sourceB_selfHosted": true,
+        "sourceC_officialList": false,
+        "sourceD_dexProvider": false
+      },
+      "resolvedSource": "registry",
+      "placeholderUsed": false
+    },
+    {
+      "symbol": "AFRMc",
+      "name": "Affirm Holdings, Inc.",
+      "address": "0xb200000000000000000000896d4cF2f1866d9bCe",
+      "category": "stock",
+      "sources": {
+        "sourceA_registry": true,
+        "sourceB_selfHosted": true,
+        "sourceC_officialList": false,
+        "sourceD_dexProvider": false
+      },
+      "resolvedSource": "registry",
+      "placeholderUsed": false
+    },
+    {
+      "symbol": "ALABc",
+      "name": "Astera Labs, Inc.",
+      "address": "0xb200000000000000000000476C5a355AbE1a2794",
+      "category": "stock",
+      "sources": {
+        "sourceA_registry": true,
+        "sourceB_selfHosted": true,
+        "sourceC_officialList": false,
+        "sourceD_dexProvider": false
+      },
+      "resolvedSource": "registry",
+      "placeholderUsed": false
+    },
+    {
+      "symbol": "ALNTc",
+      "name": "Allient Inc.",
+      "address": "0xB20000000000000000000011EEA811eAEdb29156",
+      "category": "stock",
+      "sources": {
+        "sourceA_registry": true,
+        "sourceB_selfHosted": true,
+        "sourceC_officialList": false,
+        "sourceD_dexProvider": false
+      },
+      "resolvedSource": "registry",
+      "placeholderUsed": false
+    },
+    {
+      "symbol": "AMATc",
+      "name": "Applied Materials, Inc.",
+      "address": "0xb2000000000000000000009C1A6794874DdAb197",
+      "category": "stock",
+      "sources": {
+        "sourceA_registry": true,
+        "sourceB_selfHosted": true,
+        "sourceC_officialList": false,
+        "sourceD_dexProvider": false
+      },
+      "resolvedSource": "registry",
+      "placeholderUsed": false
+    },
+    {
+      "symbol": "AMGNc",
+      "name": "Amgen Inc.",
+      "address": "0xB20000000000000000000049d38a179C97E33381",
+      "category": "stock",
+      "sources": {
+        "sourceA_registry": true,
+        "sourceB_selfHosted": true,
+        "sourceC_officialList": false,
+        "sourceD_dexProvider": false
+      },
+      "resolvedSource": "registry",
+      "placeholderUsed": false
+    },
+    {
+      "symbol": "AMKRc",
+      "name": "Amkor Technology, Inc.",
+      "address": "0xb2000000000000000000002C8b0e3d7Ff26f81a0",
+      "category": "stock",
+      "sources": {
+        "sourceA_registry": true,
+        "sourceB_selfHosted": true,
+        "sourceC_officialList": false,
+        "sourceD_dexProvider": false
+      },
+      "resolvedSource": "registry",
+      "placeholderUsed": false
+    },
+    {
+      "symbol": "ANETc",
+      "name": "Arista Networks, Inc.",
+      "address": "0xB200000000000000000000E71D4E45D1421251cb",
+      "category": "stock",
+      "sources": {
+        "sourceA_registry": true,
+        "sourceB_selfHosted": true,
+        "sourceC_officialList": false,
+        "sourceD_dexProvider": false
+      },
+      "resolvedSource": "registry",
+      "placeholderUsed": false
+    },
+    {
+      "symbol": "ASSTc",
+      "name": "Strive, Inc.",
+      "address": "0xb2000000000000000000002Cd78D7C981e97c330",
+      "category": "stock",
+      "sources": {
+        "sourceA_registry": true,
+        "sourceB_selfHosted": true,
+        "sourceC_officialList": false,
+        "sourceD_dexProvider": false
+      },
+      "resolvedSource": "registry",
+      "placeholderUsed": false
+    },
+    {
+      "symbol": "BAc",
+      "name": "The Boeing Company",
+      "address": "0xB200000000000000000000Fd10D35a781efB5C2F",
+      "category": "stock",
+      "sources": {
+        "sourceA_registry": true,
+        "sourceB_selfHosted": true,
+        "sourceC_officialList": false,
+        "sourceD_dexProvider": false
+      },
+      "resolvedSource": "registry",
+      "placeholderUsed": false
+    },
+    {
+      "symbol": "BACc",
+      "name": "Bank of America Corporation",
+      "address": "0xB200000000000000000000E3e784CDF88Df2959d",
+      "category": "stock",
+      "sources": {
+        "sourceA_registry": true,
+        "sourceB_selfHosted": true,
+        "sourceC_officialList": false,
+        "sourceD_dexProvider": false
+      },
+      "resolvedSource": "registry",
+      "placeholderUsed": false
+    },
+    {
+      "symbol": "BEAMc",
+      "name": "Beam Therapeutics Inc.",
+      "address": "0xB200000000000000000000dA21e7163dC02c0616",
+      "category": "stock",
+      "sources": {
+        "sourceA_registry": true,
+        "sourceB_selfHosted": true,
+        "sourceC_officialList": false,
+        "sourceD_dexProvider": false
+      },
+      "resolvedSource": "registry",
+      "placeholderUsed": false
+    },
+    {
+      "symbol": "BIIBc",
+      "name": "Biogen Inc.",
+      "address": "0xB20000000000000000000077bbd6469ecFE8c0b4",
+      "category": "stock",
+      "sources": {
+        "sourceA_registry": true,
+        "sourceB_selfHosted": true,
+        "sourceC_officialList": false,
+        "sourceD_dexProvider": false
+      },
+      "resolvedSource": "registry",
+      "placeholderUsed": false
+    },
+    {
+      "symbol": "BNCc",
+      "name": "BNB Standard Corporation",
+      "address": "0xb2000000000000000000008c1bAD82Fa061F818a",
+      "category": "stock",
+      "sources": {
+        "sourceA_registry": true,
+        "sourceB_selfHosted": true,
+        "sourceC_officialList": false,
+        "sourceD_dexProvider": false
+      },
+      "resolvedSource": "registry",
+      "placeholderUsed": false
+    },
+    {
+      "symbol": "CATc",
+      "name": "Caterpillar Inc.",
+      "address": "0xB2000000000000000000005de7f2E0AcA219c070",
+      "category": "stock",
+      "sources": {
+        "sourceA_registry": true,
+        "sourceB_selfHosted": true,
+        "sourceC_officialList": false,
+        "sourceD_dexProvider": false
+      },
+      "resolvedSource": "registry",
+      "placeholderUsed": false
+    },
+    {
+      "symbol": "CEGc",
+      "name": "Constellation Energy Corporation",
+      "address": "0xb200000000000000000000Da9874B62B55e791b5",
+      "category": "stock",
+      "sources": {
+        "sourceA_registry": true,
+        "sourceB_selfHosted": true,
+        "sourceC_officialList": false,
+        "sourceD_dexProvider": false
+      },
+      "resolvedSource": "registry",
+      "placeholderUsed": false
+    },
+    {
+      "symbol": "CGNXc",
+      "name": "Cognex Corporation",
+      "address": "0xB2000000000000000000002451aF655AE942308D",
+      "category": "stock",
+      "sources": {
+        "sourceA_registry": true,
+        "sourceB_selfHosted": true,
+        "sourceC_officialList": false,
+        "sourceD_dexProvider": false
+      },
+      "resolvedSource": "registry",
+      "placeholderUsed": false
+    },
+    {
+      "symbol": "CIENc",
+      "name": "Ciena Corporation",
+      "address": "0xB2000000000000000000008258e8647CEa5F4A19",
+      "category": "stock",
+      "sources": {
+        "sourceA_registry": true,
+        "sourceB_selfHosted": true,
+        "sourceC_officialList": false,
+        "sourceD_dexProvider": false
+      },
+      "resolvedSource": "registry",
+      "placeholderUsed": false
+    },
+    {
+      "symbol": "CLFc",
+      "name": "Cleveland-Cliffs Inc.",
+      "address": "0xb200000000000000000000bf75A42183508f2614",
+      "category": "stock",
+      "sources": {
+        "sourceA_registry": true,
+        "sourceB_selfHosted": true,
+        "sourceC_officialList": false,
+        "sourceD_dexProvider": false
+      },
+      "resolvedSource": "registry",
+      "placeholderUsed": false
+    },
+    {
+      "symbol": "CMGc",
+      "name": "Chipotle Mexican Grill, Inc.",
+      "address": "0xB200000000000000000000E4A60215E10D6D8c2b",
+      "category": "stock",
+      "sources": {
+        "sourceA_registry": true,
+        "sourceB_selfHosted": true,
+        "sourceC_officialList": false,
+        "sourceD_dexProvider": false
+      },
+      "resolvedSource": "registry",
+      "placeholderUsed": false
+    },
+    {
+      "symbol": "COPc",
+      "name": "ConocoPhillips",
+      "address": "0xB200000000000000000000eC622942B76a2d3b21",
+      "category": "stock",
+      "sources": {
+        "sourceA_registry": true,
+        "sourceB_selfHosted": true,
+        "sourceC_officialList": false,
+        "sourceD_dexProvider": false
+      },
+      "resolvedSource": "registry",
+      "placeholderUsed": false
+    },
+    {
+      "symbol": "CPNGc",
+      "name": "Coupang, Inc.",
+      "address": "0xB20000000000000000000038e9982fE875b7E066",
+      "category": "stock",
+      "sources": {
+        "sourceA_registry": true,
+        "sourceB_selfHosted": true,
+        "sourceC_officialList": false,
+        "sourceD_dexProvider": false
+      },
+      "resolvedSource": "registry",
+      "placeholderUsed": false
+    },
+    {
+      "symbol": "CSCOc",
+      "name": "Cisco Systems, Inc.",
+      "address": "0xb20000000000000000000015776Ea82655C4F034",
+      "category": "stock",
+      "sources": {
+        "sourceA_registry": true,
+        "sourceB_selfHosted": true,
+        "sourceC_officialList": false,
+        "sourceD_dexProvider": false
+      },
+      "resolvedSource": "registry",
+      "placeholderUsed": false
+    },
+    {
+      "symbol": "CVXc",
+      "name": "Chevron Corporation",
+      "address": "0xB2000000000000000000003bf350E420c13e431a",
+      "category": "stock",
+      "sources": {
+        "sourceA_registry": true,
+        "sourceB_selfHosted": true,
+        "sourceC_officialList": false,
+        "sourceD_dexProvider": false
+      },
+      "resolvedSource": "registry",
+      "placeholderUsed": false
+    },
+    {
+      "symbol": "DDOGc",
+      "name": "Datadog, Inc.",
+      "address": "0xb2000000000000000000002C99976e240eD773E6",
+      "category": "stock",
+      "sources": {
+        "sourceA_registry": true,
+        "sourceB_selfHosted": true,
+        "sourceC_officialList": false,
+        "sourceD_dexProvider": false
+      },
+      "resolvedSource": "registry",
+      "placeholderUsed": false
+    },
+    {
+      "symbol": "DECKc",
+      "name": "Deckers Outdoor Corporation",
+      "address": "0xb200000000000000000000B85ffF48d4a26C3145",
+      "category": "stock",
+      "sources": {
+        "sourceA_registry": true,
+        "sourceB_selfHosted": true,
+        "sourceC_officialList": false,
+        "sourceD_dexProvider": false
+      },
+      "resolvedSource": "registry",
+      "placeholderUsed": false
+    },
+    {
+      "symbol": "DELLc",
+      "name": "Dell Technologies Inc.",
+      "address": "0xb20000000000000000000050fE6d1Ef35B02E8fD",
+      "category": "stock",
+      "sources": {
+        "sourceA_registry": true,
+        "sourceB_selfHosted": true,
+        "sourceC_officialList": false,
+        "sourceD_dexProvider": false
+      },
+      "resolvedSource": "registry",
+      "placeholderUsed": false
+    },
+    {
+      "symbol": "DHRc",
+      "name": "Danaher Corporation",
+      "address": "0xB2000000000000000000001bcF0441201d513Fa5",
+      "category": "stock",
+      "sources": {
+        "sourceA_registry": true,
+        "sourceB_selfHosted": true,
+        "sourceC_officialList": false,
+        "sourceD_dexProvider": false
+      },
+      "resolvedSource": "registry",
+      "placeholderUsed": false
+    },
+    {
+      "symbol": "DKSc",
+      "name": "DICK'S Sporting Goods, Inc.",
+      "address": "0xB2000000000000000000008463bf2557B483AbF9",
+      "category": "stock",
+      "sources": {
+        "sourceA_registry": true,
+        "sourceB_selfHosted": true,
+        "sourceC_officialList": false,
+        "sourceD_dexProvider": false
+      },
+      "resolvedSource": "registry",
+      "placeholderUsed": false
+    },
+    {
+      "symbol": "DOCNc",
+      "name": "DigitalOcean Holdings, Inc.",
+      "address": "0xB20000000000000000000005bEFA57b9B871E737",
+      "category": "stock",
+      "sources": {
+        "sourceA_registry": true,
+        "sourceB_selfHosted": true,
+        "sourceC_officialList": false,
+        "sourceD_dexProvider": false
+      },
+      "resolvedSource": "registry",
+      "placeholderUsed": false
+    },
+    {
+      "symbol": "EBAYc",
+      "name": "eBay Inc.",
+      "address": "0xB2000000000000000000007578836b0Ff7780EB4",
+      "category": "stock",
+      "sources": {
+        "sourceA_registry": true,
+        "sourceB_selfHosted": true,
+        "sourceC_officialList": false,
+        "sourceD_dexProvider": false
+      },
+      "resolvedSource": "registry",
+      "placeholderUsed": false
+    },
+    {
+      "symbol": "EMRc",
+      "name": "Emerson Electric Co.",
+      "address": "0xB200000000000000000000FCD9C2A4Ee4A2B5481",
+      "category": "stock",
+      "sources": {
+        "sourceA_registry": true,
+        "sourceB_selfHosted": true,
+        "sourceC_officialList": false,
+        "sourceD_dexProvider": false
+      },
+      "resolvedSource": "registry",
+      "placeholderUsed": false
+    },
+    {
+      "symbol": "ENVXc",
+      "name": "Enovix Corporation",
+      "address": "0xB200000000000000000000BBc68170Eb0b049E42",
+      "category": "stock",
+      "sources": {
+        "sourceA_registry": true,
+        "sourceB_selfHosted": true,
+        "sourceC_officialList": false,
+        "sourceD_dexProvider": false
+      },
+      "resolvedSource": "registry",
+      "placeholderUsed": false
+    },
+    {
+      "symbol": "ETSYc",
+      "name": "Etsy, Inc.",
+      "address": "0xB200000000000000000000Ba75b2046AAD1C0a13",
+      "category": "stock",
+      "sources": {
+        "sourceA_registry": true,
+        "sourceB_selfHosted": true,
+        "sourceC_officialList": false,
+        "sourceD_dexProvider": false
+      },
+      "resolvedSource": "registry",
+      "placeholderUsed": false
+    },
+    {
+      "symbol": "FIGc",
+      "name": "Figma, Inc.",
+      "address": "0xb2000000000000000000003Fa80315bFd87eFed8",
+      "category": "stock",
+      "sources": {
+        "sourceA_registry": true,
+        "sourceB_selfHosted": true,
+        "sourceC_officialList": false,
+        "sourceD_dexProvider": false
+      },
+      "resolvedSource": "registry",
+      "placeholderUsed": false
+    },
+    {
+      "symbol": "GEc",
+      "name": "General Electric Company",
+      "address": "0xb200000000000000000000F5049c6a6F3a47348d",
+      "category": "stock",
+      "sources": {
+        "sourceA_registry": true,
+        "sourceB_selfHosted": true,
+        "sourceC_officialList": false,
+        "sourceD_dexProvider": false
+      },
+      "resolvedSource": "registry",
+      "placeholderUsed": false
+    },
+    {
+      "symbol": "GILDc",
+      "name": "Gilead Sciences, Inc.",
+      "address": "0xb200000000000000000000AcccFe56da68b19a0D",
+      "category": "stock",
+      "sources": {
+        "sourceA_registry": true,
+        "sourceB_selfHosted": true,
+        "sourceC_officialList": false,
+        "sourceD_dexProvider": false
+      },
+      "resolvedSource": "registry",
+      "placeholderUsed": false
+    },
+    {
+      "symbol": "GLWc",
+      "name": "Corning Incorporated",
+      "address": "0xB2000000000000000000008C06c1B3E7590ac982",
+      "category": "stock",
+      "sources": {
+        "sourceA_registry": true,
+        "sourceB_selfHosted": true,
+        "sourceC_officialList": false,
+        "sourceD_dexProvider": false
+      },
+      "resolvedSource": "registry",
+      "placeholderUsed": false
+    },
+    {
+      "symbol": "GRPNc",
+      "name": "Groupon, Inc.",
+      "address": "0xB2000000000000000000004637e5A787885C720D",
+      "category": "stock",
+      "sources": {
+        "sourceA_registry": true,
+        "sourceB_selfHosted": true,
+        "sourceC_officialList": false,
+        "sourceD_dexProvider": false
+      },
+      "resolvedSource": "registry",
+      "placeholderUsed": false
+    },
+    {
+      "symbol": "GSATc",
+      "name": "Globalstar, Inc.",
+      "address": "0xb2000000000000000000007E032680bAd472032f",
+      "category": "stock",
+      "sources": {
+        "sourceA_registry": true,
+        "sourceB_selfHosted": true,
+        "sourceC_officialList": false,
+        "sourceD_dexProvider": false
+      },
+      "resolvedSource": "registry",
+      "placeholderUsed": false
+    },
+    {
+      "symbol": "GTLBc",
+      "name": "GitLab Inc.",
+      "address": "0xb200000000000000000000df14B76C292A32982d",
+      "category": "stock",
+      "sources": {
+        "sourceA_registry": true,
+        "sourceB_selfHosted": true,
+        "sourceC_officialList": false,
+        "sourceD_dexProvider": false
+      },
+      "resolvedSource": "registry",
+      "placeholderUsed": false
+    },
+    {
+      "symbol": "HDc",
+      "name": "The Home Depot, Inc.",
+      "address": "0xB200000000000000000000b11c7e7295fE11fBa7",
+      "category": "stock",
+      "sources": {
+        "sourceA_registry": true,
+        "sourceB_selfHosted": true,
+        "sourceC_officialList": false,
+        "sourceD_dexProvider": false
+      },
+      "resolvedSource": "registry",
+      "placeholderUsed": false
+    },
+    {
+      "symbol": "HOODc",
+      "name": "Robinhood Markets, Inc.",
+      "address": "0xb2000000000000000000006F944897540579D3f2",
+      "category": "stock",
+      "sources": {
+        "sourceA_registry": true,
+        "sourceB_selfHosted": true,
+        "sourceC_officialList": false,
+        "sourceD_dexProvider": false
+      },
+      "resolvedSource": "registry",
+      "placeholderUsed": false
+    },
+    {
+      "symbol": "HPEc",
+      "name": "Hewlett Packard Enterprise Company",
+      "address": "0xB200000000000000000000d8aEccF70906AB125d",
+      "category": "stock",
+      "sources": {
+        "sourceA_registry": true,
+        "sourceB_selfHosted": true,
+        "sourceC_officialList": false,
+        "sourceD_dexProvider": false
+      },
+      "resolvedSource": "registry",
+      "placeholderUsed": false
+    },
+    {
+      "symbol": "IBMc",
+      "name": "International Business Machines Corporation",
+      "address": "0xb2000000000000000000009DB9ea88c3583B1EC8",
+      "category": "stock",
+      "sources": {
+        "sourceA_registry": true,
+        "sourceB_selfHosted": true,
+        "sourceC_officialList": false,
+        "sourceD_dexProvider": false
+      },
+      "resolvedSource": "registry",
+      "placeholderUsed": false
+    },
+    {
+      "symbol": "INFQc",
+      "name": "Infleqtion, Inc.",
+      "address": "0xb200000000000000000000b387255897C96fA9B1",
+      "category": "stock",
+      "sources": {
+        "sourceA_registry": true,
+        "sourceB_selfHosted": true,
+        "sourceC_officialList": false,
+        "sourceD_dexProvider": false
+      },
+      "resolvedSource": "registry",
+      "placeholderUsed": false
+    },
+    {
+      "symbol": "INTUc",
+      "name": "Intuit Inc.",
+      "address": "0xb200000000000000000000989432cD85947EE845",
+      "category": "stock",
+      "sources": {
+        "sourceA_registry": true,
+        "sourceB_selfHosted": true,
+        "sourceC_officialList": false,
+        "sourceD_dexProvider": false
+      },
+      "resolvedSource": "registry",
+      "placeholderUsed": false
+    },
+    {
+      "symbol": "IRONc",
+      "name": "Disc Medicine, Inc.",
+      "address": "0xb200000000000000000000bfeaBea0524c94AF03",
+      "category": "stock",
+      "sources": {
+        "sourceA_registry": true,
+        "sourceB_selfHosted": true,
+        "sourceC_officialList": false,
+        "sourceD_dexProvider": false
+      },
+      "resolvedSource": "registry",
+      "placeholderUsed": false
+    },
+    {
+      "symbol": "ISRGc",
+      "name": "Intuitive Surgical, Inc.",
+      "address": "0xB2000000000000000000002F7Bd112b645574214",
+      "category": "stock",
+      "sources": {
+        "sourceA_registry": true,
+        "sourceB_selfHosted": true,
+        "sourceC_officialList": false,
+        "sourceD_dexProvider": false
+      },
+      "resolvedSource": "registry",
+      "placeholderUsed": false
+    },
+    {
+      "symbol": "ITc",
+      "name": "Gartner, Inc.",
+      "address": "0xB20000000000000000000042CBbae483635C3774",
+      "category": "stock",
+      "sources": {
+        "sourceA_registry": true,
+        "sourceB_selfHosted": true,
+        "sourceC_officialList": false,
+        "sourceD_dexProvider": false
+      },
+      "resolvedSource": "registry",
+      "placeholderUsed": false
+    },
+    {
+      "symbol": "JNJc",
+      "name": "Johnson & Johnson",
+      "address": "0xb20000000000000000000090658e3f9b29E2f5C2",
+      "category": "stock",
+      "sources": {
+        "sourceA_registry": true,
+        "sourceB_selfHosted": true,
+        "sourceC_officialList": false,
+        "sourceD_dexProvider": false
+      },
+      "resolvedSource": "registry",
+      "placeholderUsed": false
+    },
+    {
+      "symbol": "JPMc",
+      "name": "JPMorgan Chase & Co.",
+      "address": "0xB200000000000000000000FDe956536A25725156",
+      "category": "stock",
+      "sources": {
+        "sourceA_registry": true,
+        "sourceB_selfHosted": true,
+        "sourceC_officialList": false,
+        "sourceD_dexProvider": false
+      },
+      "resolvedSource": "registry",
+      "placeholderUsed": false
+    },
+    {
+      "symbol": "KDc",
+      "name": "Kyndryl Holdings, Inc.",
+      "address": "0xB200000000000000000000A8fff5B07C6c45a5d2",
+      "category": "stock",
+      "sources": {
+        "sourceA_registry": true,
+        "sourceB_selfHosted": true,
+        "sourceC_officialList": false,
+        "sourceD_dexProvider": false
+      },
+      "resolvedSource": "registry",
+      "placeholderUsed": false
+    },
+    {
+      "symbol": "KLACc",
+      "name": "KLA Corporation",
+      "address": "0xB200000000000000000000DBa9e310296C1066C0",
+      "category": "stock",
+      "sources": {
+        "sourceA_registry": true,
+        "sourceB_selfHosted": true,
+        "sourceC_officialList": false,
+        "sourceD_dexProvider": false
+      },
+      "resolvedSource": "registry",
+      "placeholderUsed": false
+    },
+    {
+      "symbol": "KMBc",
+      "name": "Kimberly-Clark Corporation",
+      "address": "0xB200000000000000000000A8F1c97d05a15e89e2",
+      "category": "stock",
+      "sources": {
+        "sourceA_registry": true,
+        "sourceB_selfHosted": true,
+        "sourceC_officialList": false,
+        "sourceD_dexProvider": false
+      },
+      "resolvedSource": "registry",
+      "placeholderUsed": false
+    },
+    {
+      "symbol": "KOc",
+      "name": "The Coca-Cola Company",
+      "address": "0xb200000000000000000000ffef181DB6dC5ed6A3",
+      "category": "stock",
+      "sources": {
+        "sourceA_registry": true,
+        "sourceB_selfHosted": true,
+        "sourceC_officialList": false,
+        "sourceD_dexProvider": false
+      },
+      "resolvedSource": "registry",
+      "placeholderUsed": false
+    },
+    {
+      "symbol": "KRMNc",
+      "name": "Karman Holdings Inc.",
+      "address": "0xB200000000000000000000A70e43DfF7aCC203B0",
+      "category": "stock",
+      "sources": {
+        "sourceA_registry": true,
+        "sourceB_selfHosted": true,
+        "sourceC_officialList": false,
+        "sourceD_dexProvider": false
+      },
+      "resolvedSource": "registry",
+      "placeholderUsed": false
+    },
+    {
+      "symbol": "LRCXc",
+      "name": "Lam Research Corporation",
+      "address": "0xB20000000000000000000034975347FF1848AAb9",
+      "category": "stock",
+      "sources": {
+        "sourceA_registry": true,
+        "sourceB_selfHosted": true,
+        "sourceC_officialList": false,
+        "sourceD_dexProvider": false
+      },
+      "resolvedSource": "registry",
+      "placeholderUsed": false
+    },
+    {
+      "symbol": "LULUc",
+      "name": "lululemon athletica inc.",
+      "address": "0xB200000000000000000000989dc22D3656717734",
+      "category": "stock",
+      "sources": {
+        "sourceA_registry": true,
+        "sourceB_selfHosted": true,
+        "sourceC_officialList": false,
+        "sourceD_dexProvider": false
+      },
+      "resolvedSource": "registry",
+      "placeholderUsed": false
+    },
+    {
+      "symbol": "LYFTc",
+      "name": "Lyft, Inc.",
+      "address": "0xB20000000000000000000005717Baa337022c782",
+      "category": "stock",
+      "sources": {
+        "sourceA_registry": true,
+        "sourceB_selfHosted": true,
+        "sourceC_officialList": false,
+        "sourceD_dexProvider": false
+      },
+      "resolvedSource": "registry",
+      "placeholderUsed": false
+    },
+    {
+      "symbol": "MDBc",
+      "name": "MongoDB, Inc.",
+      "address": "0xB20000000000000000000086ffFb23cBfbb1F1D8",
+      "category": "stock",
+      "sources": {
+        "sourceA_registry": true,
+        "sourceB_selfHosted": true,
+        "sourceC_officialList": false,
+        "sourceD_dexProvider": false
+      },
+      "resolvedSource": "registry",
+      "placeholderUsed": false
+    },
+    {
+      "symbol": "MDGLc",
+      "name": "Madrigal Pharmaceuticals, Inc.",
+      "address": "0xB2000000000000000000008D426f3543BaBeE7bB",
+      "category": "stock",
+      "sources": {
+        "sourceA_registry": true,
+        "sourceB_selfHosted": true,
+        "sourceC_officialList": false,
+        "sourceD_dexProvider": false
+      },
+      "resolvedSource": "registry",
+      "placeholderUsed": false
+    },
+    {
+      "symbol": "MPc",
+      "name": "MP Materials Corp.",
+      "address": "0xB2000000000000000000003958003d801724F9d3",
+      "category": "stock",
+      "sources": {
+        "sourceA_registry": true,
+        "sourceB_selfHosted": true,
+        "sourceC_officialList": false,
+        "sourceD_dexProvider": false
+      },
+      "resolvedSource": "registry",
+      "placeholderUsed": false
+    },
+    {
+      "symbol": "MRKc",
+      "name": "Merck & Co., Inc.",
+      "address": "0xb200000000000000000000241fe94fe97FcBf034",
+      "category": "stock",
+      "sources": {
+        "sourceA_registry": true,
+        "sourceB_selfHosted": true,
+        "sourceC_officialList": false,
+        "sourceD_dexProvider": false
+      },
+      "resolvedSource": "registry",
+      "placeholderUsed": false
+    },
+    {
+      "symbol": "NDSNc",
+      "name": "Nordson Corporation",
+      "address": "0xb2000000000000000000005B1E5aD3c6aeaBedDd",
+      "category": "stock",
+      "sources": {
+        "sourceA_registry": true,
+        "sourceB_selfHosted": true,
+        "sourceC_officialList": false,
+        "sourceD_dexProvider": false
+      },
+      "resolvedSource": "registry",
+      "placeholderUsed": false
+    },
+    {
+      "symbol": "NEMc",
+      "name": "Newmont Corporation",
+      "address": "0xb2000000000000000000003AA0410688bAf4Da88",
+      "category": "stock",
+      "sources": {
+        "sourceA_registry": true,
+        "sourceB_selfHosted": true,
+        "sourceC_officialList": false,
+        "sourceD_dexProvider": false
+      },
+      "resolvedSource": "registry",
+      "placeholderUsed": false
+    },
+    {
+      "symbol": "NKEc",
+      "name": "NIKE, Inc.",
+      "address": "0xB20000000000000000000071F6c75C5892b09Beb",
+      "category": "stock",
+      "sources": {
+        "sourceA_registry": true,
+        "sourceB_selfHosted": true,
+        "sourceC_officialList": false,
+        "sourceD_dexProvider": false
+      },
+      "resolvedSource": "registry",
+      "placeholderUsed": false
+    },
+    {
+      "symbol": "NTLAc",
+      "name": "Intellia Therapeutics, Inc.",
+      "address": "0xB20000000000000000000054a4a3659B55272125",
+      "category": "stock",
+      "sources": {
+        "sourceA_registry": true,
+        "sourceB_selfHosted": true,
+        "sourceC_officialList": false,
+        "sourceD_dexProvider": false
+      },
+      "resolvedSource": "registry",
+      "placeholderUsed": false
+    },
+    {
+      "symbol": "OKTAc",
+      "name": "Okta, Inc.",
+      "address": "0xb2000000000000000000002570652530A5E0F771",
+      "category": "stock",
+      "sources": {
+        "sourceA_registry": true,
+        "sourceB_selfHosted": true,
+        "sourceC_officialList": false,
+        "sourceD_dexProvider": false
+      },
+      "resolvedSource": "registry",
+      "placeholderUsed": false
+    },
+    {
+      "symbol": "OLLIc",
+      "name": "Ollie's Bargain Outlet Holdings, Inc.",
+      "address": "0xB20000000000000000000097CA7d4003399C67E6",
+      "category": "stock",
+      "sources": {
+        "sourceA_registry": true,
+        "sourceB_selfHosted": true,
+        "sourceC_officialList": false,
+        "sourceD_dexProvider": false
+      },
+      "resolvedSource": "registry",
+      "placeholderUsed": false
+    },
+    {
+      "symbol": "OMERc",
+      "name": "Omeros Corporation",
+      "address": "0xb200000000000000000000178D4c37485ea47eF6",
+      "category": "stock",
+      "sources": {
+        "sourceA_registry": true,
+        "sourceB_selfHosted": true,
+        "sourceC_officialList": false,
+        "sourceD_dexProvider": false
+      },
+      "resolvedSource": "registry",
+      "placeholderUsed": false
+    },
+    {
+      "symbol": "ONc",
+      "name": "ON Semiconductor Corporation",
+      "address": "0xB20000000000000000000085367ee92c15B5F613",
+      "category": "stock",
+      "sources": {
+        "sourceA_registry": true,
+        "sourceB_selfHosted": true,
+        "sourceC_officialList": false,
+        "sourceD_dexProvider": false
+      },
+      "resolvedSource": "registry",
+      "placeholderUsed": false
+    },
+    {
+      "symbol": "OPNWc",
+      "name": "OpenWorld, Inc.",
+      "address": "0xb2000000000000000000002a3E91E59fFc3CeD94",
+      "category": "stock",
+      "sources": {
+        "sourceA_registry": true,
+        "sourceB_selfHosted": true,
+        "sourceC_officialList": false,
+        "sourceD_dexProvider": false
+      },
+      "resolvedSource": "registry",
+      "placeholderUsed": false
+    },
+    {
+      "symbol": "OPRAc",
+      "name": "Opera Limited",
+      "address": "0xB200000000000000000000fE6b283199e6BD432d",
+      "category": "stock",
+      "sources": {
+        "sourceA_registry": true,
+        "sourceB_selfHosted": true,
+        "sourceC_officialList": false,
+        "sourceD_dexProvider": false
+      },
+      "resolvedSource": "registry",
+      "placeholderUsed": false
+    },
+    {
+      "symbol": "OUSTc",
+      "name": "Ouster, Inc.",
+      "address": "0xB200000000000000000000314B9f5F580168766a",
+      "category": "stock",
+      "sources": {
+        "sourceA_registry": true,
+        "sourceB_selfHosted": true,
+        "sourceC_officialList": false,
+        "sourceD_dexProvider": false
+      },
+      "resolvedSource": "registry",
+      "placeholderUsed": false
+    },
+    {
+      "symbol": "PANWc",
+      "name": "Palo Alto Networks, Inc.",
+      "address": "0xb2000000000000000000008b934a18e189efe90f",
+      "category": "stock",
+      "sources": {
+        "sourceA_registry": true,
+        "sourceB_selfHosted": true,
+        "sourceC_officialList": false,
+        "sourceD_dexProvider": false
+      },
+      "resolvedSource": "registry",
+      "placeholderUsed": false
+    },
+    {
+      "symbol": "PATHc",
+      "name": "UiPath, Inc.",
+      "address": "0xB2000000000000000000006D02167C4864e72bD2",
+      "category": "stock",
+      "sources": {
+        "sourceA_registry": true,
+        "sourceB_selfHosted": true,
+        "sourceC_officialList": false,
+        "sourceD_dexProvider": false
+      },
+      "resolvedSource": "registry",
+      "placeholderUsed": false
+    },
+    {
+      "symbol": "PENGc",
+      "name": "Penguin Solutions, Inc.",
+      "address": "0xb200000000000000000000EF65AFE26a07bab24e",
+      "category": "stock",
+      "sources": {
+        "sourceA_registry": true,
+        "sourceB_selfHosted": true,
+        "sourceC_officialList": false,
+        "sourceD_dexProvider": false
+      },
+      "resolvedSource": "registry",
+      "placeholderUsed": false
+    },
+    {
+      "symbol": "PGc",
+      "name": "The Procter & Gamble Company",
+      "address": "0xb200000000000000000000c25611C4BdA138d298",
+      "category": "stock",
+      "sources": {
+        "sourceA_registry": true,
+        "sourceB_selfHosted": true,
+        "sourceC_officialList": false,
+        "sourceD_dexProvider": false
+      },
+      "resolvedSource": "registry",
+      "placeholderUsed": false
+    },
+    {
+      "symbol": "PINSc",
+      "name": "Pinterest, Inc.",
+      "address": "0xB2000000000000000000001dFD8c413Ecd6EC630",
+      "category": "stock",
+      "sources": {
+        "sourceA_registry": true,
+        "sourceB_selfHosted": true,
+        "sourceC_officialList": false,
+        "sourceD_dexProvider": false
+      },
+      "resolvedSource": "registry",
+      "placeholderUsed": false
+    },
+    {
+      "symbol": "PRc",
+      "name": "Permian Resources Corporation",
+      "address": "0xB200000000000000000000a0390525880C1ac72B",
+      "category": "stock",
+      "sources": {
+        "sourceA_registry": true,
+        "sourceB_selfHosted": true,
+        "sourceC_officialList": false,
+        "sourceD_dexProvider": false
+      },
+      "resolvedSource": "registry",
+      "placeholderUsed": false
+    },
+    {
+      "symbol": "PUMPc",
+      "name": "ProPetro Holding Corp.",
+      "address": "0xB200000000000000000000E1b0b17fD671771813",
+      "category": "stock",
+      "sources": {
+        "sourceA_registry": true,
+        "sourceB_selfHosted": true,
+        "sourceC_officialList": false,
+        "sourceD_dexProvider": false
+      },
+      "resolvedSource": "registry",
+      "placeholderUsed": false
+    },
+    {
+      "symbol": "QBTSc",
+      "name": "D-Wave Quantum Inc.",
+      "address": "0xb2000000000000000000000d46361d597f543d06",
+      "category": "stock",
+      "sources": {
+        "sourceA_registry": true,
+        "sourceB_selfHosted": true,
+        "sourceC_officialList": false,
+        "sourceD_dexProvider": false
+      },
+      "resolvedSource": "registry",
+      "placeholderUsed": false
+    },
+    {
+      "symbol": "QCOMc",
+      "name": "Qualcomm Incorporated",
+      "address": "0xB2000000000000000000005672D78eFF30D24665",
+      "category": "stock",
+      "sources": {
+        "sourceA_registry": true,
+        "sourceB_selfHosted": true,
+        "sourceC_officialList": false,
+        "sourceD_dexProvider": false
+      },
+      "resolvedSource": "registry",
+      "placeholderUsed": false
+    },
+    {
+      "symbol": "QNTc",
+      "name": "Quantinuum Inc.",
+      "address": "0xb2000000000000000000003963C3bEAA3eba9bfc",
+      "category": "stock",
+      "sources": {
+        "sourceA_registry": true,
+        "sourceB_selfHosted": true,
+        "sourceC_officialList": false,
+        "sourceD_dexProvider": false
+      },
+      "resolvedSource": "registry",
+      "placeholderUsed": false
+    },
+    {
+      "symbol": "QXOc",
+      "name": "QXO, Inc.",
+      "address": "0xB2000000000000000000000Cd31253817b36f88a",
+      "category": "stock",
+      "sources": {
+        "sourceA_registry": true,
+        "sourceB_selfHosted": true,
+        "sourceC_officialList": false,
+        "sourceD_dexProvider": false
+      },
+      "resolvedSource": "registry",
+      "placeholderUsed": false
+    },
+    {
+      "symbol": "RBRKc",
+      "name": "Rubrik, Inc.",
+      "address": "0xb200000000000000000000B6354bC256DbCD93a8",
+      "category": "stock",
+      "sources": {
+        "sourceA_registry": true,
+        "sourceB_selfHosted": true,
+        "sourceC_officialList": false,
+        "sourceD_dexProvider": false
+      },
+      "resolvedSource": "registry",
+      "placeholderUsed": false
+    },
+    {
+      "symbol": "RCATc",
+      "name": "Red Cat Holdings, Inc.",
+      "address": "0xB200000000000000000000a67C3271F0584F6C1D",
+      "category": "stock",
+      "sources": {
+        "sourceA_registry": true,
+        "sourceB_selfHosted": true,
+        "sourceC_officialList": false,
+        "sourceD_dexProvider": false
+      },
+      "resolvedSource": "registry",
+      "placeholderUsed": false
+    },
+    {
+      "symbol": "REALc",
+      "name": "The RealReal, Inc.",
+      "address": "0xb200000000000000000000211a2ED33FAD95B0B3",
+      "category": "stock",
+      "sources": {
+        "sourceA_registry": true,
+        "sourceB_selfHosted": true,
+        "sourceC_officialList": false,
+        "sourceD_dexProvider": false
+      },
+      "resolvedSource": "registry",
+      "placeholderUsed": false
+    },
+    {
+      "symbol": "REGNc",
+      "name": "Regeneron Pharmaceuticals, Inc.",
+      "address": "0xb2000000000000000000006377b3C06A3e3e9ae5",
+      "category": "stock",
+      "sources": {
+        "sourceA_registry": true,
+        "sourceB_selfHosted": true,
+        "sourceC_officialList": false,
+        "sourceD_dexProvider": false
+      },
+      "resolvedSource": "registry",
+      "placeholderUsed": false
+    },
+    {
+      "symbol": "RHc",
+      "name": "RH",
+      "address": "0xB20000000000000000000080bAE0f654B5cC762C",
+      "category": "stock",
+      "sources": {
+        "sourceA_registry": true,
+        "sourceB_selfHosted": true,
+        "sourceC_officialList": false,
+        "sourceD_dexProvider": false
+      },
+      "resolvedSource": "registry",
+      "placeholderUsed": false
+    },
+    {
+      "symbol": "ROKc",
+      "name": "Rockwell Automation, Inc.",
+      "address": "0xb200000000000000000000252C42b75F49DacF59",
+      "category": "stock",
+      "sources": {
+        "sourceA_registry": true,
+        "sourceB_selfHosted": true,
+        "sourceC_officialList": false,
+        "sourceD_dexProvider": false
+      },
+      "resolvedSource": "registry",
+      "placeholderUsed": false
+    },
+    {
+      "symbol": "RRc",
+      "name": "Richtech Robotics Inc.",
+      "address": "0xB20000000000000000000020790305A981E88a67",
+      "category": "stock",
+      "sources": {
+        "sourceA_registry": true,
+        "sourceB_selfHosted": true,
+        "sourceC_officialList": false,
+        "sourceD_dexProvider": false
+      },
+      "resolvedSource": "registry",
+      "placeholderUsed": false
+    },
+    {
+      "symbol": "RTXc",
+      "name": "RTX Corporation",
+      "address": "0xB200000000000000000000e6Eb8A05D09d73DAD5",
+      "category": "stock",
+      "sources": {
+        "sourceA_registry": true,
+        "sourceB_selfHosted": true,
+        "sourceC_officialList": false,
+        "sourceD_dexProvider": false
+      },
+      "resolvedSource": "registry",
+      "placeholderUsed": false
+    },
+    {
+      "symbol": "SBUXc",
+      "name": "Starbucks Corporation",
+      "address": "0xb200000000000000000000C3dE197eAC6faA1e64",
+      "category": "stock",
+      "sources": {
+        "sourceA_registry": true,
+        "sourceB_selfHosted": true,
+        "sourceC_officialList": false,
+        "sourceD_dexProvider": false
+      },
+      "resolvedSource": "registry",
+      "placeholderUsed": false
+    },
+    {
+      "symbol": "Sc",
+      "name": "SentinelOne, Inc.",
+      "address": "0xb2000000000000000000008CaE79B36e9269Eb86",
+      "category": "stock",
+      "sources": {
+        "sourceA_registry": true,
+        "sourceB_selfHosted": true,
+        "sourceC_officialList": false,
+        "sourceD_dexProvider": false
+      },
+      "resolvedSource": "registry",
+      "placeholderUsed": false
+    },
+    {
+      "symbol": "SERVc",
+      "name": "Serve Robotics Inc.",
+      "address": "0xB2000000000000000000001A114de6d32433F3C0",
+      "category": "stock",
+      "sources": {
+        "sourceA_registry": true,
+        "sourceB_selfHosted": true,
+        "sourceC_officialList": false,
+        "sourceD_dexProvider": false
+      },
+      "resolvedSource": "registry",
+      "placeholderUsed": false
+    },
+    {
+      "symbol": "SLSc",
+      "name": "SELLAS Life Sciences Group, Inc.",
+      "address": "0xB2000000000000000000000C431e2a7c0CE7Ea31",
+      "category": "stock",
+      "sources": {
+        "sourceA_registry": true,
+        "sourceB_selfHosted": true,
+        "sourceC_officialList": false,
+        "sourceD_dexProvider": false
+      },
+      "resolvedSource": "registry",
+      "placeholderUsed": false
+    },
+    {
+      "symbol": "SMCIc",
+      "name": "Super Micro Computer, Inc.",
+      "address": "0xB20000000000000000000065F11d53A1e442bB84",
+      "category": "stock",
+      "sources": {
+        "sourceA_registry": true,
+        "sourceB_selfHosted": true,
+        "sourceC_officialList": false,
+        "sourceD_dexProvider": false
+      },
+      "resolvedSource": "registry",
+      "placeholderUsed": false
+    },
+    {
+      "symbol": "SNAPc",
+      "name": "Snap Inc.",
+      "address": "0xb2000000000000000000003F265aB1f74Dd89AC0",
+      "category": "stock",
+      "sources": {
+        "sourceA_registry": true,
+        "sourceB_selfHosted": true,
+        "sourceC_officialList": false,
+        "sourceD_dexProvider": false
+      },
+      "resolvedSource": "registry",
+      "placeholderUsed": false
+    },
+    {
+      "symbol": "SPBc",
+      "name": "Spectrum Brands Holdings, Inc.",
+      "address": "0xb200000000000000000000Ec3cD781ACaD151fDC",
+      "category": "stock",
+      "sources": {
+        "sourceA_registry": true,
+        "sourceB_selfHosted": true,
+        "sourceC_officialList": false,
+        "sourceD_dexProvider": false
+      },
+      "resolvedSource": "registry",
+      "placeholderUsed": false
+    },
+    {
+      "symbol": "SRPTc",
+      "name": "Sarepta Therapeutics, Inc.",
+      "address": "0xB200000000000000000000964b7F3f335d7e70B5",
+      "category": "stock",
+      "sources": {
+        "sourceA_registry": true,
+        "sourceB_selfHosted": true,
+        "sourceC_officialList": false,
+        "sourceD_dexProvider": false
+      },
+      "resolvedSource": "registry",
+      "placeholderUsed": false
+    },
+    {
+      "symbol": "SYMc",
+      "name": "Symbotic Inc.",
+      "address": "0xb20000000000000000000047984EcaE84db5fcF9",
+      "category": "stock",
+      "sources": {
+        "sourceA_registry": true,
+        "sourceB_selfHosted": true,
+        "sourceC_officialList": false,
+        "sourceD_dexProvider": false
+      },
+      "resolvedSource": "registry",
+      "placeholderUsed": false
+    },
+    {
+      "symbol": "TDOCc",
+      "name": "Teladoc Health, Inc.",
+      "address": "0xB200000000000000000000A49b5EED0c1CF792BA",
+      "category": "stock",
+      "sources": {
+        "sourceA_registry": true,
+        "sourceB_selfHosted": true,
+        "sourceC_officialList": false,
+        "sourceD_dexProvider": false
+      },
+      "resolvedSource": "registry",
+      "placeholderUsed": false
+    },
+    {
+      "symbol": "TEAMc",
+      "name": "Atlassian Corporation",
+      "address": "0xB2000000000000000000004217B9b4f6f6aCb7B8",
+      "category": "stock",
+      "sources": {
+        "sourceA_registry": true,
+        "sourceB_selfHosted": true,
+        "sourceC_officialList": false,
+        "sourceD_dexProvider": false
+      },
+      "resolvedSource": "registry",
+      "placeholderUsed": false
+    },
+    {
+      "symbol": "TERc",
+      "name": "Teradyne, Inc.",
+      "address": "0xB2000000000000000000006BC65AF32d24870A2d",
+      "category": "stock",
+      "sources": {
+        "sourceA_registry": true,
+        "sourceB_selfHosted": true,
+        "sourceC_officialList": false,
+        "sourceD_dexProvider": false
+      },
+      "resolvedSource": "registry",
+      "placeholderUsed": false
+    },
+    {
+      "symbol": "TGTXc",
+      "name": "TG Therapeutics, Inc.",
+      "address": "0xb2000000000000000000003A67b9f116f25513d6",
+      "category": "stock",
+      "sources": {
+        "sourceA_registry": true,
+        "sourceB_selfHosted": true,
+        "sourceC_officialList": false,
+        "sourceD_dexProvider": false
+      },
+      "resolvedSource": "registry",
+      "placeholderUsed": false
+    },
+    {
+      "symbol": "TKRc",
+      "name": "The Timken Company",
+      "address": "0xB20000000000000000000049B9fC3b3c8C9402ff",
+      "category": "stock",
+      "sources": {
+        "sourceA_registry": true,
+        "sourceB_selfHosted": true,
+        "sourceC_officialList": false,
+        "sourceD_dexProvider": false
+      },
+      "resolvedSource": "registry",
+      "placeholderUsed": false
+    },
+    {
+      "symbol": "TRONc",
+      "name": "Tron Inc.",
+      "address": "0xb2000000000000000000000A22ac22D031B657DA",
+      "category": "stock",
+      "sources": {
+        "sourceA_registry": true,
+        "sourceB_selfHosted": true,
+        "sourceC_officialList": false,
+        "sourceD_dexProvider": false
+      },
+      "resolvedSource": "registry",
+      "placeholderUsed": false
+    },
+    {
+      "symbol": "TTMIc",
+      "name": "TTM Technologies, Inc.",
+      "address": "0xB2000000000000000000007292D3D91c6b559058",
+      "category": "stock",
+      "sources": {
+        "sourceA_registry": true,
+        "sourceB_selfHosted": true,
+        "sourceC_officialList": false,
+        "sourceD_dexProvider": false
+      },
+      "resolvedSource": "registry",
+      "placeholderUsed": false
+    },
+    {
+      "symbol": "TWSTc",
+      "name": "Twist Bioscience Corporation",
+      "address": "0xB200000000000000000000A15628dCEA6934EDE0",
+      "category": "stock",
+      "sources": {
+        "sourceA_registry": true,
+        "sourceB_selfHosted": true,
+        "sourceC_officialList": false,
+        "sourceD_dexProvider": false
+      },
+      "resolvedSource": "registry",
+      "placeholderUsed": false
+    },
+    {
+      "symbol": "ULTAc",
+      "name": "Ulta Beauty, Inc.",
+      "address": "0xb20000000000000000000053d000bAC95662D1e4",
+      "category": "stock",
+      "sources": {
+        "sourceA_registry": true,
+        "sourceB_selfHosted": true,
+        "sourceC_officialList": false,
+        "sourceD_dexProvider": false
+      },
+      "resolvedSource": "registry",
+      "placeholderUsed": false
+    },
+    {
+      "symbol": "UPSTc",
+      "name": "Upstart Holdings, Inc.",
+      "address": "0xB2000000000000000000007A8a3Ab2d3b319036D",
+      "category": "stock",
+      "sources": {
+        "sourceA_registry": true,
+        "sourceB_selfHosted": true,
+        "sourceC_officialList": false,
+        "sourceD_dexProvider": false
+      },
+      "resolvedSource": "registry",
+      "placeholderUsed": false
+    },
+    {
+      "symbol": "USARc",
+      "name": "USA Rare Earth, Inc.",
+      "address": "0xB200000000000000000000D80D163781a37A20F6",
+      "category": "stock",
+      "sources": {
+        "sourceA_registry": true,
+        "sourceB_selfHosted": true,
+        "sourceC_officialList": false,
+        "sourceD_dexProvider": false
+      },
+      "resolvedSource": "registry",
+      "placeholderUsed": false
+    },
+    {
+      "symbol": "Vc",
+      "name": "Visa Inc.",
+      "address": "0xB20000000000000000000054b11Fd279a4f7D4EF",
+      "category": "stock",
+      "sources": {
+        "sourceA_registry": true,
+        "sourceB_selfHosted": true,
+        "sourceC_officialList": false,
+        "sourceD_dexProvider": false
+      },
+      "resolvedSource": "registry",
+      "placeholderUsed": false
+    },
+    {
+      "symbol": "VOYGc",
+      "name": "Voyager Technologies, Inc.",
+      "address": "0xb2000000000000000000004F13a2441D3C82eE54",
+      "category": "stock",
+      "sources": {
+        "sourceA_registry": true,
+        "sourceB_selfHosted": true,
+        "sourceC_officialList": false,
+        "sourceD_dexProvider": false
+      },
+      "resolvedSource": "registry",
+      "placeholderUsed": false
+    },
+    {
+      "symbol": "VPGc",
+      "name": "Vishay Precision Group, Inc.",
+      "address": "0xb20000000000000000000051B531471096C5CAf6",
+      "category": "stock",
+      "sources": {
+        "sourceA_registry": true,
+        "sourceB_selfHosted": true,
+        "sourceC_officialList": false,
+        "sourceD_dexProvider": false
+      },
+      "resolvedSource": "registry",
+      "placeholderUsed": false
+    },
+    {
+      "symbol": "VRTXc",
+      "name": "Vertex Pharmaceuticals Incorporated",
+      "address": "0xb200000000000000000000B92922f6d0c592a456",
+      "category": "stock",
+      "sources": {
+        "sourceA_registry": true,
+        "sourceB_selfHosted": true,
+        "sourceC_officialList": false,
+        "sourceD_dexProvider": false
+      },
+      "resolvedSource": "registry",
+      "placeholderUsed": false
+    },
+    {
+      "symbol": "VSXYc",
+      "name": "Victoria's Secret & Co.",
+      "address": "0xB200000000000000000000a9dabFD3F0c5f21304",
+      "category": "stock",
+      "sources": {
+        "sourceA_registry": true,
+        "sourceB_selfHosted": true,
+        "sourceC_officialList": false,
+        "sourceD_dexProvider": false
+      },
+      "resolvedSource": "registry",
+      "placeholderUsed": false
+    },
+    {
+      "symbol": "WGSc",
+      "name": "GeneDx Holdings Corp.",
+      "address": "0xB200000000000000000000c6F4B26Bd2BE77F18D",
+      "category": "stock",
+      "sources": {
+        "sourceA_registry": true,
+        "sourceB_selfHosted": true,
+        "sourceC_officialList": false,
+        "sourceD_dexProvider": false
+      },
+      "resolvedSource": "registry",
+      "placeholderUsed": false
+    },
+    {
+      "symbol": "WHRc",
+      "name": "Whirlpool Corporation",
+      "address": "0xb2000000000000000000006448A906E8942850fa",
+      "category": "stock",
+      "sources": {
+        "sourceA_registry": true,
+        "sourceB_selfHosted": true,
+        "sourceC_officialList": false,
+        "sourceD_dexProvider": false
+      },
+      "resolvedSource": "registry",
+      "placeholderUsed": false
+    },
+    {
+      "symbol": "WTIc",
+      "name": "W&T Offshore, Inc.",
+      "address": "0xb200000000000000000000d2f94f19Aa759f4690",
+      "category": "stock",
+      "sources": {
+        "sourceA_registry": true,
+        "sourceB_selfHosted": true,
+        "sourceC_officialList": false,
+        "sourceD_dexProvider": false
+      },
+      "resolvedSource": "registry",
+      "placeholderUsed": false
+    },
+    {
+      "symbol": "XOMc",
+      "name": "ExxonMobil Holdings Corporation",
+      "address": "0xb20000000000000000000065F7d0D6aac5fD4Bfd",
+      "category": "stock",
+      "sources": {
+        "sourceA_registry": true,
+        "sourceB_selfHosted": true,
+        "sourceC_officialList": false,
+        "sourceD_dexProvider": false
+      },
+      "resolvedSource": "registry",
+      "placeholderUsed": false
+    },
+    {
+      "symbol": "ZBRAc",
+      "name": "Zebra Technologies Corporation",
+      "address": "0xb200000000000000000000e2C4CB0F18B68Cc776",
+      "category": "stock",
+      "sources": {
+        "sourceA_registry": true,
+        "sourceB_selfHosted": true,
+        "sourceC_officialList": false,
+        "sourceD_dexProvider": false
+      },
+      "resolvedSource": "registry",
+      "placeholderUsed": false
+    },
+    {
+      "symbol": "ZMc",
+      "name": "Zoom Communications, Inc.",
+      "address": "0xB2000000000000000000000E63b7B0b6BC5B9213",
+      "category": "stock",
+      "sources": {
+        "sourceA_registry": true,
+        "sourceB_selfHosted": true,
+        "sourceC_officialList": false,
+        "sourceD_dexProvider": false
+      },
+      "resolvedSource": "registry",
+      "placeholderUsed": false
+    },
+    {
+      "symbol": "ZSc",
+      "name": "Zscaler, Inc.",
+      "address": "0xB20000000000000000000076A288B15B61Ec78F6",
+      "category": "stock",
+      "sources": {
+        "sourceA_registry": true,
+        "sourceB_selfHosted": true,
+        "sourceC_officialList": false,
+        "sourceD_dexProvider": false
+      },
+      "resolvedSource": "registry",
+      "placeholderUsed": false
+    },
+    {
+      "symbol": "ALLc",
+      "name": "The Allstate Corporation",
+      "address": "0xb2000000000000000000009B05748Ece723cc6A6",
+      "category": "stock",
+      "sources": {
+        "sourceA_registry": true,
+        "sourceB_selfHosted": true,
+        "sourceC_officialList": false,
+        "sourceD_dexProvider": false
+      },
+      "resolvedSource": "registry",
+      "placeholderUsed": false
+    },
+    {
+      "symbol": "AXPc",
+      "name": "American Express Company",
+      "address": "0xb2000000000000000000009CFe164A21cB5a11C5",
+      "category": "stock",
+      "sources": {
+        "sourceA_registry": true,
+        "sourceB_selfHosted": true,
+        "sourceC_officialList": false,
+        "sourceD_dexProvider": false
+      },
+      "resolvedSource": "registry",
+      "placeholderUsed": false
+    },
+    {
+      "symbol": "EVERc",
+      "name": "EverQuote, Inc.",
+      "address": "0xb200000000000000000000ad4Ca95Ce451578243",
+      "category": "stock",
+      "sources": {
+        "sourceA_registry": true,
+        "sourceB_selfHosted": true,
+        "sourceC_officialList": false,
+        "sourceD_dexProvider": false
+      },
+      "resolvedSource": "registry",
+      "placeholderUsed": false
+    },
+    {
+      "symbol": "FOURc",
+      "name": "Shift4 Payments, Inc.",
+      "address": "0xB2000000000000000000008C02BE39ba2CbdA822",
+      "category": "stock",
+      "sources": {
+        "sourceA_registry": true,
+        "sourceB_selfHosted": true,
+        "sourceC_officialList": false,
+        "sourceD_dexProvider": false
+      },
+      "resolvedSource": "registry",
+      "placeholderUsed": false
+    },
+    {
+      "symbol": "GTc",
+      "name": "The Goodyear Tire & Rubber Company",
+      "address": "0xb200000000000000000000264d3A9dea68aA6631",
+      "category": "stock",
+      "sources": {
+        "sourceA_registry": true,
+        "sourceB_selfHosted": true,
+        "sourceC_officialList": false,
+        "sourceD_dexProvider": false
+      },
+      "resolvedSource": "registry",
+      "placeholderUsed": false
+    },
+    {
+      "symbol": "JBLUc",
+      "name": "JetBlue Airways Corporation",
+      "address": "0xB20000000000000000000064832d0d2d38E2F4fc",
+      "category": "stock",
+      "sources": {
+        "sourceA_registry": true,
+        "sourceB_selfHosted": true,
+        "sourceC_officialList": false,
+        "sourceD_dexProvider": false
+      },
+      "resolvedSource": "registry",
+      "placeholderUsed": false
+    },
+    {
+      "symbol": "OWLc",
+      "name": "Blue Owl Capital Inc.",
+      "address": "0xb200000000000000000000b1E11478cdd89Ef7B2",
+      "category": "stock",
+      "sources": {
+        "sourceA_registry": true,
+        "sourceB_selfHosted": true,
+        "sourceC_officialList": false,
+        "sourceD_dexProvider": false
+      },
+      "resolvedSource": "registry",
+      "placeholderUsed": false
+    },
+    {
+      "symbol": "UALc",
+      "name": "United Airlines Holdings, Inc.",
+      "address": "0xb200000000000000000000Cdbf3E786FF34DBE51",
+      "category": "stock",
+      "sources": {
+        "sourceA_registry": true,
+        "sourceB_selfHosted": true,
+        "sourceC_officialList": false,
+        "sourceD_dexProvider": false
+      },
+      "resolvedSource": "registry",
+      "placeholderUsed": false
+    },
+    {
+      "symbol": "WUc",
+      "name": "The Western Union Company",
+      "address": "0xb20000000000000000000033be01089Cf02a2025",
+      "category": "stock",
+      "sources": {
+        "sourceA_registry": true,
+        "sourceB_selfHosted": true,
+        "sourceC_officialList": false,
+        "sourceD_dexProvider": false
+      },
+      "resolvedSource": "registry",
+      "placeholderUsed": false
+    },
+    {
+      "symbol": "YOUc",
+      "name": "CLEAR Secure, Inc.",
+      "address": "0xb2000000000000000000003cdB2c0F94e4EBf605",
+      "category": "stock",
+      "sources": {
+        "sourceA_registry": true,
+        "sourceB_selfHosted": true,
+        "sourceC_officialList": false,
+        "sourceD_dexProvider": false
+      },
+      "resolvedSource": "registry",
+      "placeholderUsed": false
+    },
+    {
+      "symbol": "AAPc",
+      "name": "Advance Auto Parts, Inc.",
+      "address": "0xB200000000000000000000B576d2d93De1e93c8e",
+      "category": "stock",
+      "sources": {
+        "sourceA_registry": true,
+        "sourceB_selfHosted": true,
+        "sourceC_officialList": false,
+        "sourceD_dexProvider": false
+      },
+      "resolvedSource": "registry",
+      "placeholderUsed": false
+    },
+    {
+      "symbol": "ACIc",
+      "name": "Albertsons Companies, Inc.",
+      "address": "0xB200000000000000000000964eeD57D188766e55",
+      "category": "stock",
+      "sources": {
+        "sourceA_registry": true,
+        "sourceB_selfHosted": true,
+        "sourceC_officialList": false,
+        "sourceD_dexProvider": false
+      },
+      "resolvedSource": "registry",
+      "placeholderUsed": false
+    },
+    {
+      "symbol": "AMPXc",
+      "name": "Amprius Technologies, Inc.",
+      "address": "0xB2000000000000000000007c7088757Cb3703648",
+      "category": "stock",
+      "sources": {
+        "sourceA_registry": true,
+        "sourceB_selfHosted": true,
+        "sourceC_officialList": false,
+        "sourceD_dexProvider": false
+      },
+      "resolvedSource": "registry",
+      "placeholderUsed": false
+    },
+    {
+      "symbol": "ANNXc",
+      "name": "Annexon, Inc.",
+      "address": "0xB200000000000000000000473F033036350312Da",
+      "category": "stock",
+      "sources": {
+        "sourceA_registry": true,
+        "sourceB_selfHosted": true,
+        "sourceC_officialList": false,
+        "sourceD_dexProvider": false
+      },
+      "resolvedSource": "registry",
+      "placeholderUsed": false
+    },
+    {
+      "symbol": "ANTc",
+      "name": "Anthropic, PBC",
+      "address": "0xb20000000000000000000016e38FD364d271Ba28",
+      "category": "stock",
+      "sources": {
+        "sourceA_registry": true,
+        "sourceB_selfHosted": true,
+        "sourceC_officialList": false,
+        "sourceD_dexProvider": false
+      },
+      "resolvedSource": "registry",
+      "placeholderUsed": false
+    },
+    {
+      "symbol": "AVAVc",
+      "name": "AeroVironment, Inc.",
+      "address": "0xb200000000000000000000D0d00a5e1f2D2eb61A",
+      "category": "stock",
+      "sources": {
+        "sourceA_registry": true,
+        "sourceB_selfHosted": true,
+        "sourceC_officialList": false,
+        "sourceD_dexProvider": false
+      },
+      "resolvedSource": "registry",
+      "placeholderUsed": false
+    },
+    {
+      "symbol": "BWc",
+      "name": "Babcock & Wilcox Enterprises, Inc.",
+      "address": "0xb200000000000000000000F9274fE22C626373F2",
+      "category": "stock",
+      "sources": {
+        "sourceA_registry": true,
+        "sourceB_selfHosted": true,
+        "sourceC_officialList": false,
+        "sourceD_dexProvider": false
+      },
+      "resolvedSource": "registry",
+      "placeholderUsed": false
+    },
+    {
+      "symbol": "CADLc",
+      "name": "Candel Therapeutics, Inc.",
+      "address": "0xb200000000000000000000593460934fEC1b43Dc",
+      "category": "stock",
+      "sources": {
+        "sourceA_registry": true,
+        "sourceB_selfHosted": true,
+        "sourceC_officialList": false,
+        "sourceD_dexProvider": false
+      },
+      "resolvedSource": "registry",
+      "placeholderUsed": false
+    },
+    {
+      "symbol": "CCc",
+      "name": "The Chemours Company",
+      "address": "0xB200000000000000000000E359b2ca361E1905C9",
+      "category": "stock",
+      "sources": {
+        "sourceA_registry": true,
+        "sourceB_selfHosted": true,
+        "sourceC_officialList": false,
+        "sourceD_dexProvider": false
+      },
+      "resolvedSource": "registry",
+      "placeholderUsed": false
+    },
+    {
+      "symbol": "COHUc",
+      "name": "Cohu, Inc.",
+      "address": "0xb20000000000000000000007b4Fcc48E2d70dCc6",
+      "category": "stock",
+      "sources": {
+        "sourceA_registry": true,
+        "sourceB_selfHosted": true,
+        "sourceC_officialList": false,
+        "sourceD_dexProvider": false
+      },
+      "resolvedSource": "registry",
+      "placeholderUsed": false
+    },
+    {
+      "symbol": "CRMDc",
+      "name": "CorMedix Inc.",
+      "address": "0xb200000000000000000000386f243773D48a4Be7",
+      "category": "stock",
+      "sources": {
+        "sourceA_registry": true,
+        "sourceB_selfHosted": true,
+        "sourceC_officialList": false,
+        "sourceD_dexProvider": false
+      },
+      "resolvedSource": "registry",
+      "placeholderUsed": false
+    },
+    {
+      "symbol": "CRVSc",
+      "name": "Corvus Pharmaceuticals, Inc.",
+      "address": "0xB200000000000000000000Cf9b4854BEb312e351",
+      "category": "stock",
+      "sources": {
+        "sourceA_registry": true,
+        "sourceB_selfHosted": true,
+        "sourceC_officialList": false,
+        "sourceD_dexProvider": false
+      },
+      "resolvedSource": "registry",
+      "placeholderUsed": false
+    },
+    {
+      "symbol": "DRIc",
+      "name": "Darden Restaurants, Inc.",
+      "address": "0xB2000000000000000000008451dB06977dEF7b3A",
+      "category": "stock",
+      "sources": {
+        "sourceA_registry": true,
+        "sourceB_selfHosted": true,
+        "sourceC_officialList": false,
+        "sourceD_dexProvider": false
+      },
+      "resolvedSource": "registry",
+      "placeholderUsed": false
+    },
+    {
+      "symbol": "ESc",
+      "name": "Eversource Energy",
+      "address": "0xb200000000000000000000E90b1aC2DA02106417",
+      "category": "stock",
+      "sources": {
+        "sourceA_registry": true,
+        "sourceB_selfHosted": true,
+        "sourceC_officialList": false,
+        "sourceD_dexProvider": false
+      },
+      "resolvedSource": "registry",
+      "placeholderUsed": false
+    },
+    {
+      "symbol": "FIGSc",
+      "name": "FIGS, Inc.",
+      "address": "0xB2000000000000000000003EbE6a3A1Df07DB619",
+      "category": "stock",
+      "sources": {
+        "sourceA_registry": true,
+        "sourceB_selfHosted": true,
+        "sourceC_officialList": false,
+        "sourceD_dexProvider": false
+      },
+      "resolvedSource": "registry",
+      "placeholderUsed": false
+    },
+    {
+      "symbol": "FMCc",
+      "name": "FMC Corporation",
+      "address": "0xB2000000000000000000002756093a39E13E08c6",
+      "category": "stock",
+      "sources": {
+        "sourceA_registry": true,
+        "sourceB_selfHosted": true,
+        "sourceC_officialList": false,
+        "sourceD_dexProvider": false
+      },
+      "resolvedSource": "registry",
+      "placeholderUsed": false
+    },
+    {
+      "symbol": "FPSc",
+      "name": "Forgent Power Solutions, Inc.",
+      "address": "0xb20000000000000000000095528Fb26aC48Bda96",
+      "category": "stock",
+      "sources": {
+        "sourceA_registry": true,
+        "sourceB_selfHosted": true,
+        "sourceC_officialList": false,
+        "sourceD_dexProvider": false
+      },
+      "resolvedSource": "registry",
+      "placeholderUsed": false
+    },
+    {
+      "symbol": "HEc",
+      "name": "Hawaiian Electric Industries, Inc.",
+      "address": "0xb200000000000000000000D2a1ee1F57Be718E71",
+      "category": "stock",
+      "sources": {
+        "sourceA_registry": true,
+        "sourceB_selfHosted": true,
+        "sourceC_officialList": false,
+        "sourceD_dexProvider": false
+      },
+      "resolvedSource": "registry",
+      "placeholderUsed": false
+    },
+    {
+      "symbol": "HONc",
+      "name": "Honeywell International Inc.",
+      "address": "0xB200000000000000000000aB665a0775E19F0Dc5",
+      "category": "stock",
+      "sources": {
+        "sourceA_registry": true,
+        "sourceB_selfHosted": true,
+        "sourceC_officialList": false,
+        "sourceD_dexProvider": false
+      },
+      "resolvedSource": "registry",
+      "placeholderUsed": false
+    },
+    {
+      "symbol": "HRBc",
+      "name": "H&R Block, Inc.",
+      "address": "0xB2000000000000000000003C5564b8161680C86D",
+      "category": "stock",
+      "sources": {
+        "sourceA_registry": true,
+        "sourceB_selfHosted": true,
+        "sourceC_officialList": false,
+        "sourceD_dexProvider": false
+      },
+      "resolvedSource": "registry",
+      "placeholderUsed": false
+    },
+    {
+      "symbol": "IONSc",
+      "name": "Ionis Pharmaceuticals, Inc.",
+      "address": "0xB2000000000000000000001997390508A5617d47",
+      "category": "stock",
+      "sources": {
+        "sourceA_registry": true,
+        "sourceB_selfHosted": true,
+        "sourceC_officialList": false,
+        "sourceD_dexProvider": false
+      },
+      "resolvedSource": "registry",
+      "placeholderUsed": false
+    },
+    {
+      "symbol": "KTOSc",
+      "name": "Kratos Defense & Security Solutions, Inc.",
+      "address": "0xB200000000000000000000e47c019ec313AaD347",
+      "category": "stock",
+      "sources": {
+        "sourceA_registry": true,
+        "sourceB_selfHosted": true,
+        "sourceC_officialList": false,
+        "sourceD_dexProvider": false
+      },
+      "resolvedSource": "registry",
+      "placeholderUsed": false
+    },
+    {
+      "symbol": "LWLGc",
+      "name": "Lightwave Logic, Inc.",
+      "address": "0xb200000000000000000000Ba4309E1E35bc09F54",
+      "category": "stock",
+      "sources": {
+        "sourceA_registry": true,
+        "sourceB_selfHosted": true,
+        "sourceC_officialList": false,
+        "sourceD_dexProvider": false
+      },
+      "resolvedSource": "registry",
+      "placeholderUsed": false
+    },
+    {
+      "symbol": "MIRc",
+      "name": "Mirion Technologies, Inc.",
+      "address": "0xb20000000000000000000009614107be6f562BA8",
+      "category": "stock",
+      "sources": {
+        "sourceA_registry": true,
+        "sourceB_selfHosted": true,
+        "sourceC_officialList": false,
+        "sourceD_dexProvider": false
+      },
+      "resolvedSource": "registry",
+      "placeholderUsed": false
+    },
+    {
+      "symbol": "MTNc",
+      "name": "Vail Resorts, Inc.",
+      "address": "0xb200000000000000000000EE80a37e1f888644b3",
+      "category": "stock",
+      "sources": {
+        "sourceA_registry": true,
+        "sourceB_selfHosted": true,
+        "sourceC_officialList": false,
+        "sourceD_dexProvider": false
+      },
+      "resolvedSource": "registry",
+      "placeholderUsed": false
+    },
+    {
+      "symbol": "NEXTc",
+      "name": "NextDecade Corporation",
+      "address": "0xb2000000000000000000007c92881e458338B34d",
+      "category": "stock",
+      "sources": {
+        "sourceA_registry": true,
+        "sourceB_selfHosted": true,
+        "sourceC_officialList": false,
+        "sourceD_dexProvider": false
+      },
+      "resolvedSource": "registry",
+      "placeholderUsed": false
+    },
+    {
+      "symbol": "NKTRc",
+      "name": "Nektar Therapeutics",
+      "address": "0xb2000000000000000000009B6D9e39d1667cabE1",
+      "category": "stock",
+      "sources": {
+        "sourceA_registry": true,
+        "sourceB_selfHosted": true,
+        "sourceC_officialList": false,
+        "sourceD_dexProvider": false
+      },
+      "resolvedSource": "registry",
+      "placeholderUsed": false
+    },
+    {
+      "symbol": "NNc",
+      "name": "NextNav Inc.",
+      "address": "0xB2000000000000000000005D6Afb89705Cd203eA",
+      "category": "stock",
+      "sources": {
+        "sourceA_registry": true,
+        "sourceB_selfHosted": true,
+        "sourceC_officialList": false,
+        "sourceD_dexProvider": false
+      },
+      "resolvedSource": "registry",
+      "placeholderUsed": false
+    },
+    {
+      "symbol": "NOCc",
+      "name": "Northrop Grumman Corporation",
+      "address": "0xb200000000000000000000C5B17C065e5378d2A5",
+      "category": "stock",
+      "sources": {
+        "sourceA_registry": true,
+        "sourceB_selfHosted": true,
+        "sourceC_officialList": false,
+        "sourceD_dexProvider": false
+      },
+      "resolvedSource": "registry",
+      "placeholderUsed": false
+    },
+    {
+      "symbol": "NRGc",
+      "name": "NRG Energy, Inc.",
+      "address": "0xb2000000000000000000008cE554342C043602a4",
+      "category": "stock",
+      "sources": {
+        "sourceA_registry": true,
+        "sourceB_selfHosted": true,
+        "sourceC_officialList": false,
+        "sourceD_dexProvider": false
+      },
+      "resolvedSource": "registry",
+      "placeholderUsed": false
+    },
+    {
+      "symbol": "NRGVc",
+      "name": "Energy Vault Holdings, Inc.",
+      "address": "0xB2000000000000000000003ac3D02891f0FC785e",
+      "category": "stock",
+      "sources": {
+        "sourceA_registry": true,
+        "sourceB_selfHosted": true,
+        "sourceC_officialList": false,
+        "sourceD_dexProvider": false
+      },
+      "resolvedSource": "registry",
+      "placeholderUsed": false
+    },
+    {
+      "symbol": "NTAPc",
+      "name": "NetApp, Inc.",
+      "address": "0xb200000000000000000000e6D729A9705303bd2B",
+      "category": "stock",
+      "sources": {
+        "sourceA_registry": true,
+        "sourceB_selfHosted": true,
+        "sourceC_officialList": false,
+        "sourceD_dexProvider": false
+      },
+      "resolvedSource": "registry",
+      "placeholderUsed": false
+    },
+    {
+      "symbol": "NUVBc",
+      "name": "Nuvation Bio Inc.",
+      "address": "0xB2000000000000000000000dE6A780902Db4eC09",
+      "category": "stock",
+      "sources": {
+        "sourceA_registry": true,
+        "sourceB_selfHosted": true,
+        "sourceC_officialList": false,
+        "sourceD_dexProvider": false
+      },
+      "resolvedSource": "registry",
+      "placeholderUsed": false
+    },
+    {
+      "symbol": "PCTc",
+      "name": "PureCycle Technologies, Inc.",
+      "address": "0xB200000000000000000000796c05DD2536C7f91c",
+      "category": "stock",
+      "sources": {
+        "sourceA_registry": true,
+        "sourceB_selfHosted": true,
+        "sourceC_officialList": false,
+        "sourceD_dexProvider": false
+      },
+      "resolvedSource": "registry",
+      "placeholderUsed": false
+    },
+    {
+      "symbol": "PRMEc",
+      "name": "Prime Medicine, Inc.",
+      "address": "0xb200000000000000000000351bd76098B359ADa8",
+      "category": "stock",
+      "sources": {
+        "sourceA_registry": true,
+        "sourceB_selfHosted": true,
+        "sourceC_officialList": false,
+        "sourceD_dexProvider": false
+      },
+      "resolvedSource": "registry",
+      "placeholderUsed": false
+    },
+    {
+      "symbol": "PSc",
+      "name": "Pershing Square Inc.",
+      "address": "0xb200000000000000000000A071d80FA5B480c448",
+      "category": "stock",
+      "sources": {
+        "sourceA_registry": true,
+        "sourceB_selfHosted": true,
+        "sourceC_officialList": false,
+        "sourceD_dexProvider": false
+      },
+      "resolvedSource": "registry",
+      "placeholderUsed": false
+    },
+    {
+      "symbol": "QUITc",
+      "name": "Achieve Life Sciences, Inc.",
+      "address": "0xb200000000000000000000426663e7212288FA97",
+      "category": "stock",
+      "sources": {
+        "sourceA_registry": true,
+        "sourceB_selfHosted": true,
+        "sourceC_officialList": false,
+        "sourceD_dexProvider": false
+      },
+      "resolvedSource": "registry",
+      "placeholderUsed": false
+    },
+    {
+      "symbol": "RIGLc",
+      "name": "Rigel Pharmaceuticals, Inc.",
+      "address": "0xB200000000000000000000966Cbe5b99Be9b981a",
+      "category": "stock",
+      "sources": {
+        "sourceA_registry": true,
+        "sourceB_selfHosted": true,
+        "sourceC_officialList": false,
+        "sourceD_dexProvider": false
+      },
+      "resolvedSource": "registry",
+      "placeholderUsed": false
+    },
+    {
+      "symbol": "SANAc",
+      "name": "Sana Biotechnology, Inc.",
+      "address": "0xb200000000000000000000Bc043Cf5053540A588",
+      "category": "stock",
+      "sources": {
+        "sourceA_registry": true,
+        "sourceB_selfHosted": true,
+        "sourceC_officialList": false,
+        "sourceD_dexProvider": false
+      },
+      "resolvedSource": "registry",
+      "placeholderUsed": false
+    },
+    {
+      "symbol": "SHAKc",
+      "name": "Shake Shack Inc.",
+      "address": "0xb2000000000000000000005C16DD6f675BF8Ceb7",
+      "category": "stock",
+      "sources": {
+        "sourceA_registry": true,
+        "sourceB_selfHosted": true,
+        "sourceC_officialList": false,
+        "sourceD_dexProvider": false
+      },
+      "resolvedSource": "registry",
+      "placeholderUsed": false
+    },
+    {
+      "symbol": "SMc",
+      "name": "SM Energy Company",
+      "address": "0xb200000000000000000000DD40740E9c445E211b",
+      "category": "stock",
+      "sources": {
+        "sourceA_registry": true,
+        "sourceB_selfHosted": true,
+        "sourceC_officialList": false,
+        "sourceD_dexProvider": false
+      },
+      "resolvedSource": "registry",
+      "placeholderUsed": false
+    },
+    {
+      "symbol": "SNDXc",
+      "name": "Syndax Pharmaceuticals, Inc.",
+      "address": "0xB2000000000000000000005B8CEcE4a5F9306bb4",
+      "category": "stock",
+      "sources": {
+        "sourceA_registry": true,
+        "sourceB_selfHosted": true,
+        "sourceC_officialList": false,
+        "sourceD_dexProvider": false
+      },
+      "resolvedSource": "registry",
+      "placeholderUsed": false
+    },
+    {
+      "symbol": "SOc",
+      "name": "The Southern Company",
+      "address": "0xB200000000000000000000F814b4666c2d70a670",
+      "category": "stock",
+      "sources": {
+        "sourceA_registry": true,
+        "sourceB_selfHosted": true,
+        "sourceC_officialList": false,
+        "sourceD_dexProvider": false
+      },
+      "resolvedSource": "registry",
+      "placeholderUsed": false
+    },
+    {
+      "symbol": "SOCc",
+      "name": "Sable Offshore Corp.",
+      "address": "0xb2000000000000000000001fAb744De0b829EeD1",
+      "category": "stock",
+      "sources": {
+        "sourceA_registry": true,
+        "sourceB_selfHosted": true,
+        "sourceC_officialList": false,
+        "sourceD_dexProvider": false
+      },
+      "resolvedSource": "registry",
+      "placeholderUsed": false
+    },
+    {
+      "symbol": "SPHRc",
+      "name": "Sphere Entertainment Co.",
+      "address": "0xb200000000000000000000aBaDF9B1FDb845DB73",
+      "category": "stock",
+      "sources": {
+        "sourceA_registry": true,
+        "sourceB_selfHosted": true,
+        "sourceC_officialList": false,
+        "sourceD_dexProvider": false
+      },
+      "resolvedSource": "registry",
+      "placeholderUsed": false
+    },
+    {
+      "symbol": "SWKSc",
+      "name": "Skyworks Solutions, Inc.",
+      "address": "0xB200000000000000000000d154b5666b2d1e5A02",
+      "category": "stock",
+      "sources": {
+        "sourceA_registry": true,
+        "sourceB_selfHosted": true,
+        "sourceC_officialList": false,
+        "sourceD_dexProvider": false
+      },
+      "resolvedSource": "registry",
+      "placeholderUsed": false
+    },
+    {
+      "symbol": "TMDXc",
+      "name": "TransMedics Group, Inc.",
+      "address": "0xb200000000000000000000AA0aA80F99c33081E1",
+      "category": "stock",
+      "sources": {
+        "sourceA_registry": true,
+        "sourceB_selfHosted": true,
+        "sourceC_officialList": false,
+        "sourceD_dexProvider": false
+      },
+      "resolvedSource": "registry",
+      "placeholderUsed": false
+    },
+    {
+      "symbol": "TNDMc",
+      "name": "Tandem Diabetes Care, Inc.",
+      "address": "0xB2000000000000000000001F6B9c31e43560a924",
+      "category": "stock",
+      "sources": {
+        "sourceA_registry": true,
+        "sourceB_selfHosted": true,
+        "sourceC_officialList": false,
+        "sourceD_dexProvider": false
+      },
+      "resolvedSource": "registry",
+      "placeholderUsed": false
+    },
+    {
+      "symbol": "TOSTc",
+      "name": "Toast, Inc.",
+      "address": "0xB200000000000000000000cF2593D5FFC13Bd817",
+      "category": "stock",
+      "sources": {
+        "sourceA_registry": true,
+        "sourceB_selfHosted": true,
+        "sourceC_officialList": false,
+        "sourceD_dexProvider": false
+      },
+      "resolvedSource": "registry",
+      "placeholderUsed": false
+    },
+    {
+      "symbol": "TRIPc",
+      "name": "Tripadvisor, Inc.",
+      "address": "0xb2000000000000000000002f12AfA8f583b6CE85",
+      "category": "stock",
+      "sources": {
+        "sourceA_registry": true,
+        "sourceB_selfHosted": true,
+        "sourceC_officialList": false,
+        "sourceD_dexProvider": false
+      },
+      "resolvedSource": "registry",
+      "placeholderUsed": false
+    },
+    {
+      "symbol": "UIc",
+      "name": "Ubiquiti Inc.",
+      "address": "0xb2000000000000000000003fC6f17C8B775bcA78",
+      "category": "stock",
+      "sources": {
+        "sourceA_registry": true,
+        "sourceB_selfHosted": true,
+        "sourceC_officialList": false,
+        "sourceD_dexProvider": false
+      },
+      "resolvedSource": "registry",
+      "placeholderUsed": false
+    },
+    {
+      "symbol": "UPSc",
+      "name": "United Parcel Service, Inc.",
+      "address": "0xb2000000000000000000008D84C0d360848dBbdE",
+      "category": "stock",
+      "sources": {
+        "sourceA_registry": true,
+        "sourceB_selfHosted": true,
+        "sourceC_officialList": false,
+        "sourceD_dexProvider": false
+      },
+      "resolvedSource": "registry",
+      "placeholderUsed": false
+    },
+    {
+      "symbol": "VCc",
+      "name": "Visteon Corporation",
+      "address": "0xb20000000000000000000030945cB9c538D0B326",
+      "category": "stock",
+      "sources": {
+        "sourceA_registry": true,
+        "sourceB_selfHosted": true,
+        "sourceC_officialList": false,
+        "sourceD_dexProvider": false
+      },
+      "resolvedSource": "registry",
+      "placeholderUsed": false
+    },
+    {
+      "symbol": "VERAc",
+      "name": "Vera Therapeutics, Inc.",
+      "address": "0xB200000000000000000000Ef7F9A89256Fa06887",
+      "category": "stock",
+      "sources": {
+        "sourceA_registry": true,
+        "sourceB_selfHosted": true,
+        "sourceC_officialList": false,
+        "sourceD_dexProvider": false
+      },
+      "resolvedSource": "registry",
+      "placeholderUsed": false
+    },
+    {
+      "symbol": "VRDNc",
+      "name": "Viridian Therapeutics, Inc.",
+      "address": "0xb200000000000000000000ef8D64f65302eC1FB2",
+      "category": "stock",
+      "sources": {
+        "sourceA_registry": true,
+        "sourceB_selfHosted": true,
+        "sourceC_officialList": false,
+        "sourceD_dexProvider": false
+      },
+      "resolvedSource": "registry",
+      "placeholderUsed": false
+    },
+    {
+      "symbol": "WAYc",
+      "name": "Waystar Holding Corp.",
+      "address": "0xB2000000000000000000003496C04Fcfee6997E0",
+      "category": "stock",
+      "sources": {
+        "sourceA_registry": true,
+        "sourceB_selfHosted": true,
+        "sourceC_officialList": false,
+        "sourceD_dexProvider": false
+      },
+      "resolvedSource": "registry",
+      "placeholderUsed": false
+    },
+    {
+      "symbol": "YELPc",
+      "name": "Yelp Inc.",
+      "address": "0xB2000000000000000000006454926Ad8576DC50e",
+      "category": "stock",
+      "sources": {
+        "sourceA_registry": true,
+        "sourceB_selfHosted": true,
+        "sourceC_officialList": false,
+        "sourceD_dexProvider": false
+      },
+      "resolvedSource": "registry",
+      "placeholderUsed": false
+    },
+    {
+      "symbol": "ADMAc",
+      "name": "ADMA Biologics, Inc.",
+      "address": "0xB200000000000000000000d227F83fe318931fc7",
+      "category": "stock",
+      "sources": {
+        "sourceA_registry": true,
+        "sourceB_selfHosted": true,
+        "sourceC_officialList": false,
+        "sourceD_dexProvider": false
+      },
+      "resolvedSource": "registry",
+      "placeholderUsed": false
+    },
+    {
+      "symbol": "ADSKc",
+      "name": "Autodesk, Inc.",
+      "address": "0xb200000000000000000000aA6470078CC929CF50",
+      "category": "stock",
+      "sources": {
+        "sourceA_registry": true,
+        "sourceB_selfHosted": true,
+        "sourceC_officialList": false,
+        "sourceD_dexProvider": false
+      },
+      "resolvedSource": "registry",
+      "placeholderUsed": false
+    },
+    {
+      "symbol": "AMBQc",
+      "name": "Ambiq Micro, Inc.",
+      "address": "0xB200000000000000000000dB2EEE4ED9679CA6B5",
+      "category": "stock",
+      "sources": {
+        "sourceA_registry": true,
+        "sourceB_selfHosted": true,
+        "sourceC_officialList": false,
+        "sourceD_dexProvider": false
+      },
+      "resolvedSource": "registry",
+      "placeholderUsed": false
+    },
+    {
+      "symbol": "ANABc",
+      "name": "AnaptysBio, Inc.",
+      "address": "0xB20000000000000000000033C413E9C60Ca72224",
+      "category": "stock",
+      "sources": {
+        "sourceA_registry": true,
+        "sourceB_selfHosted": true,
+        "sourceC_officialList": false,
+        "sourceD_dexProvider": false
+      },
+      "resolvedSource": "registry",
+      "placeholderUsed": false
+    },
+    {
+      "symbol": "ARDXc",
+      "name": "Ardelyx, Inc.",
+      "address": "0xb200000000000000000000e649C3975Da76D336D",
+      "category": "stock",
+      "sources": {
+        "sourceA_registry": true,
+        "sourceB_selfHosted": true,
+        "sourceC_officialList": false,
+        "sourceD_dexProvider": false
+      },
+      "resolvedSource": "registry",
+      "placeholderUsed": false
+    },
+    {
+      "symbol": "ARQTc",
+      "name": "Arcutis Biotherapeutics, Inc.",
+      "address": "0xB2000000000000000000009a939D1e9e1b909251",
+      "category": "stock",
+      "sources": {
+        "sourceA_registry": true,
+        "sourceB_selfHosted": true,
+        "sourceC_officialList": false,
+        "sourceD_dexProvider": false
+      },
+      "resolvedSource": "registry",
+      "placeholderUsed": false
+    },
+    {
+      "symbol": "AVTXc",
+      "name": "Avalo Therapeutics, Inc.",
+      "address": "0xB2000000000000000000007cB36dD99e733e56c6",
+      "category": "stock",
+      "sources": {
+        "sourceA_registry": true,
+        "sourceB_selfHosted": true,
+        "sourceC_officialList": false,
+        "sourceD_dexProvider": false
+      },
+      "resolvedSource": "registry",
+      "placeholderUsed": false
+    },
+    {
+      "symbol": "AXSMc",
+      "name": "Axsome Therapeutics, Inc.",
+      "address": "0xb200000000000000000000c6a2d6413925fC136f",
+      "category": "stock",
+      "sources": {
+        "sourceA_registry": true,
+        "sourceB_selfHosted": true,
+        "sourceC_officialList": false,
+        "sourceD_dexProvider": false
+      },
+      "resolvedSource": "registry",
+      "placeholderUsed": false
+    },
+    {
+      "symbol": "BBWIc",
+      "name": "Bath & Body Works, Inc.",
+      "address": "0xb200000000000000000000935d115e89010E4e0C",
+      "category": "stock",
+      "sources": {
+        "sourceA_registry": true,
+        "sourceB_selfHosted": true,
+        "sourceC_officialList": false,
+        "sourceD_dexProvider": false
+      },
+      "resolvedSource": "registry",
+      "placeholderUsed": false
+    },
+    {
+      "symbol": "BCRXc",
+      "name": "BioCryst Pharmaceuticals, Inc.",
+      "address": "0xb200000000000000000000675818e8a4AcA737B0",
+      "category": "stock",
+      "sources": {
+        "sourceA_registry": true,
+        "sourceB_selfHosted": true,
+        "sourceC_officialList": false,
+        "sourceD_dexProvider": false
+      },
+      "resolvedSource": "registry",
+      "placeholderUsed": false
+    },
+    {
+      "symbol": "BILLc",
+      "name": "BILL Holdings, Inc.",
+      "address": "0xb2000000000000000000005d391f5778C856A625",
+      "category": "stock",
+      "sources": {
+        "sourceA_registry": true,
+        "sourceB_selfHosted": true,
+        "sourceC_officialList": false,
+        "sourceD_dexProvider": false
+      },
+      "resolvedSource": "registry",
+      "placeholderUsed": false
+    },
+    {
+      "symbol": "BOXc",
+      "name": "Box, Inc.",
+      "address": "0xb200000000000000000000Fe850D3B1339314e46",
+      "category": "stock",
+      "sources": {
+        "sourceA_registry": true,
+        "sourceB_selfHosted": true,
+        "sourceC_officialList": false,
+        "sourceD_dexProvider": false
+      },
+      "resolvedSource": "registry",
+      "placeholderUsed": false
+    },
+    {
+      "symbol": "CELCc",
+      "name": "Celcuity Inc.",
+      "address": "0xb2000000000000000000008f7ee7D4321CEcF830",
+      "category": "stock",
+      "sources": {
+        "sourceA_registry": true,
+        "sourceB_selfHosted": true,
+        "sourceC_officialList": false,
+        "sourceD_dexProvider": false
+      },
+      "resolvedSource": "registry",
+      "placeholderUsed": false
+    },
+    {
+      "symbol": "CLDXc",
+      "name": "Celldex Therapeutics, Inc.",
+      "address": "0xB2000000000000000000006e57824DaFb1b66f21",
+      "category": "stock",
+      "sources": {
+        "sourceA_registry": true,
+        "sourceB_selfHosted": true,
+        "sourceC_officialList": false,
+        "sourceD_dexProvider": false
+      },
+      "resolvedSource": "registry",
+      "placeholderUsed": false
+    },
+    {
+      "symbol": "COLLc",
+      "name": "Collegium Pharmaceutical, Inc.",
+      "address": "0xB200000000000000000000837A87D5b129bf756e",
+      "category": "stock",
+      "sources": {
+        "sourceA_registry": true,
+        "sourceB_selfHosted": true,
+        "sourceC_officialList": false,
+        "sourceD_dexProvider": false
+      },
+      "resolvedSource": "registry",
+      "placeholderUsed": false
+    },
+    {
+      "symbol": "CORTc",
+      "name": "Corcept Therapeutics Incorporated",
+      "address": "0xB2000000000000000000007EcCD52cEda8960c32",
+      "category": "stock",
+      "sources": {
+        "sourceA_registry": true,
+        "sourceB_selfHosted": true,
+        "sourceC_officialList": false,
+        "sourceD_dexProvider": false
+      },
+      "resolvedSource": "registry",
+      "placeholderUsed": false
+    },
+    {
+      "symbol": "DTEc",
+      "name": "DTE Energy Company",
+      "address": "0xB200000000000000000000238d18CEEdc0d8fFb5",
+      "category": "stock",
+      "sources": {
+        "sourceA_registry": true,
+        "sourceB_selfHosted": true,
+        "sourceC_officialList": false,
+        "sourceD_dexProvider": false
+      },
+      "resolvedSource": "registry",
+      "placeholderUsed": false
+    },
+    {
+      "symbol": "DXCc",
+      "name": "DXC Technology Company",
+      "address": "0xb2000000000000000000008292436d44743BFd96",
+      "category": "stock",
+      "sources": {
+        "sourceA_registry": true,
+        "sourceB_selfHosted": true,
+        "sourceC_officialList": false,
+        "sourceD_dexProvider": false
+      },
+      "resolvedSource": "registry",
+      "placeholderUsed": false
+    },
+    {
+      "symbol": "EPAMc",
+      "name": "EPAM Systems, Inc.",
+      "address": "0xB200000000000000000000e6EEB25F3917454Cc7",
+      "category": "stock",
+      "sources": {
+        "sourceA_registry": true,
+        "sourceB_selfHosted": true,
+        "sourceC_officialList": false,
+        "sourceD_dexProvider": false
+      },
+      "resolvedSource": "registry",
+      "placeholderUsed": false
+    },
+    {
+      "symbol": "EXELc",
+      "name": "Exelixis, Inc.",
+      "address": "0xB200000000000000000000a396b64e3df80d5f0f",
+      "category": "stock",
+      "sources": {
+        "sourceA_registry": true,
+        "sourceB_selfHosted": true,
+        "sourceC_officialList": false,
+        "sourceD_dexProvider": false
+      },
+      "resolvedSource": "registry",
+      "placeholderUsed": false
+    },
+    {
+      "symbol": "GERNc",
+      "name": "Geron Corporation",
+      "address": "0xB2000000000000000000008310362a22b2F33304",
+      "category": "stock",
+      "sources": {
+        "sourceA_registry": true,
+        "sourceB_selfHosted": true,
+        "sourceC_officialList": false,
+        "sourceD_dexProvider": false
+      },
+      "resolvedSource": "registry",
+      "placeholderUsed": false
+    },
+    {
+      "symbol": "GLUEc",
+      "name": "Monte Rosa Therapeutics, Inc.",
+      "address": "0xb200000000000000000000c5C66837C8cEbF2Dfe",
+      "category": "stock",
+      "sources": {
+        "sourceA_registry": true,
+        "sourceB_selfHosted": true,
+        "sourceC_officialList": false,
+        "sourceD_dexProvider": false
+      },
+      "resolvedSource": "registry",
+      "placeholderUsed": false
+    },
+    {
+      "symbol": "HALOc",
+      "name": "Halozyme Therapeutics, Inc.",
+      "address": "0xB20000000000000000000047a6EDD44359F79A9e",
+      "category": "stock",
+      "sources": {
+        "sourceA_registry": true,
+        "sourceB_selfHosted": true,
+        "sourceC_officialList": false,
+        "sourceD_dexProvider": false
+      },
+      "resolvedSource": "registry",
+      "placeholderUsed": false
+    },
+    {
+      "symbol": "HUBSc",
+      "name": "HubSpot, Inc.",
+      "address": "0xB2000000000000000000002505CADf02C8a515ED",
+      "category": "stock",
+      "sources": {
+        "sourceA_registry": true,
+        "sourceB_selfHosted": true,
+        "sourceC_officialList": false,
+        "sourceD_dexProvider": false
+      },
+      "resolvedSource": "registry",
+      "placeholderUsed": false
+    },
+    {
+      "symbol": "IMMXc",
+      "name": "Immix Biopharma, Inc.",
+      "address": "0xB2000000000000000000002dD78499a8d966BedE",
+      "category": "stock",
+      "sources": {
+        "sourceA_registry": true,
+        "sourceB_selfHosted": true,
+        "sourceC_officialList": false,
+        "sourceD_dexProvider": false
+      },
+      "resolvedSource": "registry",
+      "placeholderUsed": false
+    },
+    {
+      "symbol": "INBXc",
+      "name": "Inhibrx Biosciences, Inc.",
+      "address": "0xb2000000000000000000000EE7e0F15C17cfeaA7",
+      "category": "stock",
+      "sources": {
+        "sourceA_registry": true,
+        "sourceB_selfHosted": true,
+        "sourceC_officialList": false,
+        "sourceD_dexProvider": false
+      },
+      "resolvedSource": "registry",
+      "placeholderUsed": false
+    },
+    {
+      "symbol": "INCYc",
+      "name": "Incyte Corporation",
+      "address": "0xb200000000000000000000A2fda6767891924F2d",
+      "category": "stock",
+      "sources": {
+        "sourceA_registry": true,
+        "sourceB_selfHosted": true,
+        "sourceC_officialList": false,
+        "sourceD_dexProvider": false
+      },
+      "resolvedSource": "registry",
+      "placeholderUsed": false
+    },
+    {
+      "symbol": "INODc",
+      "name": "Innodata Inc.",
+      "address": "0xB200000000000000000000c72eF08AAE0A18AAcF",
+      "category": "stock",
+      "sources": {
+        "sourceA_registry": true,
+        "sourceB_selfHosted": true,
+        "sourceC_officialList": false,
+        "sourceD_dexProvider": false
+      },
+      "resolvedSource": "registry",
+      "placeholderUsed": false
+    },
+    {
+      "symbol": "INSMc",
+      "name": "Insmed Incorporated",
+      "address": "0xB200000000000000000000f172eB345a07c963Ea",
+      "category": "stock",
+      "sources": {
+        "sourceA_registry": true,
+        "sourceB_selfHosted": true,
+        "sourceC_officialList": false,
+        "sourceD_dexProvider": false
+      },
+      "resolvedSource": "registry",
+      "placeholderUsed": false
+    },
+    {
+      "symbol": "IOTc",
+      "name": "Samsara Inc.",
+      "address": "0xB200000000000000000000828945c9970fe196b3",
+      "category": "stock",
+      "sources": {
+        "sourceA_registry": true,
+        "sourceB_selfHosted": true,
+        "sourceC_officialList": false,
+        "sourceD_dexProvider": false
+      },
+      "resolvedSource": "registry",
+      "placeholderUsed": false
+    },
+    {
+      "symbol": "IPGPc",
+      "name": "IPG Photonics Corporation",
+      "address": "0xB200000000000000000000bD3B33215F594C3864",
+      "category": "stock",
+      "sources": {
+        "sourceA_registry": true,
+        "sourceB_selfHosted": true,
+        "sourceC_officialList": false,
+        "sourceD_dexProvider": false
+      },
+      "resolvedSource": "registry",
+      "placeholderUsed": false
+    },
+    {
+      "symbol": "IRWDc",
+      "name": "Ironwood Pharmaceuticals, Inc.",
+      "address": "0xb2000000000000000000007B4Cae7584CdAE2eE9",
+      "category": "stock",
+      "sources": {
+        "sourceA_registry": true,
+        "sourceB_selfHosted": true,
+        "sourceC_officialList": false,
+        "sourceD_dexProvider": false
+      },
+      "resolvedSource": "registry",
+      "placeholderUsed": false
+    },
+    {
+      "symbol": "KOPNc",
+      "name": "Kopin Corporation",
+      "address": "0xB200000000000000000000584316B78ae62565Fd",
+      "category": "stock",
+      "sources": {
+        "sourceA_registry": true,
+        "sourceB_selfHosted": true,
+        "sourceC_officialList": false,
+        "sourceD_dexProvider": false
+      },
+      "resolvedSource": "registry",
+      "placeholderUsed": false
+    },
+    {
+      "symbol": "KURAc",
+      "name": "Kura Oncology, Inc.",
+      "address": "0xB2000000000000000000006B1E307720e41eA08C",
+      "category": "stock",
+      "sources": {
+        "sourceA_registry": true,
+        "sourceB_selfHosted": true,
+        "sourceC_officialList": false,
+        "sourceD_dexProvider": false
+      },
+      "resolvedSource": "registry",
+      "placeholderUsed": false
+    },
+    {
+      "symbol": "MANEc",
+      "name": "Veradermics, Incorporated",
+      "address": "0xb200000000000000000000E547F9DC9499D79625",
+      "category": "stock",
+      "sources": {
+        "sourceA_registry": true,
+        "sourceB_selfHosted": true,
+        "sourceC_officialList": false,
+        "sourceD_dexProvider": false
+      },
+      "resolvedSource": "registry",
+      "placeholderUsed": false
+    },
+    {
+      "symbol": "MIRMc",
+      "name": "Mirum Pharmaceuticals, Inc.",
+      "address": "0xb200000000000000000000eE36d68cbA26e46C1A",
+      "category": "stock",
+      "sources": {
+        "sourceA_registry": true,
+        "sourceB_selfHosted": true,
+        "sourceC_officialList": false,
+        "sourceD_dexProvider": false
+      },
+      "resolvedSource": "registry",
+      "placeholderUsed": false
+    },
+    {
+      "symbol": "MNKDc",
+      "name": "MannKind Corporation",
+      "address": "0xB2000000000000000000000Da4a3Bd919C4C4408",
+      "category": "stock",
+      "sources": {
+        "sourceA_registry": true,
+        "sourceB_selfHosted": true,
+        "sourceC_officialList": false,
+        "sourceD_dexProvider": false
+      },
+      "resolvedSource": "registry",
+      "placeholderUsed": false
+    },
+    {
+      "symbol": "NCNOc",
+      "name": "nCino, Inc.",
+      "address": "0xB200000000000000000000BE12213c22Be20Bd15",
+      "category": "stock",
+      "sources": {
+        "sourceA_registry": true,
+        "sourceB_selfHosted": true,
+        "sourceC_officialList": false,
+        "sourceD_dexProvider": false
+      },
+      "resolvedSource": "registry",
+      "placeholderUsed": false
+    },
+    {
+      "symbol": "OLMAc",
+      "name": "Olema Oncology, Inc.",
+      "address": "0xB200000000000000000000E27eE68303D79914F1",
+      "category": "stock",
+      "sources": {
+        "sourceA_registry": true,
+        "sourceB_selfHosted": true,
+        "sourceC_officialList": false,
+        "sourceD_dexProvider": false
+      },
+      "resolvedSource": "registry",
+      "placeholderUsed": false
+    },
+    {
+      "symbol": "ONTOc",
+      "name": "Onto Innovation Inc.",
+      "address": "0xb200000000000000000000d8E05C498d81D2ee89",
+      "category": "stock",
+      "sources": {
+        "sourceA_registry": true,
+        "sourceB_selfHosted": true,
+        "sourceC_officialList": false,
+        "sourceD_dexProvider": false
+      },
+      "resolvedSource": "registry",
+      "placeholderUsed": false
+    },
+    {
+      "symbol": "Pc",
+      "name": "Everpure, Inc.",
+      "address": "0xB200000000000000000000edA6Af31FC74a03054",
+      "category": "stock",
+      "sources": {
+        "sourceA_registry": true,
+        "sourceB_selfHosted": true,
+        "sourceC_officialList": false,
+        "sourceD_dexProvider": false
+      },
+      "resolvedSource": "registry",
+      "placeholderUsed": false
+    },
+    {
+      "symbol": "PCVXc",
+      "name": "Vaxcyte, Inc.",
+      "address": "0xB200000000000000000000AC0B2Fac555D4BF264",
+      "category": "stock",
+      "sources": {
+        "sourceA_registry": true,
+        "sourceB_selfHosted": true,
+        "sourceC_officialList": false,
+        "sourceD_dexProvider": false
+      },
+      "resolvedSource": "registry",
+      "placeholderUsed": false
+    },
+    {
+      "symbol": "PHATc",
+      "name": "Phathom Pharmaceuticals, Inc.",
+      "address": "0xB200000000000000000000b5D38f253f432Df018",
+      "category": "stock",
+      "sources": {
+        "sourceA_registry": true,
+        "sourceB_selfHosted": true,
+        "sourceC_officialList": false,
+        "sourceD_dexProvider": false
+      },
+      "resolvedSource": "registry",
+      "placeholderUsed": false
+    },
+    {
+      "symbol": "PRAXc",
+      "name": "Praxis Precision Medicines, Inc.",
+      "address": "0xb20000000000000000000060b0B6e14c9BBd1939",
+      "category": "stock",
+      "sources": {
+        "sourceA_registry": true,
+        "sourceB_selfHosted": true,
+        "sourceC_officialList": false,
+        "sourceD_dexProvider": false
+      },
+      "resolvedSource": "registry",
+      "placeholderUsed": false
+    },
+    {
+      "symbol": "PTGXc",
+      "name": "Protagonist Therapeutics, Inc.",
+      "address": "0xB200000000000000000000eE08e8330c9BD8dE2A",
+      "category": "stock",
+      "sources": {
+        "sourceA_registry": true,
+        "sourceB_selfHosted": true,
+        "sourceC_officialList": false,
+        "sourceD_dexProvider": false
+      },
+      "resolvedSource": "registry",
+      "placeholderUsed": false
+    },
+    {
+      "symbol": "RLAYc",
+      "name": "Relay Therapeutics, Inc.",
+      "address": "0xb200000000000000000000cFc4750e6EDbA676e2",
+      "category": "stock",
+      "sources": {
+        "sourceA_registry": true,
+        "sourceB_selfHosted": true,
+        "sourceC_officialList": false,
+        "sourceD_dexProvider": false
+      },
+      "resolvedSource": "registry",
+      "placeholderUsed": false
+    },
+    {
+      "symbol": "RMBSc",
+      "name": "Rambus Inc.",
+      "address": "0xb2000000000000000000009A011B0f3d531e045A",
+      "category": "stock",
+      "sources": {
+        "sourceA_registry": true,
+        "sourceB_selfHosted": true,
+        "sourceC_officialList": false,
+        "sourceD_dexProvider": false
+      },
+      "resolvedSource": "registry",
+      "placeholderUsed": false
+    },
+    {
+      "symbol": "RXTc",
+      "name": "Rackspace Technology, Inc.",
+      "address": "0xb200000000000000000000604233eC314D321265",
+      "category": "stock",
+      "sources": {
+        "sourceA_registry": true,
+        "sourceB_selfHosted": true,
+        "sourceC_officialList": false,
+        "sourceD_dexProvider": false
+      },
+      "resolvedSource": "registry",
+      "placeholderUsed": false
+    },
+    {
+      "symbol": "SAILc",
+      "name": "SailPoint, Inc.",
+      "address": "0xb2000000000000000000005f70980A7864dA6FA6",
+      "category": "stock",
+      "sources": {
+        "sourceA_registry": true,
+        "sourceB_selfHosted": true,
+        "sourceC_officialList": false,
+        "sourceD_dexProvider": false
+      },
+      "resolvedSource": "registry",
+      "placeholderUsed": false
+    },
+    {
+      "symbol": "SMMTc",
+      "name": "Summit Therapeutics Inc.",
+      "address": "0xb200000000000000000000Bd5C201c8b3030EfC2",
+      "category": "stock",
+      "sources": {
+        "sourceA_registry": true,
+        "sourceB_selfHosted": true,
+        "sourceC_officialList": false,
+        "sourceD_dexProvider": false
+      },
+      "resolvedSource": "registry",
+      "placeholderUsed": false
+    },
+    {
+      "symbol": "SMTCc",
+      "name": "Semtech Corporation",
+      "address": "0xB2000000000000000000000DcE8Fb127AdA8c4b0",
+      "category": "stock",
+      "sources": {
+        "sourceA_registry": true,
+        "sourceB_selfHosted": true,
+        "sourceC_officialList": false,
+        "sourceD_dexProvider": false
+      },
+      "resolvedSource": "registry",
+      "placeholderUsed": false
+    },
+    {
+      "symbol": "SVRAc",
+      "name": "Savara Inc.",
+      "address": "0xb20000000000000000000096a4B561977B9Cf205",
+      "category": "stock",
+      "sources": {
+        "sourceA_registry": true,
+        "sourceB_selfHosted": true,
+        "sourceC_officialList": false,
+        "sourceD_dexProvider": false
+      },
+      "resolvedSource": "registry",
+      "placeholderUsed": false
+    },
+    {
+      "symbol": "TDCc",
+      "name": "Teradata Corporation",
+      "address": "0xb200000000000000000000C7AE77BA53222f80B0",
+      "category": "stock",
+      "sources": {
+        "sourceA_registry": true,
+        "sourceB_selfHosted": true,
+        "sourceC_officialList": false,
+        "sourceD_dexProvider": false
+      },
+      "resolvedSource": "registry",
+      "placeholderUsed": false
+    },
+    {
+      "symbol": "TNGXc",
+      "name": "Tango Therapeutics, Inc.",
+      "address": "0xb200000000000000000000cD740c7A29AfAe38a4",
+      "category": "stock",
+      "sources": {
+        "sourceA_registry": true,
+        "sourceB_selfHosted": true,
+        "sourceC_officialList": false,
+        "sourceD_dexProvider": false
+      },
+      "resolvedSource": "registry",
+      "placeholderUsed": false
+    },
+    {
+      "symbol": "TWLOc",
+      "name": "Twilio Inc.",
+      "address": "0xB2000000000000000000001Efb895a436EF861c6",
+      "category": "stock",
+      "sources": {
+        "sourceA_registry": true,
+        "sourceB_selfHosted": true,
+        "sourceC_officialList": false,
+        "sourceD_dexProvider": false
+      },
+      "resolvedSource": "registry",
+      "placeholderUsed": false
+    },
+    {
+      "symbol": "UCTTc",
+      "name": "Ultra Clean Holdings, Inc.",
+      "address": "0xB200000000000000000000285Cb300d7e27dA1eE",
+      "category": "stock",
+      "sources": {
+        "sourceA_registry": true,
+        "sourceB_selfHosted": true,
+        "sourceC_officialList": false,
+        "sourceD_dexProvider": false
+      },
+      "resolvedSource": "registry",
+      "placeholderUsed": false
+    },
+    {
+      "symbol": "UTHRc",
+      "name": "United Therapeutics Corporation",
+      "address": "0xB200000000000000000000eBF10bd33CCB8e1eAd",
+      "category": "stock",
+      "sources": {
+        "sourceA_registry": true,
+        "sourceB_selfHosted": true,
+        "sourceC_officialList": false,
+        "sourceD_dexProvider": false
+      },
+      "resolvedSource": "registry",
+      "placeholderUsed": false
+    },
+    {
+      "symbol": "VICRc",
+      "name": "Vicor Corporation",
+      "address": "0xB20000000000000000000062f12d594eC5f0d9dF",
+      "category": "stock",
+      "sources": {
+        "sourceA_registry": true,
+        "sourceB_selfHosted": true,
+        "sourceC_officialList": false,
+        "sourceD_dexProvider": false
+      },
+      "resolvedSource": "registry",
+      "placeholderUsed": false
+    },
+    {
+      "symbol": "VIRc",
+      "name": "Vir Biotechnology, Inc.",
+      "address": "0xb2000000000000000000004092621cfc02e8A521",
+      "category": "stock",
+      "sources": {
+        "sourceA_registry": true,
+        "sourceB_selfHosted": true,
+        "sourceC_officialList": false,
+        "sourceD_dexProvider": false
+      },
+      "resolvedSource": "registry",
+      "placeholderUsed": false
+    },
+    {
+      "symbol": "VSTMc",
+      "name": "Verastem, Inc.",
+      "address": "0xb2000000000000000000002aF8913bDeef12eE0A",
+      "category": "stock",
+      "sources": {
+        "sourceA_registry": true,
+        "sourceB_selfHosted": true,
+        "sourceC_officialList": false,
+        "sourceD_dexProvider": false
+      },
+      "resolvedSource": "registry",
+      "placeholderUsed": false
+    },
+    {
+      "symbol": "WDAYc",
+      "name": "Workday, Inc.",
+      "address": "0xB200000000000000000000439057aBbEbD3164E6",
+      "category": "stock",
+      "sources": {
+        "sourceA_registry": true,
+        "sourceB_selfHosted": true,
+        "sourceC_officialList": false,
+        "sourceD_dexProvider": false
+      },
+      "resolvedSource": "registry",
+      "placeholderUsed": false
+    },
+    {
+      "symbol": "XNCRc",
+      "name": "Xencor, Inc.",
+      "address": "0xb2000000000000000000004bfc005c86Bb282E68",
+      "category": "stock",
+      "sources": {
+        "sourceA_registry": true,
+        "sourceB_selfHosted": true,
+        "sourceC_officialList": false,
+        "sourceD_dexProvider": false
+      },
+      "resolvedSource": "registry",
+      "placeholderUsed": false
+    },
+    {
+      "symbol": "ZBIOc",
+      "name": "Zenas BioPharma, Inc.",
+      "address": "0xb2000000000000000000006c1C35e679F48aF867",
+      "category": "stock",
+      "sources": {
+        "sourceA_registry": true,
+        "sourceB_selfHosted": true,
+        "sourceC_officialList": false,
         "sourceD_dexProvider": false
       },
       "resolvedSource": "registry",
