@@ -1,0 +1,40 @@
+name: Live site check
+
+# CI tests a fresh build; some bugs only appear on the running site (stale cached prices, settings that
+# exist only on Vercel). This runs the same swap and price checks against production every 30 minutes.
+# A failed run makes GitHub email the repository owner.
+on:
+  schedule:
+    - cron: "7,37 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: live-check
+  cancel-in-progress: true
+
+jobs:
+  live:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      SITE: https://base-analytics-app.vercel.app
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+      - name: Pages load
+        run: |
+          for path in / /swap /trade /explore /lend; do
+            code=$(curl -s -o /dev/null -w "%{http_code}" --max-time 30 "$SITE$path")
+            echo "$path → $code"
+            [ "$code" = "200" ] || exit 1
+          done
+      # No npm install: the script uses only Node's own modules.
+      - name: Swap quotes make sense and prices are fresh
+        run: SWAP_ROUTES_URL="$SITE" node scripts/test-swap-routes.mjs

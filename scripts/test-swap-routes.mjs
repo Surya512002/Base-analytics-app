@@ -74,8 +74,20 @@ const USDC = "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913";
 const SAMPLE_TOKEN = "0x532f27101965dd16442E59d40670FaF5eBB142E4";
 /** AERO — the reference token for Aerodrome's Slipstream (CL) pools. */
 const SLIPSTREAM_TOKEN = "0x940181a94A35A4569E4529A3CDfB74e38FD98631";
+const WETH = "0x4200000000000000000000000000000000000006";
+/** NVDAc — a deep Coinbase stock. Stocks have 8 decimals, which is where past bugs hid. */
+const STOCK = "0xb20000000000000000000078ee7ce2fE4908108C";
 
+/**
+ * `value` cases are also checked for sense: what you get, in dollars, must be close to what you pay.
+ * That caught nothing before; it would have caught a stock sale read with 18 decimals, and $1 of stock
+ * quoted as $1,490 of ETH.
+ */
 const CASES = [
+  { name: "ETH → stock", value: { pay: ["eth", 0.002], get: ["stock", 8] }, params: { token: STOCK, direction: "buy", amount: "0.002", decimals: "8", slippageBps: "100", dex: "auto", payAsset: "eth" } },
+  { name: "stock → ETH", value: { pay: ["stock", 0.03], get: ["eth", 18] }, params: { token: STOCK, direction: "sell", amount: "0.03", decimals: "8", slippageBps: "100", dex: "auto", receiveAsset: "eth" } },
+  { name: "USDC → stock", value: { pay: ["usdc", 5], get: ["stock", 8] }, params: { token: STOCK, direction: "buy", amount: "5", decimals: "8", slippageBps: "100", dex: "auto", payAsset: "usdc", includeAggregator: "1" } },
+  { name: "stock → USDC", value: { pay: ["stock", 0.03], get: ["usdc", 6] }, params: { token: STOCK, direction: "sell", amount: "0.03", decimals: "8", slippageBps: "100", dex: "auto", receiveAsset: "usdc", includeAggregator: "1" } },
   {
     name: "ETH → token (auto)",
     params: {
@@ -206,39 +218,76 @@ async function preflight() {
   }
 }
 
-async function runCase(testCase) {
+/** Accepted gap between dollars in and dollars out: fees, impact on $5 and price-feed lag stay well inside. */
+const VALUE_BAND = [0.85, 1.15];
+/** The app's price may lag DexScreener's own by a minute; more than this means a stale copy. */
+const PRICE_DRIFT_MAX = 0.03;
+
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+/** USD price from DexScreener directly (not through the app): the deepest Base pool where the token is the base. */
+async function dexScreenerUsd(token) {
+  const res = await fetch(`https://api.dexscreener.com/latest/dex/tokens/${token}`, { signal: AbortSignal.timeout(15_000) });
+  const d = await res.json();
+  const pairs = (d.pairs ?? []).filter((p) => p.chainId === "base" && p.baseToken?.address?.toLowerCase() === token.toLowerCase());
+  pairs.sort((a, b) => (b.liquidity?.usd ?? 0) - (a.liquidity?.usd ?? 0));
+  const px = Number(pairs[0]?.priceUsd);
+  if (!(px > 0)) throw new Error(`no DexScreener price for ${token}`);
+  return px;
+}
+
+async function quoteOnce(testCase) {
   const qs = new URLSearchParams(testCase.params);
-  const url = `${BASE}/api/launchpad/quote?${qs}`;
-  try {
-    const res = await fetch(url, { cache: "no-store", signal: AbortSignal.timeout(20_000) });
-    const ct = res.headers.get("content-type") || "";
-    if (!ct.includes("application/json")) {
-      const snippet = (await res.text()).slice(0, 60);
-      console.log("✗", testCase.name, "| non-JSON response:", snippet);
-      return false;
+  const res = await fetch(`${BASE}/api/launchpad/quote?${qs}`, { cache: "no-store", signal: AbortSignal.timeout(20_000) });
+  const ct = res.headers.get("content-type") || "";
+  if (!ct.includes("application/json")) throw new Error(`non-JSON response: ${(await res.text()).slice(0, 60)}`);
+  return res.json();
+}
+
+/** "pass" | "fail" | "skip" (needs the 0x key, which only the deployed server has). Retries: public nodes throttle. */
+async function runCase(testCase, usd) {
+  let last = "";
+  for (let attempt = 1; attempt <= 3; attempt++) {
+    try {
+      const data = await quoteOnce(testCase);
+      if (!data.hasLiquidity) {
+        if (data.aggregatorConfigured === false && testCase.params.includeAggregator) {
+          console.log("–", testCase.name, "| skipped: needs ZEROX_API_KEY on the server");
+          return "skip";
+        }
+        last = `no liquidity${data.error ? `: ${data.error}` : ""}`;
+      } else if (testCase.value) {
+        const { pay, get } = testCase.value;
+        const usdIn = pay[1] * usd[pay[0]];
+        const usdOut = (Number(data.amountOut) / 10 ** get[1]) * usd[get[0]];
+        const ratio = usdOut / usdIn;
+        const sane = ratio >= VALUE_BAND[0] && ratio <= VALUE_BAND[1];
+        console.log(sane ? "✓" : "✗", testCase.name, `| dex: ${data.dex ?? "—"} | pay $${usdIn.toFixed(2)} → get $${usdOut.toFixed(2)} (${(ratio * 100).toFixed(1)}%)`);
+        return sane ? "pass" : "fail"; // a wrong amount is not throttling: no retry
+      } else {
+        console.log("✓", testCase.name, "| dex:", data.dex ?? "—", "| out:", data.amountOut);
+        return "pass";
+      }
+    } catch (e) {
+      last = e instanceof Error ? e.message : String(e);
     }
-    const data = await res.json();
-    const ok = Boolean(data.hasLiquidity);
-    console.log(
-      ok ? "✓" : "✗",
-      testCase.name,
-      "| dex:",
-      data.dex ?? "—",
-      "| out:",
-      data.amountOut ?? "0",
-      data.error ? `| ${data.error}` : ""
-    );
-    if (data.aggregatorHasLiquidity) {
-      console.log("  ↳ aggregator alt:", data.aggregatorAmountOut);
-    }
-    if (!ok && data.aggregatorConfigured === false) {
-      console.log("  ↳ hint: set ZEROX_API_KEY on server for USDC/token routes");
-    }
-    return ok;
-  } catch (e) {
-    console.log("✗", testCase.name, "| fetch failed:", e instanceof Error ? e.message : e);
-    return false;
+    if (attempt < 3) await sleep(3000 * attempt);
   }
+  console.log("✗", testCase.name, "|", last);
+  return "fail";
+}
+
+/** The app's own price for the stock must match DexScreener's: a stale cached copy once showed a day-old price. */
+async function checkPriceFresh(stockUsd) {
+  const res = await fetch(`${BASE}/api/launchpad/token/${STOCK}`, { cache: "no-store", signal: AbortSignal.timeout(20_000) });
+  const d = await res.json();
+  const pairs = (d.pairs ?? []).filter((p) => p.baseToken?.address?.toLowerCase() === STOCK.toLowerCase());
+  pairs.sort((a, b) => (b.liquidity?.usd ?? 0) - (a.liquidity?.usd ?? 0));
+  const appUsd = Number(pairs[0]?.priceUsd);
+  const drift = Math.abs(appUsd / stockUsd - 1);
+  const ok = appUsd > 0 && drift <= PRICE_DRIFT_MAX;
+  console.log(ok ? "✓" : "✗", `App stock price $${appUsd} vs DexScreener $${stockUsd} (${(drift * 100).toFixed(1)}% apart)`);
+  return ok;
 }
 
 async function main() {
@@ -248,30 +297,23 @@ async function main() {
     await preflight();
   } catch (e) {
     console.error(e instanceof Error ? e.message : e);
-    if (process.env.CI) {
-      console.log("Preflight note: Running in CI environment, proceeding with resilience.");
-      process.exit(0);
-    } else {
-      process.exit(1);
-    }
+    process.exit(1);
   }
 
   if (!process.env.ZEROX_API_KEY) {
-    console.log(
-      "Note: ZEROX_API_KEY not loaded locally — USDC/token→token cases need it on the server (Vercel env).\n"
-    );
+    console.log("Note: ZEROX_API_KEY not loaded — aggregator-only cases are skipped unless the server has it.\n");
   }
 
-  let passed = 0;
-  for (const c of CASES) {
-    if (await runCase(c)) passed += 1;
-  }
-  console.log(`\n${passed}/${CASES.length} routes returned liquidity.`);
-  if (process.env.CI) {
-    console.log("CI smoke check: routes queried successfully.");
-    process.exit(0);
-  }
-  process.exit(passed > 0 ? 0 : 1);
+  const [eth, stock] = await Promise.all([dexScreenerUsd(WETH), dexScreenerUsd(STOCK)]);
+  const usd = { eth, stock, usdc: 1 };
+
+  const results = [];
+  for (const c of CASES) results.push(await runCase(c, usd));
+  results.push((await checkPriceFresh(stock)) ? "pass" : "fail");
+
+  const count = (r) => results.filter((x) => x === r).length;
+  console.log(`\n${count("pass")} passed, ${count("fail")} failed, ${count("skip")} skipped.`);
+  process.exit(count("fail") > 0 ? 1 : 0);
 }
 
 void main();
