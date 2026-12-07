@@ -20,7 +20,7 @@ import { fetchSwapQuote, type LaunchDex } from "@/lib/api/launchpad-client";
 import { ERC20_ABI } from "@/lib/constants/contracts";
 import { captureTokenReferrerFromUrl, readTokenReferrer } from "@/lib/utils/referral";
 import { dexLabel, type SwapVenue } from "@/lib/launchpad/dex";
-import { fetchErc20Decimals } from "@/lib/launchpad/erc20-meta";
+import { fetchErc20Decimals, knownErc20Decimals } from "@/lib/launchpad/erc20-meta";
 import { createBasePublicClient } from "@/lib/utils/base-rpc";
 import { formatUsd, formatTokenAmount, tokenUnits } from "@/lib/launchpad/format";
 import ShareCount from "@/components/stocks/ShareCount";
@@ -197,7 +197,7 @@ export default function DexSwapCard({
   const [ethUsd, setEthUsd] = useState(0);
   const [fromTokenUsd, setFromTokenUsd] = useState<number | null>(null);
   const [pageTokenUsd, setPageTokenUsd] = useState<number | null>(null);
-  const [pageDecimals, setPageDecimals] = useState(18);
+  const [readDecimals, setReadDecimals] = useState<{ address: string; n: number } | null>(null);
 
   // Transaction Status Animation State
   const [txSuccessHash, setTxSuccessHash] = useState<string | null>(null);
@@ -292,25 +292,24 @@ export default function DexSwapCard({
     };
   }, []);
 
-  // Fetch token decimals for page token
+  // The page token's decimals, for this token only: a stale or guessed 18 on an 8-decimal stock
+  // turns a $1 sell into a quote for the whole pool. Stocks are known at once; others are read.
+  const pageAddress = route?.pageToken.address.toLowerCase() ?? "";
+  const decimalsNow = pageAddress
+    ? knownErc20Decimals(pageAddress) ?? (readDecimals?.address === pageAddress ? readDecimals.n : null)
+    : null;
+  const decimalsReady = decimalsNow != null;
+  const pageDecimals = decimalsNow ?? 18;
   useEffect(() => {
-    if (!route) return;
+    if (!route || knownErc20Decimals(pageAddress) != null) return;
     let alive = true;
-    void (async () => {
-      try {
-        const n = await fetchErc20Decimals(
-          route.pageToken.address as `0x${string}`,
-          route.pageToken.decimals
-        );
-        if (alive) setPageDecimals(n);
-      } catch {
-        if (alive) setPageDecimals(route.pageToken.decimals);
-      }
-    })();
+    void fetchErc20Decimals(pageAddress as `0x${string}`, route.pageToken.decimals).then((n) => {
+      if (alive) setReadDecimals({ address: pageAddress, n });
+    });
     return () => {
       alive = false;
     };
-  }, [route]);
+  }, [route, pageAddress]);
 
   // Fetch USD prices for from and to tokens
   useEffect(() => {
@@ -442,7 +441,7 @@ export default function DexSwapCard({
   // Fetch quote
   const executeQuoteFetch = useCallback(
     async (isBackground = false) => {
-      if (!route || !quoteAmount || parseFloat(quoteAmount) <= 0) {
+      if (!route || !decimalsReady || !quoteAmount || parseFloat(quoteAmount) <= 0) {
         setQuoteOut(null);
         setMinReceive(null);
         setHasLiquidity(null);
@@ -502,7 +501,7 @@ export default function DexSwapCard({
         setQuoteError("Network error — retrying shortly");
       }
     },
-    [route, quoteAmount, pageDecimals, slippage, dex, referrer, wallet?.address]
+    [route, decimalsReady, quoteAmount, pageDecimals, slippage, dex, referrer, wallet?.address]
   );
 
   // Debounced quote fetch when inputs change
