@@ -3,9 +3,7 @@ import { APP_TREASURY } from "@/lib/constants/treasury";
 export { APP_TREASURY };
 
 /** Disclosed protocol fee taken from pool on settlement (basis points). */
-export const PROTOCOL_FEE_BPS = 150; // 1.5%
-
-export const PROTOCOL_FEE_LABEL = "1.5%";
+export const PROTOCOL_FEE_BPS = 150;
 
 export type PredictionAsset = "BTC" | "ETH" | "SOL";
 
@@ -75,30 +73,5 @@ export const MARKET_TRACKS: MarketTrack[] = [
   },
 ];
 
-export const PREDICTION_ASSETS: PredictionAsset[] = ["BTC", "ETH", "SOL"];
-
-export const PREDICTION_DURATIONS: { id: PredictionDuration; label: string }[] = [
-  { id: "4h", label: "4 Hours" },
-  { id: "1d", label: "Daily" },
-];
-
-export function trackFor(
-  asset: PredictionAsset,
-  duration: PredictionDuration
-): MarketTrack | undefined {
-  return MARKET_TRACKS.find((t) => t.asset === asset && t.duration === duration);
-}
-
-export const DURATION_LABEL: Record<PredictionDuration, string> = {
-  "4h": "4H",
-  "1d": "Daily",
-};
-
 /** Virtual CPMM liquidity seeded per `openMarket` (USDC, 6 decimals on-chain). */
 export const DEFAULT_OPEN_LIQUIDITY_USDC = 10_000;
-
-export const ASSET_COLOR: Record<PredictionAsset, string> = {
-  BTC: "#F7931A",
-  ETH: "#627EEA",
-  SOL: "#9945FF",
-};

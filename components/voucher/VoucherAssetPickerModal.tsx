@@ -2,10 +2,9 @@
 
 import React, { useState, useMemo, useEffect } from "react";
 import { Search, X, Sparkles, TrendingUp, Check, AlertTriangle } from "lucide-react";
-import { type BaseStock } from "@/lib/stocks/base-stocks";
 import { BASE_VERIFIED_STOCKS } from "@/lib/stocks/base-verified";
 import { hasCategory, knownCategories } from "@/lib/stocks/tokenized-stocks-registry";
-import { YIELD_VAULT_SHARES, type VaultShareInfo } from "@/lib/utils/voucher";
+import { YIELD_VAULT_SHARES } from "@/lib/utils/voucher";
 import type { VoucherAsset } from "@/lib/utils/voucher";
 import TokenLogo from "@/components/ui/TokenLogo";
 import { useCompliance } from "@/hooks/useCompliance";

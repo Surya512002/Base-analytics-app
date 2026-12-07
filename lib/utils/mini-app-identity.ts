@@ -83,14 +83,3 @@ export async function resolveMiniAppIdentity(): Promise<MiniAppIdentity | null> 
     return null;
   }
 }
-
-export async function resolveMiniAppIdentityForAddress(
-  address: string
-): Promise<MiniAppIdentity | null> {
-  const cached = readPersistedMiniAppIdentity(address);
-  if (cached) return cached;
-
-  const live = await resolveMiniAppIdentity();
-  if (live) persistMiniAppIdentity(address, live);
-  return live;
-}

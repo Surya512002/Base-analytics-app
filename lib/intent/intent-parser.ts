@@ -1,5 +1,5 @@
 /**
- * Intent Parser for Base Terminal's Spotlight Command Palette
+ * Turns typed phrases in the search window ("buy nvda", "gift 10 usdc") into app links.
  * Translates natural-language user commands into deep-linked app destinations.
  */
 
@@ -17,6 +17,8 @@ export interface ParsedIntent {
     asset?: string;
   };
 }
+
+import { getTokenizedStockBySymbol } from "@/lib/stocks/tokenized-stocks-registry";
 
 const KNOWN_TOKENS: Record<string, string> = {
   eth: "ETH",
@@ -52,8 +54,8 @@ export function parseIntent(query: string): ParsedIntent | null {
     return {
       type: "swap",
       label: `Swap ${amount ? `${amount} ` : ""}${sellSym} → ${buySym}`,
-      description: `Open DexSwap with ${amount || "entered"} ${sellSym} ready to swap for ${buySym}`,
-      actionText: "Execute Swap",
+      description: `Opens Swap with ${amount || "your amount of"} ${sellSym} to ${buySym} filled in`,
+      actionText: "Open Swap",
       href,
       tab: "swap",
       params: { sell: sellAddr, buy: buyAddr, amount },
@@ -71,8 +73,8 @@ export function parseIntent(query: string): ParsedIntent | null {
     return {
       type: "swap",
       label: `Swap ${amount} ${sellSym}`,
-      description: `Open DexSwap prefilled with ${amount} ${sellSym}`,
-      actionText: "Prepare Swap",
+      description: `Opens Swap with ${amount} ${sellSym} filled in`,
+      actionText: "Open Swap",
       href: `/swap?sell=${encodeURIComponent(sellAddr)}&amount=${encodeURIComponent(amount)}`,
       tab: "swap",
       params: { sell: sellAddr, amount },
@@ -87,11 +89,26 @@ export function parseIntent(query: string): ParsedIntent | null {
     const buySym = buyMatch[2].toUpperCase();
     const buyAddr = KNOWN_TOKENS[buySym.toLowerCase()] ?? buySym;
 
+    // A stock ticker ("buy nvda") opens the stock's own page, which knows how to buy it.
+    const found = KNOWN_TOKENS[buySym.toLowerCase()] ? null : getTokenizedStockBySymbol(buySym) ?? getTokenizedStockBySymbol(`${buySym}c`);
+    const stock = found?.status === "active" ? found : null;
+    if (stock) {
+      return {
+        type: "swap",
+        label: `Buy ${stock.name}`,
+        description: `Opens the ${stock.underlyingTicker} page, where you pay with USDC or ETH`,
+        actionText: "Open stock",
+        href: `/trade?token=${stock.address}`,
+        tab: "swap",
+        params: { buy: stock.address, amount },
+      };
+    }
+
     return {
       type: "swap",
       label: `Buy ${amount ? `${amount} ` : ""}${buySym}`,
-      description: `Open DexSwap to purchase ${buySym} with ETH/USDC`,
-      actionText: "Buy on Base",
+      description: `Opens Swap to buy ${buySym} with ETH or USDC`,
+      actionText: "Open Swap",
       href: `/swap?buy=${encodeURIComponent(buyAddr)}${amount ? `&amount=${encodeURIComponent(amount)}` : ""}`,
       tab: "swap",
       params: { buy: buyAddr, amount },
@@ -108,9 +125,9 @@ export function parseIntent(query: string): ParsedIntent | null {
 
     return {
       type: "gift",
-      label: `Gift ${amount} ${asset} Capsule`,
-      description: `Create an onchain Base gift voucher card for ${amount} ${asset}`,
-      actionText: "Create Voucher",
+      label: `Gift ${amount} ${asset}`,
+      description: `Make a gift card worth ${amount} ${asset} that you can send as a link`,
+      actionText: "Make gift",
       href,
       tab: "basehub",
       params: { amount, asset },
@@ -121,9 +138,9 @@ export function parseIntent(query: string): ParsedIntent | null {
   if (/^(?:launch(?: token)?|create token|deploy token|new token)$/i.test(q)) {
     return {
       type: "launch",
-      label: "Launch Fair-Launch Token",
-      description: "Deploy token with anti-snipe protection and Uniswap/Aerodrome LP",
-      actionText: "Open Token Launcher",
+      label: "Launch a token",
+      description: "Create your own token and earn a share of its trading fees",
+      actionText: "Open Launch",
       href: "/launch",
       tab: "launchpad",
     };
@@ -136,11 +153,9 @@ export function parseIntent(query: string): ParsedIntent | null {
     const asset = lendMatch[1]?.toUpperCase();
     return {
       type: "lend",
-      label: asset ? `Lend & Stake ${asset}` : "Lend & Stake Yields",
-      description: asset
-        ? `Compare highest APY for ${asset} across Morpho, Aerodrome, Beefy & Moonwell`
-        : "Simulate compound returns across verified Base lending & vault protocols",
-      actionText: "Explore Yields",
+      label: asset ? `Earn on ${asset}` : "Earn on your money",
+      description: asset ? `See the best rates for ${asset}, side by side` : "Lend, borrow and see rates from checked protocols",
+      actionText: "Open Earn",
       href: "/lend",
       tab: "lend",
       params: asset ? { asset } : undefined,
@@ -151,8 +166,8 @@ export function parseIntent(query: string): ParsedIntent | null {
   if (/^(?:profile|streak|daily streak|daily check-?in|gm|gn|check-?in)$/i.test(q)) {
     return {
       type: "profile",
-      label: "Daily Actions & Streaks",
-      description: "Check in on Base, claim daily streak boosts, and view verified onchain activity",
+      label: "Your profile and streak",
+      description: "Daily check-in, streak and your activity",
       actionText: "Open Profile",
       href: "/profile",
       tab: "profile",

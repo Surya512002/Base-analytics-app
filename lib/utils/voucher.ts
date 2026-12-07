@@ -358,65 +358,6 @@ function parseStoredBatch(raw: string | null): StoredVoucherBatch | null {
   }
 }
 
-/** Every voucher batch blob in local/session storage — prefers entries that include secrets. */
-export function scanAllVoucherBatches(): StoredVoucherBatch[] {
-  if (typeof window === "undefined") return [];
-
-  const byId = new Map<number, StoredVoucherBatch>();
-
-  const collect = (raw: string | null) => {
-    const b = parseStoredBatch(raw);
-    if (!b) return;
-
-    const prev = byId.get(b.batchId);
-    if (!prev) {
-      byId.set(b.batchId, b);
-      return;
-    }
-
-    const prevHas = prev.cards.some((c) => c.secret?.trim());
-    const nextHas = b.cards.some((c) => c.secret?.trim());
-    if (!prevHas && nextHas) {
-      byId.set(b.batchId, b);
-      return;
-    }
-    if (prevHas && nextHas) {
-      byId.set(b.batchId, {
-        ...prev,
-        cards: prev.cards.map((c) => {
-          const fromNext = b.cards.find((x) => x.cardIndex === c.cardIndex);
-          return {
-            ...c,
-            secret: c.secret?.trim() || fromNext?.secret?.trim() || "",
-          };
-        }),
-      });
-    }
-  };
-
-  try {
-    for (let i = 0; i < localStorage.length; i++) {
-      const key = localStorage.key(i);
-      if (!key?.startsWith("base_voucher_")) continue;
-      collect(localStorage.getItem(key));
-    }
-  } catch {
-    /* ignore */
-  }
-
-  try {
-    for (let i = 0; i < sessionStorage.length; i++) {
-      const key = sessionStorage.key(i);
-      if (!key?.startsWith("base_voucher_")) continue;
-      collect(sessionStorage.getItem(key));
-    }
-  } catch {
-    /* sessionStorage may be unavailable in Base App webviews */
-  }
-
-  return [...byId.values()];
-}
-
 /** Scan every storage slot for secrets matching a batch (no early dedupe skip). */
 export function collectSecretsForBatch(
   batchId: number,

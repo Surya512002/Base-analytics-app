@@ -15,6 +15,7 @@ import { shortAddr } from "@/lib/launchpad/format";
 import { searchEntries } from "@/lib/nav/directory";
 import TokenLogo from "@/components/ui/TokenLogo";
 import { parseIntent, type ParsedIntent } from "@/lib/intent/intent-parser";
+import { getActiveTokenizedStocks } from "@/lib/stocks/tokenized-stocks-registry";
 
 type CommandPaletteProps = {
   open: boolean;
@@ -71,6 +72,20 @@ export default function CommandPalette({
       )
       .slice(0, 12);
   }, [query, tokens]);
+
+  // Stocks by ticker or company name ("nvda", "apple"); they open on their trading page.
+  const filteredStocks = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    if (q.length < 2) return [];
+    return getActiveTokenizedStocks()
+      .filter(
+        (s) =>
+          s.underlyingTicker.toLowerCase().startsWith(q) ||
+          s.symbol.toLowerCase().startsWith(q) ||
+          s.name.toLowerCase().includes(q)
+      )
+      .slice(0, 6);
+  }, [query]);
 
   // Pages come from the shared list, so search uses the same names as the menu and Home.
   const filteredNav = useMemo(() => searchEntries(query), [query]);
@@ -141,7 +156,7 @@ export default function CommandPalette({
             <div className="mb-4">
               <p className="px-3 py-1.5 text-[11px] font-bold uppercase tracking-[0.14em] text-[var(--brand-text)] flex items-center gap-1.5">
                 <Zap size={13} className="text-[var(--brand-text)] fill-current" />
-                <span>Smart Intent Detected</span>
+                <span>Suggested</span>
               </p>
               <button
                 type="button"
@@ -196,6 +211,31 @@ export default function CommandPalette({
             </div>
           )}
 
+          {filteredStocks.length > 0 && (
+            <div className="mb-4">
+              <p className="px-3 py-2 text-[11px] font-bold uppercase tracking-[0.14em] text-[var(--ink-muted)]">
+                Stocks
+              </p>
+              <div className="space-y-1">
+                {filteredStocks.map((s) => (
+                  <button
+                    key={s.address}
+                    type="button"
+                    onClick={() => selectNav(`/trade?token=${s.address}`)}
+                    className="w-full flex items-center gap-4 rounded-xl px-4 py-3 text-left hover:bg-[var(--surface-2)] border border-transparent hover:border-[var(--border-subtle)] transition-colors cursor-pointer"
+                  >
+                    <TokenLogo address={s.address} symbol={s.symbol} src={s.logo} size={40} shape="rounded-xl" />
+                    <div className="min-w-0 flex-1">
+                      <p className="text-[15px] font-bold text-[var(--ink)] truncate">{s.name}</p>
+                      <p className="text-[12px] text-[var(--ink-muted)]">{s.underlyingTicker} · {s.symbol}</p>
+                    </div>
+                    <ArrowRight size={16} aria-hidden className="text-[var(--ink-dim)] shrink-0" />
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+
           {filteredTokens.length > 0 && (
             <div>
               <p className="px-3 py-2 text-[11px] font-bold uppercase tracking-[0.14em] text-[var(--ink-muted)]">
@@ -235,9 +275,9 @@ export default function CommandPalette({
             </div>
           )}
 
-          {filteredNav.length === 0 && filteredTokens.length === 0 && (
+          {filteredNav.length === 0 && filteredTokens.length === 0 && filteredStocks.length === 0 && (
             <p className="px-4 py-16 text-center text-[15px] text-[var(--ink-muted)]">
-              No results — try a token symbol or page name
+              Nothing found. Try a stock like &quot;NVDA&quot;, a token, or a page name.
             </p>
           )}
         </div>

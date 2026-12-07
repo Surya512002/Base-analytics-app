@@ -10,7 +10,6 @@ import {
   B20_FACTORY_ADDRESS,
   B20_VARIANT_ASSET,
   B20_ASSET_CREATE_PARAMS_VERSION,
-  MINT_ROLE,
   METADATA_ROLE,
   MAX_SUPPLY_CAP,
 } from "@/lib/b20/constants";
@@ -276,18 +275,6 @@ export function encodeCreateB20Calldata(params: LaunchB20Params): Hex {
     abi: B20_FACTORY_ABI,
     functionName: "createB20",
     args: [B20_VARIANT_ASSET, params.salt, encodedParams, initCalls],
-  });
-}
-
-export function encodeMintCalldata(
-  token: `0x${string}`,
-  to: `0x${string}`,
-  amount: bigint
-): Hex {
-  return encodeFunctionData({
-    abi: B20_TOKEN_ABI,
-    functionName: "mint",
-    args: [to, amount],
   });
 }
 

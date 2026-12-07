@@ -3,8 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "build": "npm run build:collector && node --max-old-space-size=4096 node_modules/next/dist/bin/next build",
-    "build:collector": "node scripts/build-collector.mjs",
+    "build": "node --max-old-space-size=4096 node_modules/next/dist/bin/next build",
     "dev": "next dev --webpack",
     "dev:turbo": "next dev --turbopack",
     "dev:clean": "rm -rf .next && next dev --webpack",

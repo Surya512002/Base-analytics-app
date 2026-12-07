@@ -1493,10 +1493,6 @@ export const BASE_LENDING_MARKETS: readonly LendingMarket[] = [
   },
 ];
 
-export function getMarketById(id: string): LendingMarket | null {
-  return BASE_LENDING_MARKETS.find((m) => m.id === id) ?? null;
-}
-
 export function filterMarkets(options: {
   category?: string;
   protocol?: string;

@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
-import { Wallet, ChevronRight, Loader2, BarChart2, Layers, Repeat } from "lucide-react";
+import { Wallet, ChevronRight, Loader2 } from "lucide-react";
 import { useSwitchChain } from "wagmi";
 import { base } from "viem/chains";
 import type { WalletAppState } from "@/hooks/useWalletApp";
@@ -22,7 +22,6 @@ import SwapTokenInsight, { RecentSwapTokens } from "@/components/swap/SwapTokenI
 import type { SwapCounter } from "@/components/launchpad/TokenPickerDialog";
 import { useLimitOrders } from "@/src/lib/limitOrders/useLimitOrders";
 import { isLimitOrdersFeatureEnabled } from "@/src/lib/limitOrders/featureFlag";
-import Link from "next/link";
 import { LIMIT_ORDERS_HREF } from "@/lib/constants/destinations";
 import RecurringHub from "@/components/swap/orders/RecurringHub";
 import { TradeTabs } from "@/components/shell/PlaceTabs";

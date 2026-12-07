@@ -1149,7 +1149,7 @@ export default function DexSwapCard({
                   {/* Slippage Tolerance Settings */}
                   <div>
                     <div className="flex items-center justify-between text-xs font-bold text-[var(--ink)] mb-1.5">
-                      <span>Slippage Tolerance</span>
+                      <span>Max price move (slippage)</span>
                       <span className="text-[var(--brand-text)] font-mono">{slippage}%</span>
                     </div>
                     <div className="flex items-center gap-1.5">

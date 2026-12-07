@@ -1,4 +1,4 @@
-import { getAddress, type Address } from "viem";
+import { getAddress } from "viem";
 import type { DiscoveryAdapter, NormalizedMarket } from "../types";
 import { TOKENIZED_STOCKS_REGISTRY } from "@/lib/stocks/tokenized-stocks-registry";
 

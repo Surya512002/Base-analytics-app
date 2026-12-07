@@ -14,7 +14,6 @@ import {
   CheckCircle2,
   Sliders,
 } from "lucide-react";
-import { FEATURES } from "@/lib/constants/features";
 import {
   computeLiquidationStatus,
   simulateCollateralDrop,
@@ -129,9 +128,6 @@ export default function LiquidationGuardBanner({
   const isCritical = hasDebt && lowestHF < 1.25;
   const isCaution = hasDebt && lowestHF >= 1.25 && lowestHF < 1.5;
 
-  if (!FEATURES.LIQUIDATION_GUARD) {
-    return null;
-  }
 
   return (
     <div

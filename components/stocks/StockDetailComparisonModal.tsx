@@ -202,9 +202,9 @@ export default function StockDetailComparisonModal({
 
   // Max Borrow capacity: Stock holdings × NAV × Max LTV
   const maxBorrowCapacityUsd = useMemo(() => {
-    if (!selectedOption || selectedOption.maxLtv === null) return 0;
-    const stockValUsd = stockBalance * (stock.nav || 1);
-    const ltvRatio = (selectedOption.maxLtv || 75) / 100;
+    if (!selectedOption || !selectedOption.maxLtv || !stock.nav) return 0;
+    const stockValUsd = stockBalance * stock.nav;
+    const ltvRatio = selectedOption.maxLtv / 100;
     const capacity = stockValUsd * ltvRatio;
     return Math.min(capacity, selectedOption.availableLiquidityUsd);
   }, [selectedOption, stockBalance, stock.nav]);
@@ -1006,7 +1006,7 @@ export default function StockDetailComparisonModal({
                   className="w-full btn-primary py-3 rounded-xl text-sm font-bold flex items-center justify-center gap-2 shadow-sm"
                 >
                   <Wallet size={16} />
-                  <span>Connect Wallet to Execute</span>
+                  <span>Connect wallet to continue</span>
                 </button>
               ) : (
                 <button
@@ -1047,7 +1047,7 @@ export default function StockDetailComparisonModal({
                         </>
                       ) : selectedOption.protocol === "beefy" ? (
                         <>
-                          <span>Open Beefy Vault (Zap &amp; Stake)</span>
+                          <span>Open on Beefy</span>
                           <ExternalLink size={14} />
                         </>
                       ) : (

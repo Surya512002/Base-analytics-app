@@ -33,9 +33,6 @@ export const BASE_RPC = (() => {
   if (explicit && !explicit.includes("alchemy.com")) return explicit;
   return BASE_PUBLIC_RPC;
 })();
-
-export const MINIAPP_URL =
-  "https://farcaster.xyz/miniapps/lYFXQz4s1wsq/base-analytics";
 export const APP_URL_WEB = "https://baseanalytics.app";
 export const BUILDER_CODE =
   process.env.NEXT_PUBLIC_BUILDER_CODE || "bc_4uoh9iu2";

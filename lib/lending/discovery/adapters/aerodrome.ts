@@ -1,9 +1,9 @@
 import { BASE_VERIFIED_STOCKS } from "@/lib/stocks/base-verified";
-import { createPublicClient, http, getAddress, type Address } from "viem";
+import { createPublicClient, http, getAddress } from "viem";
 import { base } from "viem/chains";
 import type { DiscoveryAdapter, NormalizedMarket } from "../types";
 import { getActiveTokenizedStocks } from "@/lib/stocks/tokenized-stocks-registry";
-import { USDC_BASE_ADDRESS, WETH_BASE_ADDRESS } from "@/lib/lending/constants";
+import { USDC_BASE_ADDRESS } from "@/lib/lending/constants";
 import { llamaAverage } from "../feeds";
 
 /**

@@ -35,13 +35,3 @@ export function parseNeynarUsersByAddress(
 
   return [];
 }
-
-export function neynarUserLabel(user: Record<string, unknown>): string | null {
-  const display =
-    typeof user.display_name === "string" ? user.display_name.trim() : "";
-  if (display) return display;
-  const username =
-    typeof user.username === "string" ? user.username.trim().replace(/^@/, "") : "";
-  if (username) return `@${username}`;
-  return null;
-}

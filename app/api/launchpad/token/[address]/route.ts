@@ -86,6 +86,7 @@ export async function GET(
       .filter((p) => (p.chainId ?? "").toLowerCase() === "base")
       .slice(0, 8);
 
+    if (pairCache.size > 2000) pairCache.clear(); // keys come from requests; cap memory
     pairCache.set(token, { pairs, expires: Date.now() + CACHE_TTL_MS });
 
     return NextResponse.json(

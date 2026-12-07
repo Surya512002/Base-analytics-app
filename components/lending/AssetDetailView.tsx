@@ -228,7 +228,7 @@ export default function AssetDetailView({
               </p>
               {bestSupply?.role === "lp_vault" && (
                 <p className="text-[11px] text-[var(--ink-dim)] mt-1 italic">
-                  LP / Vault yield (pair with USDC)
+                  Pool with USDC
                 </p>
               )}
             </div>

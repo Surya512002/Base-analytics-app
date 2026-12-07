@@ -53,13 +53,4 @@ export async function fetchMarketBatch(
   }
 }
 
-export async function fetchGlobalActivity(limit = 20): Promise<{
-  activities: GlobalActivityItem[];
-  ethUsd: number;
-}> {
-  const r = await fetch(`/api/launchpad/activity?limit=${limit}`, { cache: "no-store" });
-  if (!r.ok) return { activities: [], ethUsd: 0 };
-  return r.json();
-}
-
 export type { TokenMarketSummary };

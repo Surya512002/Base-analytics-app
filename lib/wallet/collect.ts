@@ -26,11 +26,9 @@ import { getAlchemyKey } from "@/lib/constants/env";
 import {
   enrichTransferLegs,
   mergeTransfers,
-  rollupWalletActivity,
 } from "@/lib/utils/wallet-activity";
 import type { AlchemyTransfer } from "@/lib/types/wallet";
 import {
-  fetchWalletTransfersConnectRich,
   fetchWalletTransfersMerged,
 } from "@/lib/api/fetch-wallet-transfers";
 import { collectWalletSupplements } from "@/lib/wallet/collect-supplements";
@@ -225,26 +223,6 @@ export async function collectWalletFastAll(
   });
 }
 
-export async function collectWalletConnect(
-  address: string
-): Promise<CollectResult> {
-  const result = await fetchWalletTransfersConnectRich(address);
-  const transfers = enrichTransferLegs(result.transfers, address.toLowerCase());
-  return {
-    transfers,
-    v2StreamStates: result.v2StreamStates,
-    historyComplete: result.historyComplete,
-    userOpsFetched: true,
-    v1SupplementFetched: true,
-  };
-}
-
-export async function collectWalletPreview(
-  address: string
-): Promise<CollectResult> {
-  return collectWalletQuick(address);
-}
-
 export async function collectWalletComplete(
   address: string
 ): Promise<CollectResult> {
@@ -259,27 +237,4 @@ export async function collectWalletComplete(
   };
 }
 
-export async function collectWalletBootstrap(
-  address: string
-): Promise<CollectResult> {
-  return collectWalletFastAll(address);
-}
-
-export async function collectWalletHistoryQuick(
-  address: string
-): Promise<CollectResult> {
-  return collectWalletFastAll(address);
-}
-
 export { collectWalletSupplements, V2_STREAMS, type V2Stream };
-
-export function summarizeTransfers(
-  transfers: AlchemyTransfer[],
-  address: string
-): { uniqueDays: number; uniqueHashes: number } {
-  const activity = rollupWalletActivity(transfers, address);
-  return {
-    uniqueDays: activity.uDays.size,
-    uniqueHashes: activity.participatingHashes.size,
-  };
-}

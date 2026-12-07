@@ -390,5 +390,3 @@ export async function fetchAllUserPositions(
     isMockData: false,
   };
 }
-
-export const readUserPositions = fetchAllUserPositions;

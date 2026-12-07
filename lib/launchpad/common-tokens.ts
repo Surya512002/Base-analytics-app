@@ -23,7 +23,6 @@ export type CommonToken = {
 
 export const CRYPTO_BASE_TOKENS: CommonToken[] = VERIFIED_BASE_CRYPTO_TOKENS;
 
-
 /**
  * All 32 Tokenized Equities from single-source-of-truth registry
  */
@@ -41,13 +40,6 @@ export const COMMON_BASE_TOKENS: CommonToken[] = [
   ...CRYPTO_BASE_TOKENS,
   ...COMMON_STOCK_TOKENS,
 ];
-
-export function findCommonToken(address: string): CommonToken | null {
-  const needle = address.trim().toLowerCase();
-  return (
-    COMMON_BASE_TOKENS.find((t) => t.address.toLowerCase() === needle) ?? null
-  );
-}
 
 export function searchCommonTokens(
   query: string,

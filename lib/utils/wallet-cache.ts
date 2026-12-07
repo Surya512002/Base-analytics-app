@@ -1,12 +1,5 @@
 import type { AnalyzeWalletResult } from "@/lib/types/wallet";
 
-/** Local wallet snapshot cache removed — connect always fetches fresh onchain data. */
-export function readWalletCacheAny(
-  _address: string
-): { result: AnalyzeWalletResult; complete: boolean } | null {
-  return null;
-}
-
 export function readWalletCache(_address: string): AnalyzeWalletResult | null {
   return null;
 }
@@ -29,12 +22,4 @@ export function clearWalletCache(_address: string): void {
   } catch {
     // ignore
   }
-}
-
-export function purgeLegacyWalletCaches(address: string): void {
-  clearWalletCache(address);
-}
-
-export function isUsableWalletCache(_result: AnalyzeWalletResult): boolean {
-  return false;
 }

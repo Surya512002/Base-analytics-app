@@ -16,15 +16,3 @@ export function BrandLogoMark({ size }: { size: number }) {
     </svg>
   );
 }
-
-export const INK = {
-  deep: "#080808",
-  raised: "#111111",
-  panel: "#141414",
-  ink: "#f5f5f4",
-  muted: "#a8a29e",
-  dim: "#78716c",
-  blue: "#0052FF",
-  signal: "#e11d48",
-  border: "rgba(255,255,255,0.1)",
-} as const;

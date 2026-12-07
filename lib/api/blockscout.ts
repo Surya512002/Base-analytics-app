@@ -265,16 +265,3 @@ export async function fetchBlockscoutNftTxs(
     return [];
   }
 }
-
-/** v1 bulk fetch — 10k rows/page, all four streams in parallel. */
-export async function fetchBlockscoutV1Full(
-  address: string
-): Promise<AlchemyTransfer[]> {
-  const [txs, internals, tokens, nfts] = await Promise.all([
-    fetchBlockscoutTxs(address),
-    fetchBlockscoutInternalTxs(address),
-    fetchBlockscoutTokenTxs(address),
-    fetchBlockscoutNftTxs(address),
-  ]);
-  return [...txs, ...internals, ...tokens, ...nfts];
-}

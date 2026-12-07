@@ -9,11 +9,16 @@ import {
   BASE_RPC,
 } from "@/lib/constants/env";
 import { parseCardId, tokenToAsset } from "@/lib/utils/voucher";
+import { limitByIp } from "@/lib/api/rate-limit";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
 
 export async function GET(req: Request) {
+  // Each lookup spends two paid RPC reads.
+  const limited = await limitByIp(req, "card-preview", 30);
+  if (limited) return limited;
+
   const cardId = new URL(req.url).searchParams.get("card")?.trim();
   const parsed = cardId ? parseCardId(cardId) : null;
 
