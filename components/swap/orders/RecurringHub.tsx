@@ -13,7 +13,6 @@ type Props = {
   limitOrders: ReturnType<typeof useLimitOrders>;
   onConnectWallet?: () => void;
   onSwitchChain?: () => void;
-  onSwitchSepolia?: () => void;
   /** Menu links open straight on the basket; "index" opens the index builder. */
   initialPlan?: "basket" | "index";
   /** A link for one stock opens its plan form. */

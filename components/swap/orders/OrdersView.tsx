@@ -69,7 +69,6 @@ interface OrdersViewProps {
   limitOrders: ReturnType<typeof useLimitOrders>;
   onConnectWallet?: () => void;
   onSwitchChain?: () => void;
-  onSwitchSepolia?: () => void;
   /** Trade page: controlled stock (lowercase token address) so the chart and ticket stay in sync. */
   selectedStockAddress?: string;
   onStockChange?: (stockToken: string) => void;
@@ -99,7 +98,6 @@ export default function OrdersView({
   limitOrders,
   onConnectWallet,
   onSwitchChain,
-  onSwitchSepolia,
   selectedStockAddress,
   onStockChange,
   priceFromChart,
@@ -536,15 +534,6 @@ export default function OrdersView({
             </p>
           </div>
           <div className="flex justify-center gap-2 pt-1">
-            {chainId !== 84532 && (
-              <button
-                type="button"
-                onClick={onSwitchSepolia}
-                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[var(--brand)] text-white text-xs font-bold hover:bg-[var(--brand-hover)] transition cursor-pointer shadow-xs"
-              >
-                <span>Switch to Base Sepolia</span>
-              </button>
-            )}
             {chainId !== 8453 && (
               <button
                 type="button"
@@ -566,19 +555,12 @@ export default function OrdersView({
           </div>
           <div>
             <h3 className="text-base font-bold text-[var(--ink)]">
-              Orders aren&apos;t live on Base mainnet yet. Switch to Base Sepolia to test.
+              Orders aren&apos;t available on this site right now.
             </h3>
             <p className="text-xs text-[var(--ink-muted)] mt-1.5 max-w-sm mx-auto">
-              Testnet contracts are deployed on Base Sepolia. You can test limit buy, take-profit, stop-loss, trailing stop, and bracket orders.
+              Limit and stop orders need the order book, which isn&apos;t set up here. Market swaps still work.
             </p>
           </div>
-          <button
-            type="button"
-            onClick={onSwitchSepolia}
-            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[var(--brand)] text-white text-xs font-bold hover:bg-[var(--brand-hover)] transition cursor-pointer shadow-xs"
-          >
-            <span>Switch to Base Sepolia</span>
-          </button>
         </div>
       ) : (
         <>

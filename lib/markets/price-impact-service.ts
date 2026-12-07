@@ -16,14 +16,15 @@ export const IMPACT_THRESHOLDS = {
 export function computeTradeSafety(impactPct: number | null): ImpactSafetyResult {
   if (impactPct === null || isNaN(impactPct)) {
     return {
+      // Not measured is not the same as small: warn, so a thin pool can't pass as safe.
       impactPct: 0,
-      tier: "safe",
-      action: "allow",
-      badgeColorClass: "text-[var(--ink-muted)] bg-[var(--surface-2)] border-[var(--border-subtle)]",
-      badgeLabel: "Impact Unknown",
-      title: "Impact Not Measured",
-      message: "Liquidity is unverified. Proceed with caution.",
-      suggestion: null,
+      tier: "moderate",
+      action: "warn",
+      badgeColorClass: "text-amber-700 dark:text-amber-300 bg-amber-50 dark:bg-amber-950/40 border-amber-200 dark:border-amber-800/40",
+      badgeLabel: "Impact unknown",
+      title: "Price impact not measured",
+      message: "We couldn't measure how much this trade moves the price.",
+      suggestion: "Start with a small amount and check the amount you receive.",
     };
   }
 

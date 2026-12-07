@@ -65,9 +65,10 @@ test.describe("Swap Tabs & Pro Orders Verification", () => {
       await expect(page.getByRole("heading", { name: "Split your USDC across stocks" })).toBeVisible({ timeout: 10000 });
       await noOverflow();
       await page.getByRole("tab", { name: "One stock" }).click();
-      const notLive = page.locator('[data-testid="mainnet-recurring-placeholder"]').or(page.getByText(/Recurring buys aren't live on Base mainnet yet/i));
+      const notLive = page.locator('[data-testid="mainnet-recurring-placeholder"]').or(page.getByText(/Recurring buys aren't available on this site/i));
       if (await notLive.first().isVisible({ timeout: 5000 }).catch(() => false)) {
-        await expect(page.locator('button:has-text("Switch to Base Sepolia")').first()).toBeVisible();
+        // Real users are never sent to the test network.
+        await expect(page.locator('button:has-text("Switch to Base Sepolia")')).toHaveCount(0);
       } else {
         await expect(page.locator("body")).toContainText(/spend each time|How often|Start with/i, { timeout: 10000 });
       }

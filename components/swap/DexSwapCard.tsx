@@ -861,7 +861,8 @@ export default function DexSwapCard({
 
   // Price Impact Color Class & Tier
   const priceImpactBadge = useMemo(() => {
-    if (priceImpactPct == null) return null;
+    // No quote yet: nothing to show. A quote without an impact figure gets the "unknown" warning.
+    if (priceImpactPct == null && !((quoteOutNum ?? 0) > 0)) return null;
     return {
       label: tradeSafety.badgeLabel,
       colorClass:
@@ -872,7 +873,7 @@ export default function DexSwapCard({
             : "text-rose-600 dark:text-rose-400 font-black",
       tier: tradeSafety.tier,
     };
-  }, [priceImpactPct, tradeSafety]);
+  }, [priceImpactPct, quoteOutNum, tradeSafety]);
 
   // Slippage validation warning
   const slippageWarning = useMemo(() => {

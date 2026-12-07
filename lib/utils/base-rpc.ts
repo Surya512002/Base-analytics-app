@@ -45,16 +45,19 @@ export function getBaseRpcUrls(): string[] {
   return [...new Set(urls)];
 }
 
-/** Public Base RPC only — use for launch / tx confirmation to avoid capped Alchemy keys. */
+/**
+ * Public Base RPCs only — use for launch / tx confirmation to avoid capped Alchemy keys.
+ * One public node alone rate-limits often; a failed read here once made a stock sale use the wrong
+ * decimals, so a throttled node now hands over to the next public one.
+ */
 export function createPublicOnlyBaseClient() {
   return createPublicClient({
     chain: base,
     pollingInterval: 400,
-    transport: http(BASE_PUBLIC_RPC, {
-      retryCount: 3,
-      retryDelay: 400,
-      timeout: 25_000,
-    }),
+    transport: fallback(
+      PUBLIC_BASE_RPCS.map((url) => http(url, { retryCount: 0, timeout: 20_000 })),
+      { rank: false, retryCount: 2, retryDelay: 400 }
+    ),
   });
 }
 

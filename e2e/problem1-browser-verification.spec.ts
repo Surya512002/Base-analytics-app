@@ -121,12 +121,10 @@ test.describe("Problem 1: Real Browser Playwright Verification", () => {
 
       // Verify rendering according to chain and region
       if (scenario.chainName === "mainnet") {
-        // Mainnet has no deployed order book yet: MUST display the clear message & switch button!
-        const placeholder = page.getByText("Orders aren't live on Base mainnet yet", { exact: false });
+        // Without an order book on mainnet: a clear message, and no button to the test network.
+        const placeholder = page.getByText("Orders aren't available on this site right now", { exact: false });
         await expect(placeholder).toBeVisible({ timeout: 10000 });
-
-        const switchBtn = page.locator('button:has-text("Switch to Base Sepolia")');
-        await expect(switchBtn).toBeVisible();
+        await expect(page.locator('button:has-text("Switch to Base Sepolia")')).toHaveCount(0);
       } else {
         // Sepolia has deployed testnet order book
         if (scenario.isRestricted) {
@@ -151,7 +149,7 @@ test.describe("Problem 1: Real Browser Playwright Verification", () => {
       await page.waitForTimeout(1000);
 
       if (scenario.chainName === "mainnet") {
-        const recurringPlaceholder = page.getByText("Recurring buys aren't live on Base mainnet yet", { exact: false });
+        const recurringPlaceholder = page.getByText("Recurring buys aren't available on this site right now", { exact: false });
         await expect(recurringPlaceholder).toBeVisible({ timeout: 10000 });
       }
 

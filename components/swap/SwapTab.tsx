@@ -80,37 +80,6 @@ export default function SwapTab({
     }
   }, [switchChain]);
 
-  const handleSwitchSepolia = useCallback(async () => {
-    try {
-      switchChain?.({ chainId: 84532 });
-    } catch {}
-    if (typeof window !== "undefined" && (window as any).ethereum?.request) {
-      try {
-        await (window as any).ethereum.request({
-          method: "wallet_switchEthereumChain",
-          params: [{ chainId: "0x14a34" }],
-        });
-      } catch (err: any) {
-        if (err?.code === 4902) {
-          try {
-            await (window as any).ethereum.request({
-              method: "wallet_addEthereumChain",
-              params: [
-                {
-                  chainId: "0x14a34",
-                  chainName: "Base Sepolia",
-                  nativeCurrency: { name: "ETH", symbol: "ETH", decimals: 18 },
-                  rpcUrls: ["https://sepolia.base.org"],
-                  blockExplorerUrls: ["https://sepolia.basescan.org"],
-                },
-              ],
-            });
-          } catch {}
-        }
-      }
-    }
-  }, [switchChain]);
-
   const handleBuyTokenChange = useCallback((counter: SwapCounter | null) => {
     setBuyToken(counter);
   }, []);
@@ -363,7 +332,6 @@ export default function SwapTab({
           limitOrders={limitOrders}
           onConnectWallet={onRequestConnect}
           onSwitchChain={handleSwitchBase}
-          onSwitchSepolia={handleSwitchSepolia}
         />
       )}
     </div>
