@@ -1,10 +1,5 @@
 import { LAUNCHPAD_PLATFORM_FEE_BPS } from "@/lib/constants/launchpad";
-import { USDC_BASE } from "@/lib/launchpad/tokens-base";
 import { WETH_BASE } from "@/lib/launchpad/uniswap";
-
-export function isUsdcAddress(address: string): boolean {
-  return address.toLowerCase() === USDC_BASE.toLowerCase();
-}
 
 export function isWethAddress(address: string): boolean {
   return address.toLowerCase() === WETH_BASE.toLowerCase();

@@ -34,6 +34,7 @@ async function isSyncStalled(address: string): Promise<boolean> {
   return Boolean(await cacheGet<number>(stallKey(address)).catch(() => null));
 }
 async function markSyncStalled(address: string): Promise<void> {
+  if (stallMem.size > 2000) stallMem.clear(); // keys come from requests; cap memory
   stallMem.set(address, Date.now() + STALL_TTL_SECONDS * 1000);
   await cacheSet(stallKey(address), Date.now(), STALL_TTL_SECONDS).catch(() => {});
 }

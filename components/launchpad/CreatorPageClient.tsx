@@ -1,7 +1,6 @@
 "use client";
 
 import { useUniqueUsers } from "@/hooks/useUniqueUsers";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import AppHeader from "@/components/wallet/AppHeader";
 import ConnectWalletModal from "@/components/wallet/ConnectWalletModal";

@@ -1,5 +1,4 @@
 export const FIXED_LAUNCH_SUPPLY = "1000000000";
-export const FIXED_LAUNCH_SUPPLY_LABEL = "1B";
 
 export type QuoteToken = "ETH" | "USDC" | "NVDAc" | "AAPLc" | "TSLAc" | string;
 
@@ -65,14 +64,4 @@ export function totalMintedPct(config: {
 
 export function totalVestedPct(vestedAllocations: VestedAllocation[]): number {
   return vestedAllocations.reduce((s, a) => s + (a.pct || 0), 0);
-}
-
-export function totalAllocatedPct(config: {
-  creatorPct: number;
-  insiderAllocations: InsiderAllocation[];
-  vestedAllocations?: VestedAllocation[];
-}): number {
-  return (
-    totalMintedPct(config) + totalVestedPct(config.vestedAllocations ?? [])
-  );
 }

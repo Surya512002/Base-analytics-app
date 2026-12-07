@@ -1,11 +1,3 @@
-import { type Address, parseUnits } from "viem";
-import { USDC_BASE } from "@/lib/launchpad/tokens-base";
-import { quoteSlipstreamExactIn, quoteSlipstreamTickSpacing } from "@/lib/launchpad/slipstream";
-import { quoteAerodromeRoute } from "@/lib/launchpad/aerodrome";
-import {
-  priceImpactBpsFromProbe,
-  probeAmountFor,
-} from "@/lib/launchpad/price-impact";
 import type { ImpactSafetyResult } from "./types";
 
 /**
@@ -86,63 +78,4 @@ export function computeTradeSafety(impactPct: number | null): ImpactSafetyResult
     message: `Illiquid market: executing this trade directly will cause ${cleanPct.toFixed(2)}% loss in price impact.`,
     suggestion: "Market order strongly discouraged. Use a Limit Order or wait for deeper pool liquidity.",
   };
-}
-
-/**
- * Calculates the realized price impact of a $10,000 USD trade (USDC -> Tokenized Stock)
- * using on-chain Slipstream / Aerodrome router quotes with honest marginal probe.
- */
-export async function calculatePriceImpactOn10k(
-  stockAddress: Address,
-  _stockDecimals = 8
-): Promise<number | null> {
-  try {
-    // 10,000 USDC (6 decimals)
-    const amountIn10k = parseUnits("10000", 6);
-    const probeIn = probeAmountFor(amountIn10k); // $10 probe
-
-    // 1. First probe Aerodrome Slipstream (concentrated pool)
-    const slipQuote = await quoteSlipstreamExactIn(USDC_BASE, stockAddress, amountIn10k);
-    if (slipQuote.hasLiquidity && slipQuote.amountOut > BigInt(0)) {
-      const probeOut = await quoteSlipstreamTickSpacing(
-        USDC_BASE,
-        stockAddress,
-        probeIn,
-        slipQuote.tickSpacing
-      );
-
-      if (probeOut > BigInt(0)) {
-        const bps = priceImpactBpsFromProbe({
-          amountIn: amountIn10k,
-          amountOut: slipQuote.amountOut,
-          probeIn,
-          probeOut,
-        });
-        if (bps !== null) {
-          return Number((bps / 100).toFixed(4));
-        }
-      }
-    }
-
-    // 2. Fallback to Aerodrome classic pool (volatile pool stable=false)
-    const aeroQuote = await quoteAerodromeRoute(USDC_BASE, stockAddress, amountIn10k, false);
-    if (aeroQuote.hasLiquidity && aeroQuote.amountOut > BigInt(0)) {
-      const aeroProbe = await quoteAerodromeRoute(USDC_BASE, stockAddress, probeIn, false);
-      if (aeroProbe.hasLiquidity && aeroProbe.amountOut > BigInt(0)) {
-        const bps = priceImpactBpsFromProbe({
-          amountIn: amountIn10k,
-          amountOut: aeroQuote.amountOut,
-          probeIn,
-          probeOut: aeroProbe.amountOut,
-        });
-        if (bps !== null) {
-          return Number((bps / 100).toFixed(4));
-        }
-      }
-    }
-
-    return null;
-  } catch {
-    return null;
-  }
 }

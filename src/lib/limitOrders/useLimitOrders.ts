@@ -4,7 +4,6 @@ import { useCallback, useEffect, useMemo, useState, useRef } from "react";
 import {
   type Address,
   createPublicClient,
-  encodeFunctionData,
   http,
   parseAbi,
 } from "viem";

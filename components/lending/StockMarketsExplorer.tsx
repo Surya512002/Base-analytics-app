@@ -76,6 +76,8 @@ const priceLine = (row?: AssetMarketRow) =>
  */
 /** Stocks shown before "Show all", so a phone page stays short. */
 const FIRST_STOCKS = 8;
+/** Markets shown when a stock opens, before "Show more". */
+const FIRST_MARKETS = 4;
 
 export default function StockMarketsExplorer({
   markets,
@@ -555,18 +557,27 @@ function StockDetail({
   pairVault?: NormalizedMarket;
 }) {
   const [amount, setAmount] = useState("1000");
+  const [showAll, setShowAll] = useState(false);
   const amt = parseFloat(amount) || 0;
-  const earn = yearlyEarnings(amt, group.bestEarn?.supplyApy ?? 0);
+  // A pool's rate is a day or so of fees stretched over a year, so it is never turned into dollars.
+  const earn = group.bestEarn && group.bestEarn.kind !== "lp" ? yearlyEarnings(amt, group.bestEarn.supplyApy) : null;
   const cap = borrowCapacity(amt, group.maxLtv, group.bestBorrow?.borrowApr ?? 0);
+  // Largest first, plus the best rate to earn and to borrow, so folding never hides the headline numbers.
+  const shown = showAll ? group.markets : group.markets.filter((m, i) => i < FIRST_MARKETS || m === group.bestEarn || m === group.bestBorrow);
 
   return (
     <div className="space-y-3 p-3 sm:p-4">
       {/* Markets */}
       <ul className="space-y-2">
-        {group.markets.map((m) => (
+        {shown.map((m) => (
           <MarketRow key={`${m.protocol}-${m.marketId}`} m={m} onAction={onAction} onSmart={onSmart} pairVault={pairVault} />
         ))}
       </ul>
+      {shown.length < group.markets.length && (
+        <button type="button" onClick={() => setShowAll(true)} className="mx-auto flex min-h-11 cursor-pointer items-center rounded-xl border border-[var(--border-subtle)] px-5 text-sm font-bold text-[var(--brand-text)] hover:border-[var(--brand)]">
+          Show {group.markets.length - shown.length} more ways to earn or borrow
+        </button>
+      )}
 
       {/* Calculator */}
       <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-2)] p-3">
@@ -590,7 +601,7 @@ function StockDetail({
         <div className="mt-2.5 grid gap-2 sm:grid-cols-2">
           <div className="rounded-xl bg-[var(--surface)] p-2.5 text-xs">
             <p className="text-[var(--ink-muted)]">Earn per year (best yield)</p>
-            <p className="font-mono text-lg font-black text-emerald-600 dark:text-emerald-400">{usd(earn)}</p>
+            <p className="font-mono text-lg font-black text-emerald-600 dark:text-emerald-400">{earn != null ? usd(earn) : "—"}</p>
             <p className="text-[11px] text-[var(--ink-dim)]">{group.bestEarn ? `${pct(group.bestEarn.supplyApy)} on ${group.bestEarn.venue}` : "No earning market"}</p>
             {group.bestEarn?.strategy && (
               <p className="mt-1 text-[11px] font-semibold text-amber-700 dark:text-amber-300">Managed strategy or reward campaign: read its note above. The rate can change or turn negative.</p>
@@ -681,7 +692,7 @@ function MarketRow({
           {m.kind === "borrow" ? (
             <>
               <p className="font-mono text-sm font-black text-violet-600 dark:text-violet-400">{pct(m.borrowApr)}</p>
-              <p className="text-[11px] text-[var(--ink-muted)]">borrow · {m.maxLtv}% LTV</p>
+              <p className="text-[11px] text-[var(--ink-muted)]">borrow{m.maxLtv ? ` · ${m.maxLtv}% LTV` : ""}</p>
             </>
           ) : (
             <>

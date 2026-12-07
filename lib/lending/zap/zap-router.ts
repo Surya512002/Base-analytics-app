@@ -93,23 +93,6 @@ export const OFFSET = {
   exactInputSingleAmountIn: 4 + 5 * 32,
 } as const;
 
-export function encodeExecuteOrder(order: ZapOrder, route: ZapStep[]): Hex {
-  return encodeFunctionData({
-    abi: ZAP_ROUTER_ABI,
-    functionName: "executeOrder",
-    args: [
-      {
-        inputs: order.inputs,
-        outputs: order.outputs,
-        relay: { target: NATIVE, value: BigInt(0), data: "0x" },
-        user: order.user,
-        recipient: order.recipient,
-      },
-      route.map((s) => ({ target: s.target, value: s.value, data: s.data, tokens: s.tokens })),
-    ],
-  });
-}
-
 /** The user's calls: an exact approval to the TokenManager only if needed, then the order. */
 async function buildUserCalls(
   client: ZapClient,

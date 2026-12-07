@@ -9,13 +9,11 @@ import { isTrustedSpender } from "@/lib/security/trusted-spenders";
 import { morphoAdapter } from "./adapters/morpho";
 import { beefyAdapter } from "./adapters/beefy";
 import { pendleAdapter } from "./adapters/pendle";
-import { zkfiAdapter } from "./adapters/zkfi";
 import { aaveAdapter } from "./adapters/aave";
 import { aaveV4Adapter } from "./adapters/aave-v4";
 import { moonwellAdapter } from "./adapters/moonwell";
 import { iporAdapter } from "./adapters/ipor";
 import { aerodromeAdapter } from "./adapters/aerodrome";
-import { eulerAdapter } from "./adapters/euler";
 import { superformAdapter } from "./adapters/superform";
 import { makinaAdapter } from "./adapters/makina";
 import { zyfaiAdapter } from "./adapters/zyfai";
@@ -106,13 +104,11 @@ export async function runMarketDiscovery(
     morphoAdapter,
     beefyAdapter,
     pendleAdapter,
-    zkfiAdapter,
     aaveAdapter,
     aaveV4Adapter,
     moonwellAdapter,
     iporAdapter,
     aerodromeAdapter,
-    eulerAdapter,
     superformAdapter,
     makinaAdapter,
     zyfaiAdapter,
@@ -130,13 +126,11 @@ export async function runMarketDiscovery(
     morpho: { protocol: "morpho", status: "ok", lastSuccessfulUpdate: new Date().toISOString(), marketCount: 0 },
     beefy: { protocol: "beefy", status: "ok", lastSuccessfulUpdate: new Date().toISOString(), marketCount: 0 },
     pendle: { protocol: "pendle", status: "ok", lastSuccessfulUpdate: new Date().toISOString(), marketCount: 0 },
-    zkfi: { protocol: "zkfi", status: "ok", lastSuccessfulUpdate: new Date().toISOString(), marketCount: 0 },
     aave: { protocol: "aave", status: "ok", lastSuccessfulUpdate: new Date().toISOString(), marketCount: 0 },
     aave_v4: { protocol: "aave_v4", status: "ok", lastSuccessfulUpdate: new Date().toISOString(), marketCount: 0 },
     moonwell: { protocol: "moonwell", status: "ok", lastSuccessfulUpdate: new Date().toISOString(), marketCount: 0 },
     ipor: { protocol: "ipor", status: "ok", lastSuccessfulUpdate: new Date().toISOString(), marketCount: 0 },
     aerodrome: { protocol: "aerodrome", status: "ok", lastSuccessfulUpdate: new Date().toISOString(), marketCount: 0 },
-    euler: { protocol: "euler", status: "ok", lastSuccessfulUpdate: new Date().toISOString(), marketCount: 0 },
     superform: { protocol: "superform", status: "ok", lastSuccessfulUpdate: new Date().toISOString(), marketCount: 0 },
     makina: { protocol: "makina", status: "ok", lastSuccessfulUpdate: new Date().toISOString(), marketCount: 0 },
     zyfai: { protocol: "zyfai", status: "ok", lastSuccessfulUpdate: new Date().toISOString(), marketCount: 0 },

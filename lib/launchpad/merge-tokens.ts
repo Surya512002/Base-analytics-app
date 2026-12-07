@@ -85,15 +85,4 @@ export function sortByPriceChange(
   });
 }
 
-export function sortByMarketTxns(
-  tokens: LaunchedToken[],
-  markets: Record<string, { txns24h?: number | null }>
-): LaunchedToken[] {
-  return [...tokens].sort((a, b) => {
-    const ta = markets[a.address.toLowerCase()]?.txns24h ?? 0;
-    const tb = markets[b.address.toLowerCase()]?.txns24h ?? 0;
-    return tb - ta;
-  });
-}
-
 export { isAppLaunched };

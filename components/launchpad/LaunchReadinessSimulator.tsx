@@ -10,7 +10,6 @@ import {
   PieChart,
   Sparkles,
 } from "lucide-react";
-import { FEATURES } from "@/lib/constants/features";
 import {
   computeLaunchReadiness,
   type LaunchSimulatorParams,
@@ -27,10 +26,6 @@ export default function LaunchReadinessSimulator({
 }: LaunchReadinessSimulatorProps) {
   const report = useMemo(() => computeLaunchReadiness(params), [params]);
 
-  // Feature flag check
-  if (!FEATURES.LAUNCH_SIMULATOR) {
-    return null;
-  }
 
   const isOptimal = report.score >= 85;
   const isGood = report.score >= 65 && report.score < 85;

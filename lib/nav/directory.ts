@@ -2,7 +2,7 @@
  * Every place in the app, listed once. The menu, the Home list, search and the footer all read
  * this file, so a thing has the same name everywhere.
  */
-import { AUTO_INVEST_HREF, LIMIT_ORDERS_HREF, MY_ORDERS_HREF, MY_STOCKS_HREF, STOCK_LIST_HREF } from "@/lib/constants/destinations";
+import { AUTO_INVEST_HREF, INDEX_HREF, LIMIT_ORDERS_HREF, MY_ORDERS_HREF, MY_STOCKS_HREF, STOCK_LIST_HREF } from "@/lib/constants/destinations";
 import { DROPS_CONTRACT } from "@/lib/drops/client";
 
 export type PlaceId = "home" | "swap" | "markets" | "earn" | "gifts" | "launch" | "account";
@@ -50,6 +50,7 @@ export const GROUPS: Group[] = [
       { id: "tokens", title: "All tokens", note: "Live tokens, market map and price alerts", href: "/explore", words: "coins explore prices alerts watchlist b20" },
       { id: "chart", title: "Chart", note: "Charts and order book", href: "/trade", words: "candles order book trades terminal trade" },
       { id: "orders", title: "Limit and stop", note: "Buy the dip or stop a loss", href: LIMIT_ORDERS_HREF, words: "limit order stop loss take profit trailing open orders cancel trade" },
+      { id: "index", title: "My stock index", note: "Pick stocks and weights, buy all in one go", href: INDEX_HREF, words: "index etf basket portfolio weights build custom fund copy share borrow programmable" },
       { id: "auto-invest", title: "Auto-invest", note: "Buy on a schedule", href: AUTO_INVEST_HREF, words: "recurring weekly dca schedule basket plan trade" },
     ],
   },
@@ -57,7 +58,7 @@ export const GROUPS: Group[] = [
     id: "earn",
     title: "Earn",
     entries: [
-      { id: "lend", title: "Lend and borrow", note: "Borrow cash against your stocks", href: "/lend", words: "loan borrow interest usdc collateral morpho aave" },
+      { id: "lend", title: "Lend and borrow", note: "Borrow cash against your stocks", href: "/lend", words: "loan borrow interest usdc collateral morpho aave idle cash savings deposit" },
       { id: "vaults", title: "Vaults and staking", note: "Put assets to work", href: "/lend?view=vaults", words: "yield stake staking aerodrome beefy apy" },
       { id: "compare", title: "Compare rates", note: "Rates side by side", href: "/lend?view=compare", words: "apy protocols yield scanner finder" },
     ],
@@ -75,7 +76,7 @@ export const GROUPS: Group[] = [
     id: "account",
     title: "Profile",
     entries: [
-      { id: "holdings", title: "Holdings", note: "Your stocks and rebalancing", href: MY_STOCKS_HREF, words: "my stocks portfolio balance rebalance" },
+      { id: "holdings", title: "Holdings", note: "Your stocks and rebalancing", href: MY_STOCKS_HREF, words: "my stocks portfolio balance rebalance history profit loss pnl csv tax sold" },
       { id: "my-orders", title: "Orders", note: "Open orders and auto-invest plans", href: MY_ORDERS_HREF, words: "my orders plans cancel history" },
       { id: "creator", title: "Creator earnings", note: "Your launches and what they earned", href: "/profile", words: "profile revenue fees vesting activity" },
       { id: "launch", title: "Launch a token", note: "Create one and earn on trades", href: "/launch", words: "create memecoin b20 launchpad" },

@@ -112,7 +112,7 @@ export function classifyMarketForStock(
 
   if (isStockCollateral && (m.type === "borrow" || (m.canBorrow && (m.borrowApr ?? 0) > 0))) {
     role = "borrow";
-    roleLabel = "Stock Collateral Borrow";
+    roleLabel = "Borrow USDC against your stock";
     kindChip = "Borrow";
     riskNote = "Borrowing cash against tokenized stock collateral. Subject to liquidation risk.";
     riskScore = 3;
@@ -130,7 +130,7 @@ export function classifyMarketForStock(
     riskNotes.push(riskNote);
   } else if (isSupplyPureStock && m.type === "lend") {
     role = "lend";
-    roleLabel = "Pure Stock Lending";
+    roleLabel = "Lend your stock";
     kindChip = "Lend";
     riskNote = "Direct tokenized stock deposit. Earns securities lending yield.";
     riskScore = 2;
@@ -148,7 +148,7 @@ export function classifyMarketForStock(
     }
   } else {
     role = "lp_vault";
-    roleLabel = "LP / Vault yield (pair with USDC)";
+    roleLabel = "Pool with USDC";
     if (m.externalOnly) {
       kindChip = "DEX LP";
       riskScore = 4;

@@ -9,7 +9,7 @@
  */
 import { keccak256, encodePacked } from "viem";
 import { z } from "zod";
-import type { TaskContext, TaskType } from "../types";
+import type { TaskType } from "../types";
 import { getLinked } from "@/lib/accounts/store";
 
 const handle = z.string().regex(/^@?[A-Za-z0-9_]{1,15}$/).transform((h) => h.replace(/^@/, "").toLowerCase());
@@ -98,8 +98,3 @@ export const xPostTask: TaskType<z.infer<typeof xPostConfig>> = {
   },
   publicConfig: (c) => ({ ...c }),
 };
-
-/** For the claim page: the code this wallet must include. */
-export function xPostInstructions(ctx: Pick<TaskContext, "dropId" | "claimer" | "taskId">): { code: string } {
-  return { code: walletPostCode(ctx.dropId, ctx.claimer, ctx.taskId) };
-}

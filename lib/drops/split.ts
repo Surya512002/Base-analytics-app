@@ -4,7 +4,6 @@
  * Pure functions, bigint math only. The server keeps the shuffled list private and hands one
  * amount to each claimer (see service.ts), so nobody can see or pick what is coming.
  */
-import { toHex } from "viem";
 import { randomBelow } from "./rewards";
 
 export type SplitCheck = { ok: true } | { ok: false; error: string };
@@ -45,9 +44,4 @@ export function generateSplit(total: bigint, count: number, min: bigint, max: bi
     [out[i], out[j]] = [out[j]!, out[i]!];
   }
   return out;
-}
-
-/** 32 fresh random bytes as hex (for tests that want a seed). */
-export function randomSeed(): `0x${string}` {
-  return toHex(globalThis.crypto.getRandomValues(new Uint8Array(32)));
 }

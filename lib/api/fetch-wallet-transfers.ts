@@ -5,8 +5,6 @@ import {
   fetchBlockscoutTxs,
 } from "@/lib/api/blockscout";
 import {
-  fetchAlchemyTxsFast,
-  fetchAlchemyTxsIncoming,
   fetchAlchemyTxsUnified,
 } from "@/lib/api/alchemy";
 import { fetchBasescanAllFast } from "@/lib/api/basescan";
@@ -230,14 +228,6 @@ function buildResult(
     historyComplete,
     v2StreamStates,
   };
-}
-
-export function mergeWalletTransferSets(
-  base: AlchemyTransfer[],
-  supplemental: AlchemyTransfer[]
-): AlchemyTransfer[] {
-  if (!supplemental.length) return base;
-  return mergeTransfers([base, supplemental]);
 }
 
 const EMPTY_V2_STATES: Record<string, V2StreamState> = {

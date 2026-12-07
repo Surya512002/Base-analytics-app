@@ -46,8 +46,8 @@ export function getBaselineVerifiedMarkets(): NormalizedMarket[] {
       supplyApy: m.supplyApy,
       borrowApr: m.borrowApr,
       stakingApr: m.stakingApr,
-      maxLtv: m.ltv ?? 75,
-      liquidityUsd: m.availableLiquidityUsd ?? (m.tvlUsd * (1 - (m.utilization ?? 50) / 100)),
+      maxLtv: m.ltv ?? 0, // 0 = not known yet; screens show a dash
+      liquidityUsd: m.availableLiquidityUsd ?? 0,
       tvlUsd: m.tvlUsd,
       utilization: m.utilization ?? 0,
       oracle: {

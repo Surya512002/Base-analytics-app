@@ -1,4 +1,3 @@
-import { isAppLaunched } from "@/lib/launchpad/token-meta";
 import type { LaunchedToken } from "@/lib/launchpad/types";
 import type { TokenMarketSummary } from "@/lib/launchpad/dexscreener";
 
@@ -25,32 +24,4 @@ export function isTradableListing(
   if (!m?.hasPool) return false;
   if ((m.liquidityUsd ?? 0) < MIN_TRADABLE_LIQUIDITY_USD) return false;
   return true;
-}
-
-/** Explore rails / trending — swappable only. Creators see unseeded tokens under Mine. */
-export function filterTradableExploreTokens(
-  tokens: LaunchedToken[],
-  markets: Record<string, TokenMarketSummary>
-): LaunchedToken[] {
-  return tokens.filter((t) => isTradableListing(t, markets));
-}
-
-export function filterCatalogTokens(
-  tokens: LaunchedToken[],
-  markets: Record<string, TokenMarketSummary>,
-  opts?: { includeMine?: boolean; wallet?: string }
-): LaunchedToken[] {
-  const w = opts?.wallet?.toLowerCase();
-  return tokens.filter((t) => {
-    if (isTradableListing(t, markets)) return true;
-    if (
-      opts?.includeMine &&
-      w &&
-      isAppLaunched(t) &&
-      t.creator.toLowerCase() === w
-    ) {
-      return true;
-    }
-    return false;
-  });
 }

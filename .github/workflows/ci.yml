@@ -32,10 +32,6 @@ jobs:
         with:
           node-version-file: .nvmrc
           cache: npm
-      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
-        with:
-          go-version-file: collector/go.mod
-          cache: false
       - name: Install dependencies
         run: npm ci --legacy-peer-deps
       - name: Cache Next.js build

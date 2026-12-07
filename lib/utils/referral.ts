@@ -1,5 +1,4 @@
 const REF_KEY = "base_referrer";
-const REF_COUNT_KEY = "base_referral_count";
 const REF_BONUS_KEY = "base_referral_bonus_xp";
 
 export function readStoredReferrer(): string | null {
@@ -34,11 +33,6 @@ export function setReferralBonusXp(xp: number, address?: string) {
     return;
   }
   localStorage.setItem(REF_BONUS_KEY, String(xp));
-}
-
-export function readReferralInviteCount(): number {
-  if (typeof window === "undefined") return 0;
-  return parseInt(localStorage.getItem(REF_COUNT_KEY) || "0", 10);
 }
 
 export async function registerReferralJoin(

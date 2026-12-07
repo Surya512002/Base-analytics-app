@@ -1,8 +1,6 @@
 import { parseUnits, formatUnits } from "viem";
-import { FIXED_LAUNCH_SUPPLY } from "@/lib/launchpad/launch-config";
 
-export const SCALE_18 = BigInt("1000000000000000000"); // 1e18
-export const DEFAULT_TOTAL_SUPPLY_BIGINT = BigInt("1000000000") * SCALE_18; // 1B tokens with 18 decimals
+export const SCALE_18 = BigInt("1000000000000000000"); // 1B tokens with 18 decimals
 
 export function formatUsdSubscript(price: number): string {
   if (!Number.isFinite(price) || price <= 0) return "$0";
@@ -123,44 +121,4 @@ export function formatBigIntCompactUsd(usdWei: bigint): string {
     return `$${k.toFixed(2)}K`;
   }
   return `$${whole.toString()}.${rem.toString().padStart(2, "0")}`;
-}
-
-export function computeLaunchEconomics(
-  startPriceUsd: string,
-  ethUsd: number,
-  quoteDecimals = 18
-): {
-  priceUsd: number;
-  priceEth: number;
-  marketCapUsd: number;
-  marketCapEth: number;
-  priceUsdLabel: string;
-  priceEthLabel: string;
-  marketCapUsdLabel: string;
-  marketCapEthLabel: string;
-} {
-  const priceUsd = parseFloat(startPriceUsd) || 0;
-  const supply = parseFloat(FIXED_LAUNCH_SUPPLY);
-  const priceEth = ethUsd > 0 ? priceUsd / ethUsd : 0;
-  const marketCapUsd = priceUsd * supply;
-  const marketCapEth = priceEth * supply;
-
-  // Utilize BigInt calculation for exact market cap label
-  const bigIntEcon = computeLaunchEconomicsBigInt({
-    startPriceUsd,
-    quotePriceUsd: ethUsd,
-    quoteDecimals,
-  });
-
-  return {
-    priceUsd,
-    priceEth,
-    marketCapUsd,
-    marketCapEth,
-    priceUsdLabel: formatUsdSubscript(priceUsd),
-    priceEthLabel: formatEthSubscript(priceEth),
-    marketCapUsdLabel: bigIntEcon.formattedMarketCapUsd,
-    marketCapEthLabel:
-      marketCapEth >= 1 ? `${marketCapEth.toFixed(3)} ETH` : formatEthSubscript(marketCapEth),
-  };
 }

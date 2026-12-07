@@ -44,7 +44,6 @@ import {
   buildAttributedMorphoWithdrawCollateralCall,
   buildAttributedMorphoWithdrawCall,
 } from "@/lib/lending/builder-attribution";
-import { MORPHO_ADAPTIVE_CURVE_IRM } from "@/lib/lending/constants";
 
 export default function LendingActionModal({
   market,
@@ -74,7 +73,6 @@ export default function LendingActionModal({
   const [walletBalance, setWalletBalance] = useState<number | null>(null);
   const [walletBalanceRaw, setWalletBalanceRaw] = useState<bigint>(BigInt(0));
   const [loadingBalance, setLoadingBalance] = useState(false);
-  const [balanceError, setBalanceError] = useState(false);
 
   const availableActions: ActionModalType[] = [];
   if (market.category === "stocks_borrow" || market.category === "crypto_borrow") {
@@ -168,12 +166,12 @@ export default function LendingActionModal({
   const numAmount = parseFloat(amount) || 0;
   const apyRate =
     action === "borrow"
-      ? (market.borrowApr ?? 3.5) / 100
+      ? market.borrowApr != null ? market.borrowApr / 100 : null
       : action === "stake"
         ? (market.stakingApr ?? market.supplyApy) / 100
         : market.supplyApy / 100;
 
-  const estimatedYearlyYield = numAmount * apyRate;
+  const estimatedYearlyYield = numAmount * (apyRate ?? 0);
   const estimatedDailyYield = estimatedYearlyYield / 365;
 
   const handleQuickPercent = (pct: number) => {
@@ -248,6 +246,13 @@ export default function LendingActionModal({
       return;
     }
 
+    // A guessed oracle or LTV would point at a different Morpho market, so never build one.
+    const morphoParams = market.morphoParams;
+    if (market.contractType === "morpho_blue" && !morphoParams) {
+      setErrorMessage("This market's details could not be read. Please open it on Morpho instead.");
+      return;
+    }
+
     setStatus("submitting");
     setErrorMessage(null);
 
@@ -285,15 +290,7 @@ export default function LendingActionModal({
       }
 
       // 2. Action specific call
-      if (market.contractType === "morpho_blue") {
-        const morphoParams = market.morphoParams ?? {
-          loanToken: market.asset.address,
-          collateralToken: market.collateralAsset?.address ?? market.asset.address,
-          oracle: (market.collateralAsset?.feed as `0x${string}` | undefined) ?? "0x04689a41629776563E6822F76f2e57D148d28513",
-          irm: MORPHO_ADAPTIVE_CURVE_IRM,
-          lltv: BigInt(market.ltv ?? 77) * (BigInt(10) ** BigInt(16)),
-        };
-
+      if (market.contractType === "morpho_blue" && morphoParams) {
         if (action === "borrow") {
           calls.push(buildAttributedMorphoBorrowCall(morphoParams, parsedAmount, user, user));
         } else if (action === "repay") {
@@ -617,7 +614,7 @@ export default function LendingActionModal({
             {market.utilization && (
               <div className="pt-2 border-t border-[var(--border-subtle)] space-y-1">
                 <div className="flex justify-between text-[11px] text-[var(--ink-muted)]">
-                  <span>Market Utilization</span>
+                  <span>Share already borrowed</span>
                   <span className="font-semibold text-[var(--ink)]">{market.utilization.toFixed(1)}%</span>
                 </div>
                 <div className="w-full bg-[var(--surface-2)] h-1.5 rounded-full overflow-hidden border border-[var(--border-subtle)]">
@@ -628,11 +625,11 @@ export default function LendingActionModal({
                 </div>
               </div>
             )}
-            {numAmount > 0 && (
+            {numAmount > 0 && apyRate != null && (
               <div className="pt-2 border-t border-[var(--border-subtle)] flex justify-between items-center text-[var(--ink)]">
                 <span className="flex items-center gap-1 text-[var(--ink-muted)]">
                   <TrendingUp size={12} className="text-emerald-700 dark:text-emerald-400" />
-                  Est. Yearly Return
+                  {action === "borrow" ? "Est. Yearly Interest" : "Est. Yearly Return"}
                 </span>
                 <span className="font-bold text-emerald-700 dark:text-emerald-400">
                   {estimatedYearlyYield.toFixed(activeAsset.decimals === 6 ? 2 : 4)} {activeAsset.symbol} (~${estimatedDailyYield.toFixed(2)}/day)

@@ -11,6 +11,7 @@ import {
   Gift,
   Globe,
   Landmark,
+  Layers,
   LifeBuoy,
   Lock,
   PackageOpen,
@@ -31,7 +32,7 @@ import SafetyNote from "@/components/ui/SafetyNote";
 import { useStockMarkets } from "@/hooks/useMarketsData";
 import MarketHighlights from "@/components/markets/terminal/MarketHighlights";
 import { useMarketBoard } from "@/hooks/useMarketBoard";
-import { STOCK_LIST_HREF } from "@/lib/constants/destinations";
+import { MY_STOCKS_HREF, STOCK_LIST_HREF } from "@/lib/constants/destinations";
 import { mostTraded } from "@/lib/markets/most-traded";
 import { ENTRIES, GROUPS } from "@/lib/nav/directory";
 
@@ -88,6 +89,7 @@ export default function SimpleStart() {
   const { stocks, loading } = useStockMarkets();
   const popular = mostTraded(stocks, 6);
   const auto = entry("auto-invest");
+  const index = entry("index");
   const lend = entry("lend");
   const board = useMarketBoard();
 
@@ -128,6 +130,42 @@ export default function SimpleStart() {
             ))}
           </ul>
         )}
+      </section>
+
+      {/* The app's own idea: a stock index you build, buy in one go, borrow against and share. */}
+      <section aria-labelledby="own-index" className="rounded-3xl border border-[#2b3b80] bg-[linear-gradient(140deg,#101a3c,#1b2a63)] p-5 text-white">
+        <div className="flex flex-wrap items-start gap-4">
+          <span aria-hidden className={`${well} bg-white/15`}>
+            <Layers size={22} />
+          </span>
+          <div className="min-w-0 flex-1">
+            <h2 id="own-index" className="font-display text-[21px] font-bold leading-tight">Build your own stock index</h2>
+            <p className="pt-1 text-[15px] text-[#d3dcff]">Like an ETF, but you choose what is in it.</p>
+          </div>
+        </div>
+        <ol className="grid gap-2 pt-4 sm:grid-cols-3">
+          {[
+            ["1", "Pick stocks and weights", "Say 40% NVDA, 30% AAPL, 30% MSFT"],
+            ["2", "Buy them all in one go", "Paid with USDC, held in your wallet"],
+            ["3", "Borrow or share", "Borrow USDC against it, or send a copy link"],
+          ].map(([n, title, note]) => (
+            <li key={n} className="flex gap-3 rounded-2xl bg-white/10 p-3">
+              <span aria-hidden className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-white text-[13px] font-bold text-[#0a2a8a]">{n}</span>
+              <span className="min-w-0">
+                <span className="block text-[15px] font-bold">{title}</span>
+                <span className="block text-[13px] text-[#d3dcff]">{note}</span>
+              </span>
+            </li>
+          ))}
+        </ol>
+        <div className="flex flex-wrap gap-2 pt-4">
+          <Link href={index.href} className="inline-flex min-h-11 items-center gap-1.5 rounded-full bg-white px-5 text-sm font-bold text-[#0035b3]">
+            Build my index <ArrowUpRight size={17} aria-hidden />
+          </Link>
+          <Link href={MY_STOCKS_HREF} className="inline-flex min-h-11 items-center rounded-full bg-white/15 px-5 text-sm font-bold text-white hover:bg-white/25">
+            Borrow against my stocks
+          </Link>
+        </div>
       </section>
 
       <section aria-labelledby="market-highlights" className="space-y-2">

@@ -3,11 +3,9 @@ import { isVerifiedMorphoMarket, morphoAdapter } from "@/lib/lending/discovery/a
 import { beefyVaultStock } from "@/lib/lending/discovery/adapters/beefy";
 import { beefyAdapter } from "@/lib/lending/discovery/adapters/beefy";
 import { pendleAdapter } from "@/lib/lending/discovery/adapters/pendle";
-import { zkfiAdapter } from "@/lib/lending/discovery/adapters/zkfi";
 import { aaveAdapter } from "@/lib/lending/discovery/adapters/aave";
 import { moonwellAdapter } from "@/lib/lending/discovery/adapters/moonwell";
 import { aerodromeAdapter } from "@/lib/lending/discovery/adapters/aerodrome";
-import { eulerAdapter } from "@/lib/lending/discovery/adapters/euler";
 import { superformAdapter } from "@/lib/lending/discovery/adapters/superform";
 import { runMarketDiscovery } from "@/lib/lending/discovery/engine";
 import { TOKENIZED_STOCKS_REGISTRY } from "@/lib/stocks/tokenized-stocks-registry";
@@ -185,11 +183,9 @@ describe("Protocol Adapters & Discovery Engine Audit", () => {
 
     const beefySpy = vi.spyOn(beefyAdapter, "discoverMarkets").mockResolvedValue([]);
     const pendleSpy = vi.spyOn(pendleAdapter, "discoverMarkets").mockResolvedValue([]);
-    const zkfiSpy = vi.spyOn(zkfiAdapter, "discoverMarkets").mockResolvedValue([]);
     const aaveSpy = vi.spyOn(aaveAdapter, "discoverMarkets").mockResolvedValue([]);
     const moonwellSpy = vi.spyOn(moonwellAdapter, "discoverMarkets").mockResolvedValue([]);
     const aeroSpy = vi.spyOn(aerodromeAdapter, "discoverMarkets").mockResolvedValue([]);
-    const eulerSpy = vi.spyOn(eulerAdapter, "discoverMarkets").mockResolvedValue([]);
     const superformSpy = vi.spyOn(superformAdapter, "discoverMarkets").mockResolvedValue([]);
 
     try {
@@ -209,11 +205,9 @@ describe("Protocol Adapters & Discovery Engine Audit", () => {
       morphoSpy.mockRestore();
       beefySpy.mockRestore();
       pendleSpy.mockRestore();
-      zkfiSpy.mockRestore();
       aaveSpy.mockRestore();
       moonwellSpy.mockRestore();
       aeroSpy.mockRestore();
-      eulerSpy.mockRestore();
       superformSpy.mockRestore();
     }
   });
@@ -260,11 +254,9 @@ describe("Protocol Adapters & Discovery Engine Audit", () => {
 
     const beefySpy = vi.spyOn(beefyAdapter, "discoverMarkets").mockResolvedValue([]);
     const pendleSpy = vi.spyOn(pendleAdapter, "discoverMarkets").mockResolvedValue([]);
-    const zkfiSpy = vi.spyOn(zkfiAdapter, "discoverMarkets").mockResolvedValue([]);
     const aaveSpy = vi.spyOn(aaveAdapter, "discoverMarkets").mockResolvedValue([]);
     const moonwellSpy = vi.spyOn(moonwellAdapter, "discoverMarkets").mockResolvedValue([]);
     const aeroSpy = vi.spyOn(aerodromeAdapter, "discoverMarkets").mockResolvedValue([]);
-    const eulerSpy = vi.spyOn(eulerAdapter, "discoverMarkets").mockResolvedValue([]);
     const superformSpy = vi.spyOn(superformAdapter, "discoverMarkets").mockResolvedValue([]);
 
     try {
@@ -277,11 +269,9 @@ describe("Protocol Adapters & Discovery Engine Audit", () => {
       morphoSpy.mockRestore();
       beefySpy.mockRestore();
       pendleSpy.mockRestore();
-      zkfiSpy.mockRestore();
       aaveSpy.mockRestore();
       moonwellSpy.mockRestore();
       aeroSpy.mockRestore();
-      eulerSpy.mockRestore();
       superformSpy.mockRestore();
     }
   });
@@ -323,10 +313,8 @@ describe("Protocol Adapters & Discovery Engine Audit", () => {
     ]);
     const beefySpy = vi.spyOn(beefyAdapter, "discoverMarkets").mockResolvedValue([]);
     const pendleSpy = vi.spyOn(pendleAdapter, "discoverMarkets").mockResolvedValue([]);
-    const zkfiSpy = vi.spyOn(zkfiAdapter, "discoverMarkets").mockResolvedValue([]);
     const moonwellSpy = vi.spyOn(moonwellAdapter, "discoverMarkets").mockResolvedValue([]);
     const aeroSpy = vi.spyOn(aerodromeAdapter, "discoverMarkets").mockResolvedValue([]);
-    const eulerSpy = vi.spyOn(eulerAdapter, "discoverMarkets").mockResolvedValue([]);
     const superformSpy = vi.spyOn(superformAdapter, "discoverMarkets").mockResolvedValue([]);
 
     try {
@@ -342,11 +330,9 @@ describe("Protocol Adapters & Discovery Engine Audit", () => {
       morphoSpy.mockRestore();
       beefySpy.mockRestore();
       pendleSpy.mockRestore();
-      zkfiSpy.mockRestore();
       aaveSpy.mockRestore();
       moonwellSpy.mockRestore();
       aeroSpy.mockRestore();
-      eulerSpy.mockRestore();
       superformSpy.mockRestore();
     }
   });
@@ -391,19 +377,16 @@ describe("Protocol Adapters & Discovery Engine Audit", () => {
     ]);
 
     const pendleSpy = vi.spyOn(pendleAdapter, "discoverMarkets").mockResolvedValue([]);
-    const zkfiSpy = vi.spyOn(zkfiAdapter, "discoverMarkets").mockResolvedValue([]);
     const morphoSpy = vi.spyOn(morphoAdapter, "discoverMarkets").mockResolvedValue([]);
     const aaveSpy = vi.spyOn(aaveAdapter, "discoverMarkets").mockResolvedValue([]);
     const moonwellSpy = vi.spyOn(moonwellAdapter, "discoverMarkets").mockResolvedValue([]);
     const aeroSpy = vi.spyOn(aerodromeAdapter, "discoverMarkets").mockResolvedValue([]);
-    const eulerSpy = vi.spyOn(eulerAdapter, "discoverMarkets").mockResolvedValue([]);
     const superformSpy = vi.spyOn(superformAdapter, "discoverMarkets").mockResolvedValue([]);
 
     try {
       const result = await runMarketDiscovery(8453, true);
       expect(result.protocolStatus.beefy.status).toBe("ok");
       expect(result.protocolStatus.pendle.status).toBe("ok");
-      expect(result.protocolStatus.zkfi.status).toBe("ok");
       const beefyMarket = result.markets.find((m) => m.protocol === "beefy");
       expect(beefyMarket).toBeDefined();
       expect(beefyMarket?.supplyApy).toBe(28.5);
@@ -411,11 +394,9 @@ describe("Protocol Adapters & Discovery Engine Audit", () => {
       morphoSpy.mockRestore();
       beefySpy.mockRestore();
       pendleSpy.mockRestore();
-      zkfiSpy.mockRestore();
       aaveSpy.mockRestore();
       moonwellSpy.mockRestore();
       aeroSpy.mockRestore();
-      eulerSpy.mockRestore();
       superformSpy.mockRestore();
     }
   });

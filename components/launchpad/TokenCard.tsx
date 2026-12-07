@@ -1,7 +1,7 @@
 "use client";
 
 import { motion } from "motion/react";
-import { ArrowUpRight, Rocket, Shield, Star, TrendingDown, TrendingUp } from "lucide-react";
+import { ArrowUpRight, Shield, Star, TrendingDown, TrendingUp } from "lucide-react";
 import CreatorChip from "@/components/launchpad/CreatorChip";
 import type { LaunchedToken } from "@/lib/launchpad/types";
 import type { TokenMarketSummary } from "@/lib/launchpad/dexscreener";
@@ -183,27 +183,5 @@ export default function TokenCard({
         </div>
       </div>
     </motion.article>
-  );
-}
-
-export function CreateTokenCard({ onCreate }: { onCreate: () => void }) {
-  return (
-    <motion.button
-      type="button"
-      onClick={onCreate}
-      whileHover={{ y: -3, scale: 1.008, transition: { duration: 0.16 } }}
-      whileTap={{ scale: 0.98 }}
-      className="flex h-full min-h-[240px] flex-col items-center justify-center gap-3 rounded-2xl border-2 border-dashed border-[var(--border-subtle)] bg-[var(--surface-2)] p-6 text-center transition-colors hover:border-[var(--brand)] hover:bg-[var(--brand-soft)]/40"
-    >
-      <div className="flex h-16 w-16 items-center justify-center rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface)] shadow-[var(--shadow-card)]">
-        <Rocket size={28} className="text-[var(--brand-text)]" />
-      </div>
-      <div>
-        <p className="text-lg font-bold text-[var(--ink)]">Launch on Base</p>
-        <p className="mx-auto mt-1 max-w-[220px] text-[11px] leading-relaxed text-[var(--ink-muted)]">
-          $0 launch · vanity 0xB200… · vesting · anti-snipe · dual DEX
-        </p>
-      </div>
-    </motion.button>
   );
 }

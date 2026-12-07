@@ -66,8 +66,10 @@ export function createPublicOnlyBaseClient() {
  */
 export function createBaseHttpTransport(): Transport {
   const urls = getBaseRpcUrls();
+  // With backups, a throttled node (429) moves straight to the next one instead of being retried.
+  const retryCount = urls.length > 1 ? 0 : 2;
   const transports = urls.map((url) =>
-    http(url, { retryCount: 2, retryDelay: 300, timeout: 20_000 })
+    http(url, { retryCount, retryDelay: 300, timeout: 20_000 })
   );
   if (transports.length === 1) return transports[0]!;
   return fallback(transports, { rank: false, retryCount: 1 });

@@ -1,5 +1,4 @@
 import {
-  MARKET_TRACKS,
   PROTOCOL_FEE_BPS,
   type MarketTrack,
 } from "@/lib/constants/predictions";
@@ -7,7 +6,7 @@ import {
   DEFAULT_LIQUIDITY,
   type PoolState,
 } from "@/lib/predictions/amm";
-import type { LiveMarket, MarketPhase, PricePoint, CandlePoint } from "@/lib/predictions/types";
+import type { LiveMarket, MarketPhase, CandlePoint } from "@/lib/predictions/types";
 
 function roundBounds(
   track: MarketTrack,
@@ -77,23 +76,6 @@ export function buildLiveMarket(
     participants: 0,
     oneSided: false,
   };
-}
-
-export function buildAllMarkets(
-  prices: Record<string, number>,
-  now = Date.now()
-): LiveMarket[] {
-  return MARKET_TRACKS.map((t) => buildLiveMarket(t, prices, now));
-}
-
-export function syntheticPriceHistory(
-  asset: string,
-  current: number,
-  points = 24
-): PricePoint[] {
-  return syntheticCandleHistory(asset, current, current * 0.998, points).map(
-    (c) => ({ t: c.t, price: c.close })
-  );
 }
 
 /** Deterministic OHLC candles for chart UI (seeded by asset + price). */

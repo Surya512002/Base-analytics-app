@@ -8,7 +8,6 @@ import { base } from "viem/chains";
 import {
   DEFAULT_OPEN_LIQUIDITY_USDC,
   MARKET_TRACKS,
-  type MarketTrack,
 } from "@/lib/constants/predictions";
 import { PREDICTIONS_ABI } from "@/lib/constants/contracts";
 import { roundBounds } from "@/lib/predictions/market-engine";
@@ -16,7 +15,6 @@ import {
   fetchOnChainMarkets,
   getPredictionsPublicClient,
   matchOnChainMarket,
-  type OnChainMarket,
 } from "@/lib/predictions/onchain";
 import { encodeTrackId } from "@/lib/predictions/track-id";
 import { getBuilderDataSuffix } from "@/lib/utils/tx";
@@ -152,30 +150,4 @@ export async function runPredictionKeeper(args: {
   }
 
   return result;
-}
-
-export function mergeMarketWithChain(
-  demo: import("@/lib/predictions/types").LiveMarket,
-  chain: OnChainMarket | null
-): import("@/lib/predictions/types").LiveMarket {
-  if (!chain) return demo;
-
-  return {
-    ...demo,
-    onChainMarketId: chain.marketId,
-    isOnChain: true,
-    phase: chain.phase,
-    openPrice: chain.openPrice > 0 ? chain.openPrice : demo.openPrice,
-    resolvePrice: chain.resolvePrice,
-    pool: { yesReserve: chain.yesReserve, noReserve: chain.noReserve },
-    yesWins: chain.yesWins,
-    oneSided: chain.oneSided,
-    openTime: chain.openTime * 1000,
-    closeTime: chain.closeTime * 1000,
-    resolveTime: chain.resolveTime * 1000,
-  };
-}
-
-export function trackFromOnChain(m: OnChainMarket): MarketTrack | undefined {
-  return MARKET_TRACKS.find((t) => encodeTrackId(t.id) === m.trackId);
 }

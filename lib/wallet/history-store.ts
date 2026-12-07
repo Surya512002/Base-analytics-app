@@ -4,7 +4,6 @@ import { ensureRedisReady, getRedisClient } from "@/lib/redis-cache";
 import { decodeHistory, encodeHistory } from "./history-codec";
 import {
   countsTowardActivity,
-  rollupWalletActivity,
 } from "@/lib/utils/wallet-activity";
 import { getDayKey } from "@/lib/utils/dates";
 import { mkdir, readFile, writeFile } from "fs/promises";
@@ -145,6 +144,7 @@ export async function loadOrEmptyHistory(
       ...richest,
       dayTxKeys: richest.dayTxKeys ?? [],
     };
+    if (memHistory.size > 2000) memHistory.clear(); // keys come from requests; cap memory
     memHistory.set(k, merged);
     return merged;
   }
@@ -181,6 +181,7 @@ export async function saveWalletHistory(
       ]),
     ],
   };
+  if (memHistory.size > 2000) memHistory.clear(); // keys come from requests; cap memory
   memHistory.set(k, next);
   void saveFileHistory(address, next);
   const ttl = state.historyComplete ? TTL_COMPLETE_SECONDS : TTL_SECONDS;
@@ -214,51 +215,6 @@ export type ActivityIndex = Pick<
   | "tokenAssets"
   | "erc20LegCount"
 >;
-
-/** Build heatmap index from transfers — one count per unique tx hash per day. */
-export function buildActivityIndex(
-  transfers: AlchemyTransfer[],
-  wallet: string
-): ActivityIndex {
-  const w = wallet.toLowerCase();
-  const dayTxKeys = new Set<string>();
-  const days = new Set<string>();
-  const hashes = new Set<string>();
-  const tpd: Record<string, number> = {};
-  const tokenAssets = new Set<string>();
-  let erc20LegCount = 0;
-
-  for (const tx of transfers) {
-    if (!countsTowardActivity(tx, w) || !tx.metadata?.blockTimestamp) continue;
-
-    const dk = getDayKey(tx.metadata.blockTimestamp);
-    const key = dayTxKey(tx.hash, dk);
-    hashes.add(tx.hash.toLowerCase());
-
-    if (!dayTxKeys.has(key)) {
-      dayTxKeys.add(key);
-      days.add(dk);
-      tpd[dk] = (tpd[dk] || 0) + 1;
-    }
-
-    if (tx.category === "erc20") {
-      erc20LegCount++;
-      if (tx.asset) tokenAssets.add(tx.asset);
-    }
-    if (tx.category === "erc721" || tx.category === "erc1155") {
-      if (tx.asset) tokenAssets.add(tx.asset);
-    }
-  }
-
-  return {
-    activityDays: Array.from(days).sort(),
-    txHashes: Array.from(hashes),
-    dayTxKeys: Array.from(dayTxKeys),
-    tpd,
-    tokenAssets: Array.from(tokenAssets),
-    erc20LegCount,
-  };
-}
 
 /** Merge new transfer legs without double-counting the same tx on the same day. */
 export function mergeActivityIntoState(
@@ -307,27 +263,4 @@ export function mergeActivityIntoState(
     tokenAssets: Array.from(tokenAssets),
     erc20LegCount,
   };
-}
-
-export function activityCounts(state: StoredWalletHistory): {
-  uniqueDays: number;
-  txCount: number;
-} {
-  return {
-    uniqueDays: uniqueDaysFromState(state),
-    txCount: state.txHashes.length,
-  };
-}
-
-/** Validate rollup matches compact index (dev / tests). */
-export function activityIndexMatchesRollup(
-  transfers: AlchemyTransfer[],
-  wallet: string,
-  index: ActivityIndex
-): boolean {
-  const rollup = rollupWalletActivity(transfers, wallet);
-  return (
-    rollup.uDays.size === uniqueDaysFromState(index as StoredWalletHistory) &&
-    rollup.participatingHashes.size === index.txHashes.length
-  );
 }

@@ -53,6 +53,7 @@ export async function resolveTokenCreator(
 
   // Only B20 vanity addresses are discoverable via factory events.
   if (!addr.startsWith("0xb20")) {
+    if (creatorCache.size > 2000) creatorCache.clear(); // keys come from requests; cap memory
     creatorCache.set(addr, null);
     return null;
   }
@@ -75,6 +76,7 @@ export async function resolveTokenCreator(
 
     const match = logs[logs.length - 1];
     if (!match?.transactionHash) {
+      if (creatorCache.size > 2000) creatorCache.clear(); // keys come from requests; cap memory
       creatorCache.set(addr, null);
       return null;
     }
@@ -86,16 +88,19 @@ export async function resolveTokenCreator(
         topics: match.topics,
       });
     } catch {
+      if (creatorCache.size > 2000) creatorCache.clear(); // keys come from requests; cap memory
       creatorCache.set(addr, null);
       return null;
     }
 
     const tx = await client.getTransaction({ hash: match.transactionHash as Hex });
     const creator = tx.from.toLowerCase();
+    if (creatorCache.size > 2000) creatorCache.clear(); // keys come from requests; cap memory
     creatorCache.set(addr, creator);
     return creator as `0x${string}`;
   } catch (e) {
     console.warn("[resolve-creator]", addr, e);
+    if (creatorCache.size > 2000) creatorCache.clear(); // keys come from requests; cap memory
     creatorCache.set(addr, null);
     return null;
   }

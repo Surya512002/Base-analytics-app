@@ -4,7 +4,7 @@
  * on Base Sepolia. The rest of the app stays on mainnet.
  */
 import { createPublicClient, http } from "viem";
-import { base, baseSepolia } from "viem/chains";
+import { baseSepolia } from "viem/chains";
 import { createPublicOnlyBaseClient } from "@/lib/utils/base-rpc";
 
 export type DropsChainId = 8453 | 84532;
@@ -25,5 +25,3 @@ export function createDropsPublicClient() {
   if (!IS_DROPS_TESTNET) return createPublicOnlyBaseClient();
   return createPublicClient({ chain: baseSepolia, transport: http(SEPOLIA_RPC, { retryCount: 3, retryDelay: 400, timeout: 25_000 }) });
 }
-
-export const dropsViemChain = () => (IS_DROPS_TESTNET ? baseSepolia : base);

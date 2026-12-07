@@ -39,10 +39,6 @@ function boostsKey(address: string): string {
   return `base_boosts_${addrKey(address)}`;
 }
 
-function referralBonusKey(address: string): string {
-  return `base_referral_bonus_xp_${addrKey(address)}`;
-}
-
 /** One-time cleanup of inflated session keys after deploys / logic changes. */
 export function ensureSessionStorageVersion(): void {
   if (typeof window === "undefined") return;
@@ -147,25 +143,6 @@ export function resolveCheckInCount(onChainCount: number, address: string): numb
   return resolved;
 }
 
-export function readReferralBonusXpForAddress(address: string): number {
-  if (typeof window === "undefined") return 0;
-  const key = referralBonusKey(address);
-  const perWallet = parseInt(localStorage.getItem(key) || "0", 10);
-  if (perWallet > 0) return perWallet;
-  const legacy = parseInt(localStorage.getItem("base_referral_bonus_xp") || "0", 10);
-  if (legacy > 0) {
-    localStorage.setItem(key, String(legacy));
-    localStorage.removeItem("base_referral_bonus_xp");
-    return legacy;
-  }
-  return 0;
-}
-
-export function setReferralBonusXpForAddress(address: string, xp: number): void {
-  if (typeof window === "undefined") return;
-  localStorage.setItem(referralBonusKey(address), String(Math.max(0, xp)));
-}
-
 /** Merge on-chain app-action counts with persisted in-app session counters. */
 export function deriveTxKeysFromAnalysis(
   result: AnalyzeWalletResult
@@ -216,15 +193,6 @@ export function syncSessionFromAnalysis(
   };
   writePersistedTxKeys(address, txKeys);
   return { boosts, checkInCount, txKeys };
-}
-
-export function clearWalletActionSession(address: string): void {
-  if (typeof window === "undefined" || !address) return;
-  const key = addrKey(address);
-  localStorage.removeItem(boostsKey(address));
-  localStorage.removeItem(txKeysKey(address));
-  localStorage.removeItem(checkInCountKey(address));
-  localStorage.removeItem(`base_gm_${key}`);
 }
 
 export function bumpBoostCount(address: string, onChainFloor: number): number {
