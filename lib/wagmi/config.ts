@@ -1,19 +1,10 @@
-import { createConfig, http, fallback } from "wagmi";
+import { createConfig, http } from "wagmi";
 import { base, baseSepolia } from "wagmi/chains";
-import { BASE_PUBLIC_RPC, BASE_RPC } from "@/lib/constants/env";
+import { createBaseHttpTransport } from "@/lib/utils/base-rpc";
 import { isLimitOrdersFeatureEnabled } from "@/src/lib/limitOrders/featureFlag";
 
-const primaryRpc = BASE_RPC || BASE_PUBLIC_RPC;
-const baseTransport =
-  primaryRpc === BASE_PUBLIC_RPC
-    ? http(BASE_PUBLIC_RPC, { retryCount: 2, timeout: 20_000 })
-    : fallback(
-        [
-          http(primaryRpc, { retryCount: 2, timeout: 20_000 }),
-          http(BASE_PUBLIC_RPC, { retryCount: 2, timeout: 20_000 }),
-        ],
-        { rank: false, retryCount: 1 }
-      );
+// Same node list as the rest of the app, so a throttled mainnet.base.org falls over to a backup.
+const baseTransport = createBaseHttpTransport();
 
 // Support Base Sepolia when limit orders flag is enabled or in non-production environments
 export const isOrdersFlagOn = isLimitOrdersFeatureEnabled();

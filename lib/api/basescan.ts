@@ -157,23 +157,6 @@ export async function fetchBasescanInternalTxs(
   );
 }
 
-/** All Basescan streams in parallel (fast supplement to Blockscout). */
-export async function fetchBasescanAll(
-  address: string,
-  apiKey: string
-): Promise<AlchemyTransfer[]> {
-  const [txs, tokens, internals] = await Promise.all([
-    fetchBasescanTxs(address, apiKey),
-    fetchBasescanTokenTxs(address, apiKey),
-    fetchBasescanInternalTxs(address, apiKey),
-  ]);
-  return [...txs, ...tokens, ...internals];
-}
-
-export function getBasescanApiKey(): string {
-  return getBasescanApiKeys()[0] || "";
-}
-
 export function getBasescanApiKeys(): string[] {
   const keys: string[] = [];
   const add = (raw: string | undefined) => {

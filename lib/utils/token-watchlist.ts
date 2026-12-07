@@ -21,10 +21,6 @@ export function writeTokenWatchlist(addresses: string[]) {
   localStorage.setItem(KEY, JSON.stringify(unique));
 }
 
-export function isTokenWatched(address: string): boolean {
-  return readTokenWatchlist().includes(address.toLowerCase());
-}
-
 export function toggleTokenWatch(address: string): boolean {
   const list = readTokenWatchlist();
   const lower = address.toLowerCase();

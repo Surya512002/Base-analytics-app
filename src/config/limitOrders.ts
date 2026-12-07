@@ -48,9 +48,6 @@ export interface LimitOrdersConfig {
 // Verified native USDC on Base (Circle official)
 export const USDC_BASE_ADDRESS = getAddress("0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913");
 
-// Verified Uniswap V3 SwapRouter02 on Base (Uniswap official)
-export const UNISWAP_V3_ROUTER02_BASE = getAddress("0x2626664c2603336E57B271c5C0b26F421741e481");
-
 /**
  * 300 bps (3.0%) MAX_DEVIATION_BPS rationale:
  * Tokenized equities on Base DEX pools trade with slightly wider spreads than high-liquidity crypto pairs.

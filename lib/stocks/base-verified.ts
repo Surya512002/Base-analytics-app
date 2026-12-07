@@ -19,10 +19,7 @@ import {
 import { mapEntryToBaseStock, type BaseStock } from "./base-stocks";
 import {
   BASE_OFFICIAL_REGISTRY,
-  BASE_OFFICIAL_REGISTRY_URL,
 } from "./base-official-registry";
-
-export const BASE_VERIFIED_SOURCE_URL = BASE_OFFICIAL_REGISTRY_URL;
 
 /** Stocks on Base's official registry that are live (tokens in circulation), in Base's listing order. */
 export const BASE_OFFICIAL_STOCKS: ReadonlyArray<{ symbol: string; name: string; address: Address }> =

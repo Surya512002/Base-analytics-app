@@ -44,15 +44,6 @@ function allKeys(env: NodeJS.ProcessEnv): Buffer[] {
   return keys;
 }
 
-export function isSecretsEncryptionConfigured(env: NodeJS.ProcessEnv = process.env): boolean {
-  return currentSecretsKey(env) !== null;
-}
-
-/** True when the configured value is present but unusable (wrong length / not base64). */
-export function isSecretsKeyMisconfigured(env: NodeJS.ProcessEnv = process.env): boolean {
-  return Boolean(env.VOUCHER_SECRETS_KEY?.trim()) && currentSecretsKey(env) === null;
-}
-
 function subKey(master: Buffer, scope: string): Buffer {
   return Buffer.from(hkdfSync("sha256", master, Buffer.from(scope.toLowerCase(), "utf8"), INFO, 32));
 }

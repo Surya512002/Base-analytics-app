@@ -310,10 +310,6 @@ export function dexscreenerTokenUrl(token: string): string {
   return `https://dexscreener.com/base/${token.toLowerCase()}`;
 }
 
-export function uniswapPoolUrl(token: string): string {
-  return `https://app.uniswap.org/explore/pools/base?search=${token}`;
-}
-
 export function dexLabel(dex: SwapVenue): string {
   if (dex === "aerodrome") return "Aerodrome";
   if (dex === "slipstream") return "Slipstream";

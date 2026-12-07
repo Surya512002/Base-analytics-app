@@ -8,7 +8,6 @@ import type { VoucherAsset } from "@/lib/utils/voucher";
 import { formatVoucherAmount } from "@/lib/utils/voucher";
 import { BaseNetworkBadge } from "@/components/wallet/VoucherGiftCard3D";
 import { basescanTxUrl } from "@/lib/utils/tx";
-import { FEATURES } from "@/lib/constants/features";
 import { buildGiftCapsuleShareUrls } from "@/lib/voucher/gift-capsule";
 import SparkleBurst from "@/components/ui/motion/SparkleBurst";
 
@@ -291,26 +290,22 @@ export default function VoucherRedeemReveal({
                 Create your own gift
               </button>
             )}
-            {FEATURES.GIFT_CAPSULES && (
-              <>
-                <a
-                  href={shareUrls.warpcast}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="text-center text-xs font-black px-4 py-3 rounded-xl bg-[#7C65C1] text-white hover:opacity-90 transition inline-flex items-center justify-center gap-1.5"
-                >
-                  <span>Share on Warpcast</span>
-                </a>
-                <a
-                  href={shareUrls.twitter}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="text-center text-xs font-black px-4 py-3 rounded-xl bg-black text-white hover:bg-neutral-900 border border-white/20 transition inline-flex items-center justify-center gap-1.5"
-                >
-                  <span>Share on X</span>
-                </a>
-              </>
-            )}
+            <a
+              href={shareUrls.warpcast}
+              target="_blank"
+              rel="noreferrer"
+              className="text-center text-xs font-black px-4 py-3 rounded-xl bg-[#7C65C1] text-white hover:opacity-90 transition inline-flex items-center justify-center gap-1.5"
+            >
+              <span>Share on Warpcast</span>
+            </a>
+            <a
+              href={shareUrls.twitter}
+              target="_blank"
+              rel="noreferrer"
+              className="text-center text-xs font-black px-4 py-3 rounded-xl bg-black text-white hover:bg-neutral-900 border border-white/20 transition inline-flex items-center justify-center gap-1.5"
+            >
+              <span>Share on X</span>
+            </a>
             <button
               type="button"
               onClick={onClose}

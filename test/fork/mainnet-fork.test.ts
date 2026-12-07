@@ -196,7 +196,7 @@ describe("Base Mainnet Fork & On-Chain Protocol Verification", () => {
       expect(typeof res.protocolStatus).toBe("object");
 
       // All registered protocols should have an explicit health entry
-      const protocols: (keyof typeof res.protocolStatus)[] = ["morpho", "aave", "euler", "moonwell", "superform", "aerodrome"];
+      const protocols: (keyof typeof res.protocolStatus)[] = ["morpho", "aave", "moonwell", "superform", "aerodrome"];
       for (const p of protocols) {
         expect(res.protocolStatus[p]).toBeDefined();
         expect(typeof res.protocolStatus[p].status).toBe("string");

@@ -41,14 +41,6 @@ const TAB_ALIASES: Record<string, AppTab> = {
   vaults: "lend",
 };
 
-export function buildLendPath(): string {
-  return "/lend";
-}
-
-export function buildLaunchPath(): string {
-  return "/launch";
-}
-
 export function resolveTabFromUrl(search?: string): AppTab | null {
   if (typeof window === "undefined" && !search) return null;
   const raw = search ?? (typeof window !== "undefined" ? window.location.search : "");
@@ -84,14 +76,6 @@ export {
   type SwapLinkParams,
   type ParsedSwapParams,
 } from "@/lib/swap/swap-link";
-import { buildSwapLink, parseSwapUrlParams } from "@/lib/swap/swap-link";
-
-export function resolveTokenFromUrl(search?: string): string | null {
-  if (typeof window === "undefined" && !search) return null;
-  const raw = search ?? window.location.search;
-  const parsed = parseSwapUrlParams(raw);
-  return parsed.buy;
-}
 
 export function syncTabUrl(tab: AppTab, opts?: { token?: string | null; buy?: string | null; sell?: string | null; amount?: string | number | null }) {
   if (typeof window === "undefined") return;
@@ -118,33 +102,7 @@ export function syncTabUrl(tab: AppTab, opts?: { token?: string | null; buy?: st
   window.history.replaceState({}, "", url);
 }
 
-export function buildSwapTokenPath(address: string): string {
-  return buildSwapLink({ buy: address });
-}
-
-export function buildSwapPath(opts?: { buy?: string | null; sell?: string | null; amount?: string | number | null }): string {
-  if (opts?.buy || opts?.sell || opts?.amount) {
-    return buildSwapLink(opts);
-  }
-  return "/swap";
-}
-
 export function buildExploreTokenPath(address: string): string {
   return `/explore/token/${address}`;
-}
-
-export function buildExplorePath(): string {
-  return "/explore";
-}
-
-export function buildRedeemDeepLink(cardId: string, secret?: string): string {
-  const qs = new URLSearchParams({ tab: "basehub" });
-  qs.set("card", cardId);
-  if (secret) qs.set("secret", secret);
-  return `/?${qs.toString()}`;
-}
-
-export function buildGiftVoucherDeepLink(amountUsdc = "5"): string {
-  return `/?tab=basehub&create=1&asset=USDC&total=${amountUsdc}&cards=1`;
 }
 

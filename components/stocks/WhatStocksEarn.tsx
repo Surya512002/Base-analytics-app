@@ -12,8 +12,8 @@ const FIRST_HOLDINGS = 5;
 
 type Choice = ReturnType<typeof earnChoices>[number];
 
-/** A pool paying over 100% a year swings too much to turn into dollars. */
-const jumpy = (m: Choice) => m.kind === "lp" && m.supplyApy > 100;
+/** A pool's rate is a day or so of fees stretched over a year, so it is never turned into dollars. */
+const jumpy = (m: Choice) => m.kind === "lp";
 
 function how(m: Choice): string {
   const kind =
@@ -24,7 +24,7 @@ function how(m: Choice): string {
         : m.rewardsOnly
           ? "Deposit the stock; the rate is a reward campaign that can end"
           : "Deposit the stock";
-  return [kind, averageLabel(m.average), jumpy(m) ? "rate too jumpy to turn into dollars" : null].filter(Boolean).join(" · ");
+  return [kind, averageLabel(m.average), jumpy(m) ? "rate changes too much to show in dollars" : null].filter(Boolean).join(" · ");
 }
 
 /** Venues the app deposits into open the stock's page; the rest open on their own site. */

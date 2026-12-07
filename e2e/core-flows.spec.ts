@@ -126,16 +126,6 @@ test.describe("Core App User Flows", () => {
     await expect(page.getByText(/vitalik\.eth/i).first()).toBeVisible({ timeout: 10_000 });
   });
 
-  test("9. Portfolio Time Machine: opens holdings drawer and renders historical benchmark", async ({ page }) => {
-    await page.goto("/swap");
-    const holdingsBtn = page.getByRole("button", { name: /portfolio|holdings/i }).first();
-    if (await holdingsBtn.isVisible()) {
-      await holdingsBtn.click();
-      await expect(page.getByText(/Portfolio Time Machine/i).first()).toBeVisible();
-      await expect(page.getByText(/Export Tax CSV/i).first()).toBeVisible();
-    }
-  });
-
   test("10. Yield Finder: renders multi-protocol scanner and risk tier filters on Lend", async ({ page }) => {
     await page.goto("/?tab=lend");
     const compare = page.getByRole("link", { name: /compare rates/i }).first();

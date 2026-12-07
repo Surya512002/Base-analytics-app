@@ -16,7 +16,6 @@ import {
 import type { GroupedOrderItem, OnChainOrder, BracketOrderDisplay, SingleOrderDisplay } from "@/src/lib/limitOrders/types";
 import {
   ORDER_LABEL,
-  PRICE_DECIMALS,
   trailingStopPrice,
   ORDER_STATUS,
 } from "@/src/lib/limitOrders/orderMath";

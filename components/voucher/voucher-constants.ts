@@ -22,14 +22,6 @@ export const STOCK_PRESETS = [
   { label: "5 tokens", total: "5", cards: "5" },
 ] as const;
 
-export const VAULT_PRESETS = [
-  { label: "0.5 share", total: "0.5", cards: "1" },
-  { label: "1 share", total: "1", cards: "1" },
-  { label: "2 shares", total: "2", cards: "2" },
-  { label: "5 shares", total: "5", cards: "5" },
-  { label: "10 shares", total: "10", cards: "10" },
-] as const;
-
 export const QUICK_CARD_PRESETS = [1, 5, 10, 25] as const;
 
 export const CARD_THEME_OPTIONS: Array<{
@@ -106,20 +98,6 @@ export const OCCASION_TEMPLATES: OccasionTemplate[] = [
     theme: "midnight",
   },
 ];
-
-/** Every stock on Base's official registry (lib/stocks/base-verified.ts) — nothing else. */
-export const POPULAR_GIFT_STOCKS = [
-  { symbol: "NVDAc", name: "NVIDIA", icon: "🤖" },
-  { symbol: "AAPLc", name: "Apple", icon: "🍏" },
-  { symbol: "TSLAc", name: "Tesla", icon: "⚡" },
-  { symbol: "GOOGLc", name: "Alphabet", icon: "🔍" },
-  { symbol: "MSFTc", name: "Microsoft", icon: "💻" },
-  { symbol: "AMZNc", name: "Amazon", icon: "📦" },
-  { symbol: "METAc", name: "Meta", icon: "🌐" },
-  { symbol: "MSTRc", name: "Strategy", icon: "₿" },
-  { symbol: "SNDKc", name: "SanDisk", icon: "💾" },
-  { symbol: "SPCXc", name: "SpaceX", icon: "🚀" },
-] as const;
 
 export const VOUCHER_VIEW_TABS = [
   ["create", "Send"],

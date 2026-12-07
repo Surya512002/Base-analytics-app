@@ -9,7 +9,7 @@
  * fields null, and the UI shows "—". Coinbase's API lists the tokens and their supply but no
  * prices, so it is not used for prices here.
  */
-import { BASE_STOCKS, type BaseStock, getBaseStockBySymbol, getTokenizedStockByAddress } from "./base-stocks";
+import { BASE_STOCKS, type BaseStock, getTokenizedStockByAddress } from "./base-stocks";
 
 async function getRedisCache<T>(key: string): Promise<T | null> {
   if (typeof window !== "undefined") return null;
@@ -68,17 +68,6 @@ let memoryCache: { stocks: CoinbaseTokenizedStock[]; timestamp: number } | null 
 
 const CACHE_TTL_MS = 60_000; // 60 seconds
 const REDIS_CACHE_KEY = "base_stocks_catalog_v3";
-
-/** Stock icons using self-hosted canonical token logos */
-export function getStockIconUrl(symbol: string, address?: string): string {
-  if (address) {
-    return `/tokens/${address.toLowerCase()}.png`;
-  }
-  const stock = getBaseStockBySymbol(symbol);
-  if (stock?.logo) return stock.logo;
-  if (stock?.address) return `/tokens/${stock.address.toLowerCase()}.png`;
-  return `/tokens/${symbol.toLowerCase()}.png`;
-}
 
 /** Pool-depth tier from real pool liquidity. */
 export function computeLiquidityHealth(liquidityUsd: number | null | undefined): LiquidityHealthTier {

@@ -52,8 +52,3 @@ export async function grindVanityAddress(
   }
   return null;
 }
-
-export function shortVanityAddress(addr: string | null): string {
-  if (!addr) return "0xb20000…";
-  return `${addr.slice(0, 8)}…${addr.slice(-6)}`;
-}

@@ -116,7 +116,10 @@ export async function fetchPoolTrades(pool: string): Promise<LiveTrade[]> {
   if (hit && Date.now() - hit.at < TRADES_TTL_MS) return hit.trades;
   const json = (await getJson(`${GT}/pools/${key}/trades`)) as { data?: unknown } | null;
   const trades = json ? parseGeckoTrades(key, json.data) : hit?.trades ?? [];
-  if (json) tradeCache.set(key, { at: Date.now(), trades });
+  if (json) {
+    if (tradeCache.size > 2000) tradeCache.clear(); // keys come from requests; cap memory
+    tradeCache.set(key, { at: Date.now(), trades });
+  }
   return trades;
 }
 
@@ -135,7 +138,10 @@ export async function topPoolForToken(token: string): Promise<string | null> {
   const match = json?.data?.find((p) => p.relationships?.base_token?.data?.id?.toLowerCase() === `base_${key}`);
   const addr = match?.attributes?.address?.toLowerCase() ?? null;
   const pool = addr && isPoolId(addr) ? addr : null;
-  if (json) poolCache.set(key, { at: Date.now(), pool });
+  if (json) {
+    if (poolCache.size > 2000) poolCache.clear(); // keys come from requests; cap memory
+    poolCache.set(key, { at: Date.now(), pool });
+  }
   return pool;
 }
 

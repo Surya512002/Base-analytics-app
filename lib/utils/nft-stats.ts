@@ -86,17 +86,6 @@ export function estimateNftHoldingsFromTransfers(
   return held;
 }
 
-/** NFTs currently held — Alchemy with transfer-history fallback. */
-export async function resolveNftCount(
-  address: string,
-  allTxs: AlchemyTransfer[] = []
-): Promise<number> {
-  const fromTransfers = countNftActivityFromTransfers(allTxs, address);
-  const fromHoldings = estimateNftHoldingsFromTransfers(allTxs, address);
-  const fromApi = await fetchNftHoldingsCount(address);
-  return Math.max(fromApi, fromTransfers, fromHoldings);
-}
-
 /** Fast Alchemy NFT count (single request, uses totalCount). */
 export async function fetchAlchemyNftTotalCount(
   address: string

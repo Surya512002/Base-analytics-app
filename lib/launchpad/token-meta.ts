@@ -13,10 +13,6 @@ export function isAppLaunched(token: LaunchedToken): boolean {
   return tokenSource(token) === "launched";
 }
 
-export function isRecentB20(token: LaunchedToken): boolean {
-  return tokenSource(token) === "b20" || (isB20TokenAddress(token.address) && !isAppLaunched(token));
-}
-
 /** Any B20 vanity token in explore — factory index, app launch, or b20 source. */
 export function isB20ExploreToken(token: LaunchedToken): boolean {
   return tokenSource(token) === "b20" || isB20TokenAddress(token.address);

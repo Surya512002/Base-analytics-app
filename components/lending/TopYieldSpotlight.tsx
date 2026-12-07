@@ -131,7 +131,7 @@ export default function TopYieldSpotlight({
           <div className="flex flex-wrap items-center gap-2">
             <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-black bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 border border-emerald-500/25">
               <Sparkles size={13} className="text-emerald-600 dark:text-emerald-400 shrink-0" />
-              <span>Top Yield Spotlight</span>
+              <span>Best rate right now</span>
             </span>
             <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-[var(--brand-soft)] text-[var(--brand-text)] border border-[var(--border-subtle)]">
               Highest lending rate, markets over $100K

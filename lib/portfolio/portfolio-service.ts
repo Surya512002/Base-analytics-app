@@ -273,6 +273,7 @@ export async function getWalletPortfolio(
     warning: indexerResult.warning,
   };
 
+  if (cache.size > 2000) cache.clear(); // keys come from requests; cap memory
   cache.set(cacheKey, { timestamp: Date.now(), data: response });
   return response;
 }

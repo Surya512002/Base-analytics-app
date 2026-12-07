@@ -28,6 +28,7 @@ export async function getCachedAnalyze(
     AnalyzeWalletResult & { historyComplete?: boolean }
   >(key);
   if (cached && isUsableAnalyzeCache(cached)) {
+    if (memAnalyze.size > 2000) memAnalyze.clear(); // keys come from requests; cap memory
     memAnalyze.set(key, {
       data: cached,
       expires: Date.now() + ANALYZE_CACHE_TTL_SECONDS * 1000,
@@ -44,6 +45,7 @@ export async function setCachedAnalyze(
 ): Promise<void> {
   if (!isUsableAnalyzeCache(result)) return;
   const key = analyzeCacheKey(address);
+  if (memAnalyze.size > 2000) memAnalyze.clear(); // keys come from requests; cap memory
   memAnalyze.set(key, {
     data: result,
     expires: Date.now() + ttlSeconds * 1000,

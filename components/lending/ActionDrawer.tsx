@@ -460,7 +460,7 @@ function ActionDrawerContent({
   const yearlySupplyEarnings = parsedAmount * (supplyApyVal / 100);
 
   // Projected Borrow Metrics
-  const monthlyBorrowCost = (parsedAmount * ((option.borrowApr ?? 3.5) / 100)) / 12;
+  const monthlyBorrowCost = option.borrowApr != null ? (parsedAmount * (option.borrowApr / 100)) / 12 : null;
 
   // High risk or high LTV check
   const isHighRisk = option.riskLevel === "high";
@@ -878,7 +878,7 @@ function ActionDrawerContent({
             {/* Live Transaction Preview */}
             <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-2)] p-4 space-y-2.5 text-xs">
               <span className="text-[11px] font-black uppercase tracking-wider text-[var(--ink-muted)] block">
-                Transaction Preview
+                What happens
               </span>
 
               {activeTab === "supply" && (
@@ -909,25 +909,19 @@ function ActionDrawerContent({
                   <div className="flex justify-between">
                     <span>Borrow APR:</span>
                     <span className="font-mono font-bold text-[var(--ink)]">
-                      {option.borrowApr != null ? `${option.borrowApr.toFixed(2)}%` : "3.20%"}
+                      {option.borrowApr != null ? `${option.borrowApr.toFixed(2)}%` : "—"}
                     </span>
                   </div>
                   <div className="flex justify-between">
                     <span>Current Max LTV:</span>
                     <span className="font-mono font-bold text-[var(--ink)]">
-                      {option.maxLtv != null ? `${option.maxLtv}%` : "75%"}
+                      {option.maxLtv != null ? `${option.maxLtv}%` : "—"}
                     </span>
                   </div>
                   <div className="flex justify-between">
                     <span>Est. Monthly Interest:</span>
                     <span className="font-mono font-bold text-[var(--ink)]">
-                      ~${monthlyBorrowCost.toFixed(2)} USDC
-                    </span>
-                  </div>
-                  <div className="flex justify-between">
-                    <span>Liquidation Buffer:</span>
-                    <span className="font-mono font-bold text-emerald-600 dark:text-emerald-400">
-                      Safe (&gt;1.5 Health)
+                      {monthlyBorrowCost != null ? `~$${monthlyBorrowCost.toFixed(2)} USDC` : "—"}
                     </span>
                   </div>
                 </div>
@@ -1017,7 +1011,7 @@ function ActionDrawerContent({
           <div className="p-3.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-2)] text-xs space-y-2">
             <div className="flex items-center gap-1.5 font-bold text-[var(--ink)]">
               <Info size={14} className="text-[var(--brand-text)] shrink-0" />
-              <span>Leverage & Liquidation Disclosures</span>
+              <span>Risks of borrowing</span>
             </div>
             <ul className="text-[11px] space-y-1 text-[var(--ink-muted)] list-disc pl-4">
               <li>Collateral can be liquidated if the loan-to-value ratio exceeds the maximum liquidation threshold.</li>

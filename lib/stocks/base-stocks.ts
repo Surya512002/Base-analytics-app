@@ -51,7 +51,6 @@ export type BaseStock = {
 };
 
 export const BASE_STOCK_DECIMALS = 8;
-export const B20_PREFIX = "0xb200000000000000000000";
 
 /** Central stock symbol alias mapping (e.g. IPOR/Aerodrome GOOGc <-> Canonical GOOGLc) */
 export const STOCK_SYMBOL_ALIASES: Record<string, string> = {
@@ -126,20 +125,4 @@ export function getBaseStockBySymbol(symbol: string): BaseStock | null {
 
 export function isBaseStockAddress(address: string): boolean {
   return isActiveStockAddress(address);
-}
-
-export function getPricedStocks(): BaseStock[] {
-  return BASE_STOCKS.filter((s) => s.feed !== null);
-}
-
-export function searchBaseStocks(query: string, limit = 10): BaseStock[] {
-  const clean = query.trim().toLowerCase();
-  if (!clean) return BASE_STOCKS.slice(0, limit);
-
-  return BASE_STOCKS.filter(
-    (s) =>
-      s.symbol.toLowerCase().includes(clean) ||
-      s.name.toLowerCase().includes(clean) ||
-      s.address.toLowerCase() === clean
-  ).slice(0, limit);
 }

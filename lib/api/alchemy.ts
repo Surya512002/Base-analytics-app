@@ -3,7 +3,6 @@ import {
   getAlchemyKey,
   getAlchemyKeys,
 } from "@/lib/constants/env";
-import { fetchNftHoldingsCount } from "@/lib/utils/nft-stats";
 import { mergeTransfers } from "@/lib/utils/wallet-activity";
 import type { AlchemyResponse, AlchemyTransfer } from "@/lib/types/wallet";
 
@@ -234,42 +233,4 @@ export async function fetchAlchemyTxsUnified(
     pageKey = res.pageKey;
   }
   return all;
-}
-
-export async function fetchAlchemyTxsFast(
-  address: string,
-  maxPages = 6
-): Promise<AlchemyTransfer[]> {
-  const key = getAlchemyKey();
-  if (!key) return [];
-  return fetchShardTransfers(
-    { addressField: "fromAddress", categories: ALL_CATEGORIES, keyIndex: 0 },
-    address,
-    [key],
-    maxPages,
-    5_000
-  );
-}
-
-export async function fetchAlchemyTxsIncoming(
-  address: string,
-  maxPages = 6
-): Promise<AlchemyTransfer[]> {
-  const key = getAlchemyKey();
-  if (!key) return [];
-  return fetchShardTransfers(
-    {
-      addressField: "toAddress",
-      categories: ALL_CATEGORIES,
-      keyIndex: 0,
-    },
-    address,
-    [key],
-    maxPages,
-    5_000
-  );
-}
-
-export async function fetchNftCount(address: string): Promise<number> {
-  return fetchNftHoldingsCount(address);
 }

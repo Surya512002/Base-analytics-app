@@ -23,6 +23,7 @@ export async function routerHasCode(router: Address): Promise<boolean> {
     const pub = createBasePublicClient();
     const code = await pub.getCode({ address: router });
     const ok = Boolean(code && code !== "0x");
+    if (verified.size > 2000) verified.clear(); // keys come from requests; cap memory
     verified.set(key, ok);
     return ok;
   } catch {

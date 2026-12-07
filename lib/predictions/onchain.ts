@@ -148,8 +148,3 @@ export function matchOnChainMarket(
   if (!matches.length) return null;
   return matches.reduce((best, m) => (m.marketId > best.marketId ? m : best));
 }
-
-export function roundKey(track: MarketTrack, now = Date.now()): string {
-  const { roundId } = roundBounds(track, now);
-  return `${track.id}:${roundId}`;
-}

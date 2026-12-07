@@ -1,7 +1,7 @@
 import { createPublicClient, http, getAddress, parseAbi, type Address } from "viem";
 import { base } from "viem/chains";
 import type { DiscoveryAdapter, NormalizedMarket } from "../types";
-import { AAVE_V3_POOL_BASE, USDC_BASE_ADDRESS } from "@/lib/lending/constants";
+import { USDC_BASE_ADDRESS } from "@/lib/lending/constants";
 
 /**
  * AAVE PROTOCOL ADAPTER FOR BASE MAINNET (CHAIN ID 8453)

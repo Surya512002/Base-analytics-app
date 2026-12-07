@@ -42,6 +42,7 @@ export async function GET(req: Request) {
     // Only a real reading is kept; a failed one is tried again on the next request.
     if (lossPct == null) return NextResponse.json({ lossPct: null }, { headers: { "Cache-Control": "no-store" } });
     hit = { at: Date.now(), lossPct };
+    if (cache.size > 2000) cache.clear(); // keys come from requests; cap memory
     cache.set(token, hit);
   }
   return NextResponse.json({ lossPct: hit.lossPct, readAt: hit.at }, { headers: { "Cache-Control": "public, s-maxage=600, stale-while-revalidate=600" } });

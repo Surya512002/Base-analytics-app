@@ -3,7 +3,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type MutableRefObject } from "react";
 import { encodeContractCall, prepareCallsForWalletSendCalls } from "@/lib/utils/tx";
 import { sendAppTransactions } from "@/lib/utils/send-app-tx";
-import { maxUint256 } from "viem";
 import { base } from "viem/chains";
 import { usePublicClient } from "wagmi";
 import { createPublicOnlyBaseClient } from "@/lib/utils/base-rpc";
@@ -168,69 +167,6 @@ export function useVoucherTab(app: WalletAppState) {
   );
 
   const perCardWei = split?.valid ? split.perCard : null;
-
-  const upsertBatchInMap = useCallback(
-    (
-      merged: Map<number, StoredVoucherBatch>,
-      b: {
-        batchId: number;
-        asset: VoucherAsset;
-        totalAmount: string;
-        amountPerCard: string;
-        cardCount: number;
-        message: string;
-        creator: string;
-        createdAt?: number;
-        txHash?: string;
-        cards?: StoredVoucherBatch["cards"];
-      }
-    ) => {
-      const existing = merged.get(b.batchId);
-      const incoming = b.cards;
-      const incomingHasSecrets = incoming?.some((c) => c.secret?.trim());
-      const existingHasSecrets = existing?.cards.some((c) => c.secret?.trim());
-
-      let cards: StoredVoucherBatch["cards"];
-      const secretFrom = (
-        list: StoredVoucherBatch["cards"] | undefined,
-        cardIndex: number
-      ) => list?.find((c) => c.cardIndex === cardIndex)?.secret?.trim() || "";
-
-      if (existingHasSecrets && incomingHasSecrets) {
-        cards = existing!.cards.map((c) => ({
-          ...c,
-          secret: c.secret?.trim() || secretFrom(incoming, c.cardIndex),
-        }));
-      } else if (existingHasSecrets) {
-        cards = existing!.cards;
-      } else if (incomingHasSecrets) {
-        cards = incoming!;
-      } else {
-        cards = Array.from({ length: b.cardCount }, (_, i) => ({
-          batchId: b.batchId,
-          cardIndex: i,
-          cardId: formatCardId(b.batchId, i),
-          secret:
-            secretFrom(existing?.cards, i) ||
-            secretFrom(incoming, i),
-        }));
-      }
-
-      merged.set(b.batchId, {
-        batchId: b.batchId,
-        asset: b.asset,
-        totalAmount: b.totalAmount,
-        amountPerCard: b.amountPerCard,
-        cardCount: b.cardCount,
-        message: b.message,
-        creator: b.creator,
-        createdAt: b.createdAt ?? existing?.createdAt ?? Date.now(),
-        txHash: b.txHash ?? existing?.txHash,
-        cards,
-      });
-    },
-    []
-  );
 
   const refreshMyBatches = useCallback(async () => {
     if (!address) return;

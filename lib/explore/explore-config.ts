@@ -1,7 +1,6 @@
 import type { LaunchedToken } from "@/lib/launchpad/types";
 import type { TokenMarketSummary } from "@/lib/launchpad/dexscreener";
 import type { BaseStock } from "@/lib/stocks/base-stocks";
-import { BASE_STOCKS } from "@/lib/stocks/base-stocks";
 import { isAppLaunched, isB20ExploreToken } from "@/lib/launchpad/token-meta";
 import { isVerifiedBaseToken } from "@/lib/swap/verified-tokens";
 import type { UnifiedToken } from "./explore-types";
