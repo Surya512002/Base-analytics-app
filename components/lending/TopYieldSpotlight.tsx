@@ -118,8 +118,8 @@ export default function TopYieldSpotlight({
     );
   }
 
-  const isGauge = !bestOption.isAutoCompounding;
-  const rateLabel = isGauge ? "Gauge APR" : "Net APY";
+  // Only plain lending and auto-compounding vaults reach here (see pickSpotlight), never gauges.
+  const rateLabel = bestOption.isAutoCompounding ? "Yearly rate" : "Lending rate";
 
   return (
     <div
@@ -138,7 +138,7 @@ export default function TopYieldSpotlight({
             </span>
             <span className="hidden sm:inline-flex items-center gap-1 text-[11px] font-semibold text-[var(--ink-muted)]">
               <ShieldCheck size={13} className="text-emerald-600 dark:text-emerald-400" />
-              <span>Verified On-Chain</span>
+              <span>Checked on-chain</span>
             </span>
           </div>
 
@@ -151,8 +151,8 @@ export default function TopYieldSpotlight({
             </h3>
             <p className="text-xs text-[var(--ink-muted)] leading-relaxed mt-0.5">
               {bestOption.isAutoCompounding
-                ? "Auto-compounding yield vault with automated reward harvesting and continuous reinvestment."
-                : "Active fee rewards & onchain staking emissions on Base mainnet with no lockup period."}
+                ? `A vault that lends ${bestOption.asset} and reinvests what it earns for you.`
+                : `Lend ${bestOption.asset} to borrowers and earn the interest they pay. You can withdraw while the market has free ${bestOption.asset}.`}
             </p>
             <p className="mt-0.5 text-[11px] font-semibold text-amber-700 dark:text-amber-300">
               Rates change, and a deposit can lose value.
@@ -177,7 +177,7 @@ export default function TopYieldSpotlight({
           {bestOption.tvlUsd && (
             <div className="hidden sm:block px-3.5 py-2 rounded-2xl bg-[var(--surface-2)] border border-[var(--border-subtle)] text-right">
               <span className="text-[11px] uppercase font-bold tracking-wider text-[var(--ink-muted)] block">
-                Pool TVL
+                Money in market
               </span>
               <span className="text-sm font-bold font-mono text-[var(--ink)] tabular-nums">
                 {formatUsd(bestOption.tvlUsd)}
@@ -192,7 +192,7 @@ export default function TopYieldSpotlight({
             className="btn-primary min-h-[44px] px-4 sm:px-5 py-2.5 rounded-xl font-bold text-xs sm:text-sm flex items-center justify-center gap-2 shadow-xs transition active:scale-[0.98] cursor-pointer shrink-0"
             title={`Open and deposit into ${bestOption.protocolName}`}
           >
-            <span>Explore Vault</span>
+            <span>See this market</span>
             <ArrowRight size={15} />
           </button>
         </div>

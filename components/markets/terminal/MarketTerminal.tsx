@@ -12,9 +12,8 @@ import { USDC_BASE } from "@/lib/launchpad/tokens-base";
 import { resolveSwapToken } from "@/lib/swap/token-metadata";
 import { mostTradedItems, topGainers, topLosers, type MarketItem } from "@/lib/markets/board";
 import { useStockReferences } from "@/hooks/useStockReferences";
-import { WIDE_GAP_PCT, gapText, referenceGap, type Reference } from "@/lib/markets/reference-gap";
-import { ageText } from "@/lib/stocks/chainlink-reference";
-import { getEquityMarketStatus } from "@/lib/stocks/nav-tracker";
+import { WIDE_GAP_PCT, referenceGap, type Reference } from "@/lib/markets/reference-gap";
+import StockPriceCompare from "@/components/stocks/StockPriceCompare";
 import { Change, Logo, compactUsd, frame, priceText } from "./MarketBits";
 
 const USDC: SwapCounter = { kind: "token", address: USDC_BASE, symbol: "USDC", name: "USD Coin", decimals: 6, isVerified: true, isUnverified: false };
@@ -53,23 +52,6 @@ function filterItems(items: MarketItem[], filter: Filter, query: string, watchli
 }
 
 const gapTone = (pct: number) => (Math.abs(pct) >= WIDE_GAP_PCT ? "font-bold text-amber-700 dark:text-amber-300" : "text-[var(--ink-muted)]");
-
-/** Whether the real stock market is open, and how this on-chain price compares with the stock's own. */
-function StockReference({ item, reference }: { item: MarketItem; reference: Reference | undefined }) {
-  const gap = referenceGap(item.priceUsd, reference);
-  return (
-    <p className="mt-2 rounded-2xl bg-[var(--surface-2)] px-3 py-2 text-[13px] text-[var(--ink-muted)]">
-      <b className="text-[var(--ink)]">US stocks: {getEquityMarketStatus().statusText}.</b>{" "}
-      {gap == null || !reference ? (
-        "Stock price to compare with: —"
-      ) : (
-        <span className={gapTone(gap)}>
-          Price here is {gapText(gap)} the Chainlink stock price of {priceText(reference.price)}, updated {ageText(reference.updatedAt)}.
-        </span>
-      )}
-    </p>
-  );
-}
 
 function PriceChart({ item, reference }: { item: MarketItem; reference: Reference | undefined }) {
   const [tf, setTf] = useState<(typeof TIMEFRAMES)[number]>("1h");
@@ -126,7 +108,7 @@ function PriceChart({ item, reference }: { item: MarketItem; reference: Referenc
           <b className="block text-sm tabular-nums text-[var(--ink)]">{compactUsd(item.volume24h)}</b>
         </p>
       </div>
-      {item.kind === "stock" && <StockReference item={item} reference={reference} />}
+      {item.kind === "stock" && <StockPriceCompare symbol={item.symbol} priceUsd={item.priceUsd} reference={reference} className="mt-2" />}
       <div role="group" aria-label="Time per candle" className="flex gap-1.5 py-2.5">
         {TIMEFRAMES.map((t) => (
           <button key={t} type="button" aria-pressed={tf === t} onClick={() => setTf(t)} className={chip(tf === t)}>
@@ -282,6 +264,7 @@ export default function MarketTerminal({
               app={app}
               guestMode={guestMode}
               compact
+              pagePricesShown
               onRequestConnect={onRequestConnect}
               prefillFromCounter={side === "sell" ? ready.counter : buyPayWith(ready.counter)}
               currentBuyToken={side === "buy" ? ready.counter : USDC}

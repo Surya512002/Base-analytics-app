@@ -65,7 +65,9 @@ export async function GET(
     const r = await fetch(
       `https://api.dexscreener.com/latest/dex/tokens/${token}`,
       {
-        next: { revalidate: 60 },
+        // Not Next's fetch cache: it serves its last saved copy (hours old after a quiet spell) while it
+        // refreshes, which showed a stale stock price. pairCache above already limits upstream calls.
+        cache: "no-store",
         signal: AbortSignal.timeout(12_000),
       }
     );

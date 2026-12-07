@@ -50,7 +50,7 @@ const MODES: Array<{ id: Mode; label: string; icon: React.ElementType }> = [
   { id: "lp", label: "Liquidity pools", icon: Sparkles },
 ];
 
-const KIND_LABEL: Record<StockMarketKind, string> = { borrow: "Borrow", lend: "Lend", lp: "LP" };
+const KIND_LABEL: Record<StockMarketKind, string> = { borrow: "Borrow", lend: "Lend", lp: "Pool" };
 const KIND_STYLE: Record<StockMarketKind, string> = {
   borrow: "bg-violet-500/10 text-violet-600 dark:text-violet-400",
   lend: "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400",
@@ -282,7 +282,7 @@ export default function StockMarketsExplorer({
               >
                 <option value="earn">Best yield</option>
                 <option value="borrow">Cheapest borrow</option>
-                <option value="ltv">Highest LTV</option>
+                <option value="ltv">Highest borrow limit</option>
                 <option value="depth">Deepest</option>
                 <option value="price">Highest price</option>
                 <option value="name">Name A to Z</option>
@@ -398,14 +398,14 @@ export default function StockMarketsExplorer({
                       <span className="block text-[11px] font-semibold text-[var(--ink-muted)]">Best yield</span>
                       <span className="block font-mono text-base font-black text-emerald-600 dark:text-emerald-400">{pct(g.bestEarn?.supplyApy)}</span>
                       <span className="block truncate text-[11px] text-[var(--ink-dim)]">
-                        {g.bestEarn ? `${g.bestEarn.venue}${g.bestEarn.kind === "lp" ? " · pool vault" : g.bestEarn.strategy ? " · strategy" : ""}` : "—"}
+                        {g.bestEarn ? `${g.bestEarn.venue}${g.bestEarn.kind === "lp" ? " · trading pool" : g.bestEarn.strategy ? " · strategy" : ""}` : "—"}
                       </span>
                       {g.bestEarn?.average && <span className="block text-[11px] text-[var(--ink-muted)]">{averageLabel(g.bestEarn.average)}</span>}
                     </span>
                     <span className="hidden min-w-[96px] text-right md:block">
                       <span className="block text-[11px] font-semibold text-[var(--ink-muted)]">Borrow USDC</span>
                       <span className="block font-mono text-base font-black text-violet-600 dark:text-violet-400">{pct(g.bestBorrow?.borrowApr)}</span>
-                      <span className="block text-[11px] text-[var(--ink-dim)]">{g.maxLtv ? `up to ${g.maxLtv.toFixed(0)}% LTV` : "—"}</span>
+                      <span className="block text-[11px] text-[var(--ink-dim)]">{g.maxLtv ? `borrow up to ${g.maxLtv.toFixed(0)}% of value` : "—"}</span>
                     </span>
                     <span className="min-w-[72px] text-right">
                       <span className="block text-[11px] font-semibold text-[var(--ink-muted)]">Depth</span>
@@ -432,12 +432,12 @@ export default function StockMarketsExplorer({
                 {/* phone metrics */}
                 <div className="grid grid-cols-2 gap-2 px-3 pb-3 sm:hidden">
                   <div className="rounded-xl bg-[var(--surface-2)] px-2.5 py-1.5">
-                    <p className="text-[11px] text-[var(--ink-muted)]">Best yield{g.bestEarn?.kind === "lp" ? " · pool vault" : g.bestEarn?.strategy ? " · strategy" : ""}</p>
+                    <p className="text-[11px] text-[var(--ink-muted)]">Best yield{g.bestEarn?.kind === "lp" ? " · trading pool" : g.bestEarn?.strategy ? " · strategy" : ""}</p>
                     <p className="font-mono text-sm font-black text-emerald-600 dark:text-emerald-400">{pct(g.bestEarn?.supplyApy)}</p>
                     {g.bestEarn?.average && <p className="text-[11px] text-[var(--ink-muted)]">{averageLabel(g.bestEarn.average)}</p>}
                   </div>
                   <div className="rounded-xl bg-[var(--surface-2)] px-2.5 py-1.5">
-                    <p className="text-[11px] text-[var(--ink-muted)]">Borrow · max LTV</p>
+                    <p className="text-[11px] text-[var(--ink-muted)]">Borrow rate · up to</p>
                     <p className="font-mono text-sm font-black text-violet-600 dark:text-violet-400">
                       {pct(g.bestBorrow?.borrowApr)} {g.maxLtv ? <span className="text-[var(--ink-muted)]">· {g.maxLtv.toFixed(0)}%</span> : null}
                     </p>
@@ -692,7 +692,7 @@ function MarketRow({
           {m.kind === "borrow" ? (
             <>
               <p className="font-mono text-sm font-black text-violet-600 dark:text-violet-400">{pct(m.borrowApr)}</p>
-              <p className="text-[11px] text-[var(--ink-muted)]">borrow{m.maxLtv ? ` · ${m.maxLtv}% LTV` : ""}</p>
+              <p className="text-[11px] text-[var(--ink-muted)]">borrow{m.maxLtv ? ` up to ${m.maxLtv}% of value` : ""}</p>
             </>
           ) : (
             <>

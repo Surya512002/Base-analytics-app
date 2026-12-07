@@ -30,6 +30,9 @@ import { AlertButton, MarketInfo, Position, RecentTrades, type MarketStats } fro
 import MarketRail from "./MarketRail";
 import OrderBookPanel from "./OrderBookPanel";
 import { autoInvestStockHref } from "@/lib/constants/destinations";
+import StockPriceCompare from "@/components/stocks/StockPriceCompare";
+import { getTokenizedStockByAddress } from "@/lib/stocks/tokenized-stocks-registry";
+import { useStockReference } from "@/hooks/useStockReferences";
 
 const TIMEFRAMES = ["1m", "5m", "15m", "1h", "4h", "1d"] as const;
 type Timeframe = (typeof TIMEFRAMES)[number];
@@ -248,7 +251,7 @@ export default function TradeTab({
         if (/^0x[0-9a-fA-F]{40}$/.test(wanted)) {
           const res = await resolveSwapToken(wanted);
           if (!cancelled && res.counter && res.counter.kind === "token") {
-            setMarket({ kind: "coin", address: res.counter.address, symbol: res.counter.symbol, name: res.counter.name ?? res.counter.symbol, priceUsd: null, change24h: null, volume24hUsd: null });
+            setMarket({ kind: getTokenizedStockByAddress(res.counter.address) ? "stock" : "coin", address: res.counter.address, symbol: res.counter.symbol, name: res.counter.name ?? res.counter.symbol, priceUsd: null, change24h: null, volume24hUsd: null });
             return;
           }
         }
@@ -363,6 +366,7 @@ export default function TradeTab({
   const maxOrderUsd = orderMarketState ? Number(formatUnits(orderMarketState.maxQuoteIn, quoteDecimals)) : null;
 
   const oraclePx = orderMarketState?.currentPrice != null ? Number(orderMarketState.currentPrice) / 10 ** PRICE_DECIMALS : null;
+  const stockReference = useStockReference(market?.kind === "stock" ? market.address : null);
 
   const orderLines = useMemo<PriceLine[]>(() => {
     if (!orderMarket) return [];
@@ -457,17 +461,6 @@ export default function TradeTab({
           <div className="text-xl font-extrabold tabular-nums text-[var(--ink)]">{price != null ? `$${formatPrice(price)}` : "—"}</div>
           <div className="text-xs"><ChangePill pct={change} /> <span className="text-[var(--ink-muted)]">24h</span></div>
         </div>
-        {oraclePx != null && price != null && price > 0 && (
-          <div
-            className="text-[11px] leading-tight text-[var(--ink-muted)]"
-            title="Chart candles come from DEX pools. Limit and stop orders fill against the on-chain Chainlink price."
-          >
-            <span className="block">Chainlink <b className="tabular-nums text-[var(--ink)]">${formatPrice(oraclePx)}</b></span>
-            <span className={Math.abs(oraclePx / price - 1) > 0.01 ? "font-semibold text-amber-500" : ""}>
-              {oraclePx >= price ? "+" : ""}{((oraclePx / price - 1) * 100).toFixed(2)}% vs DEX
-            </span>
-          </div>
-        )}
         {orderMarketState && (
           <span
             title="Orders execute against the on-chain Chainlink price"
@@ -499,6 +492,8 @@ export default function TradeTab({
           </div>
         )}
       </div>
+
+      {market?.kind === "stock" && <StockPriceCompare symbol={market.symbol} priceUsd={price} reference={stockReference} />}
 
       {watchlist.items.length > 0 && (
         <div className="flex gap-2 overflow-x-auto pb-0.5 2xl:hidden" aria-label="Watchlist">
@@ -644,6 +639,7 @@ export default function TradeTab({
               prefillReceiveCounter={side === "buy" ? swapPick : null}
               prefillFromCounter={sellPrefill}
               currentBuyToken={side === "sell" ? USDC_COUNTER : undefined}
+              pagePricesShown
             />
           )}
 

@@ -19,14 +19,14 @@ export default function LendingHeader({
     <PageHero
       size="sm"
       as="h2"
-      eyebrow="Lend, Borrow & Stake on Base"
+      eyebrow="Earn"
       title={
         <>
           Put your stocks to work —{" "}
           <span className="text-[var(--brand-text)]">borrow or earn.</span>
         </>
       }
-      subtitle="Borrow cash against tokenized stock collateral, or supply assets for verified onchain yield."
+      subtitle="Borrow USDC using your stocks as collateral, or lend stocks and USDC to earn interest."
     >
       <div className="flex flex-col items-start gap-3 sm:items-center">
         <div className="flex items-center gap-2">

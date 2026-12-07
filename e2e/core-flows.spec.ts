@@ -73,12 +73,12 @@ test.describe("Core App User Flows", () => {
     await expect(page.getByText(/1B/i).first()).toBeVisible();
   });
 
-  test("5. Lend & Stake: loads top yield spotlight and clicking Explore Vault opens market action modal", async ({ page }) => {
+  test("5. Lend & Stake: loads top yield spotlight and clicking See this market opens market action modal", async ({ page }) => {
     await page.goto("/?tab=lend");
     await expect(page.getByRole("link", { name: /lend and borrow/i }).first()).toBeVisible({ timeout: 15_000 });
 
     // The spotlight needs live data and a large enough pool, so it may be absent.
-    const exploreButton = page.getByRole("button", { name: /explore vault/i }).first();
+    const exploreButton = page.getByRole("button", { name: /see this market/i }).first();
     if (await exploreButton.waitFor({ timeout: 15_000 }).then(() => true, () => false)) {
       await exploreButton.click();
       // Verify modal or action drawer opens with deposit / supply interface
