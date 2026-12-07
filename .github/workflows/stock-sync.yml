@@ -1,0 +1,67 @@
+name: Daily stock sync
+
+# Adds stocks Coinbase newly lists on Base and re-sorts the tradable ones by pool depth
+# (`npm run stocks:sync`). Changes go through a pull request that merges itself once the
+# required checks pass, so nothing reaches main untested.
+on:
+  schedule:
+    - cron: "17 6 * * *" # every day, 06:17 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: write # push the sync branch
+  pull-requests: write # open the PR and turn on auto-merge
+  actions: write # start CI on it (a PR opened by this token does not start CI by itself)
+
+concurrency:
+  group: stock-sync
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      BRANCH: bot/stock-sync
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci --legacy-peer-deps
+
+      - name: Sync stocks from Coinbase and DexScreener
+        run: npm run stocks:sync
+
+      - name: Stop when nothing changed
+        id: diff
+        run: |
+          if git diff --quiet && [ -z "$(git ls-files --others --exclude-standard)" ]; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+            git status --short
+          fi
+
+      - name: Stock tests
+        if: steps.diff.outputs.changed == 'true'
+        run: npx vitest run test/stocks
+
+      - name: Open a pull request that merges itself after checks
+        if: steps.diff.outputs.changed == 'true'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -B "$BRANCH"
+          git add -A lib/stocks public/tokens
+          git commit -m "chore(stocks): daily sync of listed stocks and pool depth"
+          git push --force origin "$BRANCH"
+          if ! gh pr view "$BRANCH" --json state -q .state 2>/dev/null | grep -q OPEN; then
+            gh pr create --base main --head "$BRANCH" \
+              --title "chore(stocks): daily sync of listed stocks and pool depth" \
+              --body "Automatic run of \`npm run stocks:sync\`: new Coinbase stocks and their logos, which stocks are live, and the tradable ones sorted by pool depth. Merges itself when the required checks pass."
+          fi
+          gh workflow run ci.yml --ref "$BRANCH"
+          gh pr merge "$BRANCH" --auto --squash
