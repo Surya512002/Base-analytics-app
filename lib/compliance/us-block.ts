@@ -5,9 +5,10 @@
  * Let through, because blocking them would only break things:
  * - the pages that explain the block, the legal pages and the Documents it links to;
  * - the health check, and the link-preview and search images and files;
- * - calls whose Bearer token is one of our own server secrets (the keeper, cron jobs, admin and MCP keys, and the
- *   live-site check, which runs from GitHub machines in the US).
+ * - calls whose Bearer token is one of our own server secrets (the keeper, cron jobs, admin and MCP keys).
  *   Most routes never look at the token, so a made-up one must not open them;
+ * - the hourly live-site check (GitHub machines are in the US), with its own key, and only to read a quote, a
+ *   price or the status: it can never reach a route that builds a trade or a gift;
  * - the link-preview and search crawlers by name, which only ever read pages. This can be faked, but a fake
  *   crawler gets read-only pages: every transaction is still checked by the app's own region rules.
  */
@@ -21,11 +22,22 @@ const CRAWLERS = /googlebot|google-inspectiontool|bingbot|twitterbot|facebookext
 // shortcut: Farcaster clients are not listed. Their in-app browser shows the whole app, so a US visitor inside
 // Farcaster must be blocked like any other; the cost is that a US-hosted cast-embed fetcher sees the block page.
 
+const bearer = (authorization: string | null | undefined) => /^Bearer\s+(\S+)\s*$/i.exec(authorization ?? "")?.[1];
+
 function isOwnService(authorization: string | null | undefined): boolean {
-  const token = /^Bearer\s+(\S+)\s*$/i.exec(authorization ?? "")?.[1];
+  const token = bearer(authorization);
   if (!token) return false;
-  return [process.env.CRON_SECRET, process.env.KEEPER_RULES_TOKEN, process.env.BASE_NOTIFICATIONS_ADMIN_SECRET, process.env.MCP_API_KEY, process.env.LIVE_CHECK_TOKEN]
+  return [process.env.CRON_SECRET, process.env.KEEPER_RULES_TOKEN, process.env.BASE_NOTIFICATIONS_ADMIN_SECRET, process.env.MCP_API_KEY]
     .some((secret) => secret?.trim() === token);
+}
+
+/** Read-only routes the live check calls. Stock quotes on them still meet the separate stock region rule. */
+const LIVE_CHECK_ROUTES = /^\/api\/launchpad\/(quote|status|token\/0x[0-9a-fA-F]{40})$/;
+
+function isLiveCheck(pathname: string, method: string, authorization: string | null | undefined): boolean {
+  const token = bearer(authorization);
+  const key = process.env.LIVE_CHECK_TOKEN?.trim();
+  return Boolean(token && key && token === key && method === "GET" && LIVE_CHECK_ROUTES.test(pathname));
 }
 
 export function blockForUnitedStates(a: {
@@ -33,6 +45,7 @@ export function blockForUnitedStates(a: {
   pathname: string;
   authorization?: string | null;
   userAgent?: string | null;
+  method?: string;
 }): UsBlock {
   if (!US_COUNTRIES.includes(a.country ?? "")) return null;
   if (process.env.COMPLIANCE_BLOCK_US === "false") return null;
@@ -42,6 +55,7 @@ export function blockForUnitedStates(a: {
   if (api) {
     if (pathname === "/api/health") return null;
     if (isOwnService(a.authorization)) return null;
+    if (isLiveCheck(pathname, a.method ?? "GET", a.authorization)) return null;
     return "api";
   }
   if (CRAWLERS.test(a.userAgent ?? "")) return null;

@@ -29,7 +29,7 @@ describe("blocking the United States", () => {
   });
 
   it("lets our own services through only with one of our server secrets", () => {
-    for (const name of ["CRON_SECRET", "KEEPER_RULES_TOKEN", "BASE_NOTIFICATIONS_ADMIN_SECRET", "MCP_API_KEY", "LIVE_CHECK_TOKEN"]) {
+    for (const name of ["CRON_SECRET", "KEEPER_RULES_TOKEN", "BASE_NOTIFICATIONS_ADMIN_SECRET", "MCP_API_KEY"]) {
       vi.stubEnv(name, `secret-${name}`);
       expect(block({ ...us, pathname: "/api/plans/rules", authorization: `Bearer secret-${name}` }), name).toBeNull();
     }
@@ -40,10 +40,18 @@ describe("blocking the United States", () => {
     }
   });
 
-  it("lets the live-check key open APIs only, never pages", () => {
+  it("lets the live-check key read a quote, a price or the status, and nothing else", () => {
     vi.stubEnv("LIVE_CHECK_TOKEN", "live-key");
-    expect(block({ ...us, pathname: "/api/launchpad/quote", authorization: "Bearer live-key" })).toBeNull();
-    expect(block({ ...us, pathname: "/swap", authorization: "Bearer live-key" })).toBe("page");
+    const auth = "Bearer live-key";
+    for (const pathname of ["/api/launchpad/quote", "/api/launchpad/status", "/api/launchpad/token/0xb20000000000000000000078ee7ce2fE4908108C"]) {
+      expect(block({ ...us, pathname, authorization: auth, method: "GET" }), pathname).toBeNull();
+      expect(block({ ...us, pathname, authorization: auth, method: "POST" }), `POST ${pathname}`).toBe("api");
+    }
+    for (const pathname of ["/api/plans/rules", "/api/voucher/prepare-create", "/api/stocks", "/api/mcp", "/api/launchpad/token/0xabc/extra", "/api/launchpad/quote/x"]) {
+      expect(block({ ...us, pathname, authorization: auth, method: "GET" }), pathname).toBe("api");
+    }
+    expect(block({ ...us, pathname: "/swap", authorization: auth, method: "GET" })).toBe("page");
+    expect(block({ ...us, pathname: "/api/launchpad/quote", authorization: "Bearer other", method: "GET" })).toBe("api");
   });
 
   it("lets no Bearer token through when no secret is configured", () => {
