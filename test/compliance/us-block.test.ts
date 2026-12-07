@@ -29,7 +29,7 @@ describe("blocking the United States", () => {
   });
 
   it("lets our own services through only with one of our server secrets", () => {
-    for (const name of ["CRON_SECRET", "KEEPER_RULES_TOKEN", "BASE_NOTIFICATIONS_ADMIN_SECRET", "MCP_API_KEY"]) {
+    for (const name of ["CRON_SECRET", "KEEPER_RULES_TOKEN", "BASE_NOTIFICATIONS_ADMIN_SECRET", "MCP_API_KEY", "LIVE_CHECK_TOKEN"]) {
       vi.stubEnv(name, `secret-${name}`);
       expect(block({ ...us, pathname: "/api/plans/rules", authorization: `Bearer secret-${name}` }), name).toBeNull();
     }
@@ -40,8 +40,14 @@ describe("blocking the United States", () => {
     }
   });
 
+  it("lets the live-check key open APIs only, never pages", () => {
+    vi.stubEnv("LIVE_CHECK_TOKEN", "live-key");
+    expect(block({ ...us, pathname: "/api/launchpad/quote", authorization: "Bearer live-key" })).toBeNull();
+    expect(block({ ...us, pathname: "/swap", authorization: "Bearer live-key" })).toBe("page");
+  });
+
   it("lets no Bearer token through when no secret is configured", () => {
-    for (const name of ["CRON_SECRET", "KEEPER_RULES_TOKEN", "BASE_NOTIFICATIONS_ADMIN_SECRET", "MCP_API_KEY"]) vi.stubEnv(name, "");
+    for (const name of ["CRON_SECRET", "KEEPER_RULES_TOKEN", "BASE_NOTIFICATIONS_ADMIN_SECRET", "MCP_API_KEY", "LIVE_CHECK_TOKEN"]) vi.stubEnv(name, "");
     expect(block({ ...us, pathname: "/api/mcp", authorization: "Bearer x" })).toBe("api");
   });
 

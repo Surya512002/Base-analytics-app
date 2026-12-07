@@ -5,7 +5,8 @@
  * Let through, because blocking them would only break things:
  * - the pages that explain the block, the legal pages and the Documents it links to;
  * - the health check, and the link-preview and search images and files;
- * - calls whose Bearer token is one of our own server secrets (the keeper, cron jobs, admin and MCP keys).
+ * - calls whose Bearer token is one of our own server secrets (the keeper, cron jobs, admin and MCP keys, and the
+ *   live-site check, which runs from GitHub machines in the US).
  *   Most routes never look at the token, so a made-up one must not open them;
  * - the link-preview and search crawlers by name, which only ever read pages. This can be faked, but a fake
  *   crawler gets read-only pages: every transaction is still checked by the app's own region rules.
@@ -23,7 +24,7 @@ const CRAWLERS = /googlebot|google-inspectiontool|bingbot|twitterbot|facebookext
 function isOwnService(authorization: string | null | undefined): boolean {
   const token = /^Bearer\s+(\S+)\s*$/i.exec(authorization ?? "")?.[1];
   if (!token) return false;
-  return [process.env.CRON_SECRET, process.env.KEEPER_RULES_TOKEN, process.env.BASE_NOTIFICATIONS_ADMIN_SECRET, process.env.MCP_API_KEY]
+  return [process.env.CRON_SECRET, process.env.KEEPER_RULES_TOKEN, process.env.BASE_NOTIFICATIONS_ADMIN_SECRET, process.env.MCP_API_KEY, process.env.LIVE_CHECK_TOKEN]
     .some((secret) => secret?.trim() === token);
 }
 
