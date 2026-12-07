@@ -5,15 +5,16 @@ import {
 } from "@/lib/markets/price-impact-service";
 
 describe("Price Impact Safety Engine (computeTradeSafety)", () => {
-  it("handles null and NaN impact values gracefully without throwing", () => {
+  it("treats null and NaN impact as unknown and warns", () => {
+    // Unknown impact warns: it must never look as safe as a measured small impact.
     const nullResult = computeTradeSafety(null);
-    expect(nullResult.tier).toBe("safe");
-    expect(nullResult.action).toBe("allow");
-    expect(nullResult.badgeLabel).toBe("Impact Unknown");
+    expect(nullResult.tier).toBe("moderate");
+    expect(nullResult.action).toBe("warn");
+    expect(nullResult.badgeLabel).toBe("Impact unknown");
 
     const nanResult = computeTradeSafety(NaN);
-    expect(nanResult.tier).toBe("safe");
-    expect(nanResult.action).toBe("allow");
+    expect(nanResult.tier).toBe("moderate");
+    expect(nanResult.action).toBe("warn");
   });
 
   it("classifies sub-1% price impact as safe tier with allow action", () => {
