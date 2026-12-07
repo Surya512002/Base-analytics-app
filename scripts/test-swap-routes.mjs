@@ -253,6 +253,12 @@ async function runCase(testCase, usd) {
     try {
       const data = await quoteOnce(testCase);
       if (!data.hasLiquidity) {
+        // From a US machine (the hourly live check) stock quotes must be refused: that is the region rule working.
+        // The quote maths for stocks is tested on every PR against a local build, where no region applies.
+        if (testCase.value && process.env.LIVE_CHECK_TOKEN && /not available in your region/i.test(data.error ?? "")) {
+          console.log("✓", testCase.name, "| refused for this region, as it should be");
+          return "pass";
+        }
         if (data.aggregatorConfigured === false && testCase.params.includeAggregator) {
           console.log("–", testCase.name, "| skipped: needs ZEROX_API_KEY on the server");
           return "skip";
