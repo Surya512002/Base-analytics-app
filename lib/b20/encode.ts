@@ -278,18 +278,6 @@ export function encodeCreateB20Calldata(params: LaunchB20Params): Hex {
   });
 }
 
-export function encodeMintCalldata(
-  token: `0x${string}`,
-  to: `0x${string}`,
-  amount: bigint
-): Hex {
-  return encodeFunctionData({
-    abi: B20_TOKEN_ABI,
-    functionName: "mint",
-    args: [to, amount],
-  });
-}
-
 export function encodeErc20TransferCalldata(
   to: `0x${string}`,
   amount: bigint

@@ -43,11 +43,6 @@ export function recordInAppTransaction(
   return next;
 }
 
-export function getTodayInAppTxCount(address: string): number {
-  if (!address) return 0;
-  return readTodayTxCounter(address);
-}
-
 /** Record one confirmed wallet action: increment today's tx tally. */
 export function recordConfirmedInAppAction(
   address: string,
@@ -57,37 +52,4 @@ export function recordConfirmedInAppAction(
   const txsToday = recordInAppTransaction(address, { notify: false });
   notifyPointsUpdated(address);
   return { credited: 0, hitCap: false, txsToday };
-}
-
-export function recordCheckInPointsOnce(
-  _address: string
-): { credited: number; hitCap: boolean } {
-  return { credited: 0, hitCap: false };
-}
-
-export function tryAwardCheckInWeeklyBonus(
-  _address: string,
-  _streak: number
-): number {
-  return 0;
-}
-
-export function tryAwardSevenDayAllTasksBonus(
-  _address: string,
-  _streak: number,
-  _doneQuests: number
-): number {
-  return 0;
-}
-
-export function syncActivityPointsFromSession(
-  _address: string,
-  _txKeys: Record<string, number>,
-  _streak: number,
-  _checkedToday: boolean,
-  _x402PayCount = 0,
-  _voucherBatchCount = 0,
-  _didChallenge = false
-): boolean {
-  return false;
 }

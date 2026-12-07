@@ -4171,8 +4171,6 @@ export const VERIFIED_BASE_STOCKS = [
   "RBLXc",
 ] as const;
 
-export const VERIFIED_BASE_STOCKS_8 = VERIFIED_BASE_STOCKS;
-
 /**
  * Get all active verified tokenized stocks on Base mainnet.
  */
@@ -4269,33 +4267,4 @@ export function isNewStock(addedAt: string, nowMs = Date.now()): boolean {
   } catch {
     return false;
   }
-}
-
-/**
- * Search tokenized stocks by query (ticker, symbol, name, or address).
- */
-export function searchTokenizedStocks(
-  query: string,
-  options: {
-    category?: StockCategory | "All";
-    limit?: number;
-    activeOnly?: boolean;
-  } = {}
-): TokenizedStockEntry[] {
-  const { category = "All", limit = 100, activeOnly = true } = options;
-  const source = activeOnly ? getActiveTokenizedStocks() : TOKENIZED_STOCKS_REGISTRY;
-  const filtered = category === "All" ? source : source.filter((s) => s.category === category);
-
-  const clean = query.trim().toLowerCase();
-  if (!clean) return filtered.slice(0, limit);
-
-  return filtered
-    .filter(
-      (s) =>
-        s.symbol.toLowerCase().includes(clean) ||
-        s.name.toLowerCase().includes(clean) ||
-        s.underlyingTicker.toLowerCase().includes(clean) ||
-        s.address.toLowerCase() === clean
-    )
-    .slice(0, limit);
 }

@@ -31,36 +31,6 @@ export function tokenSafetyLabel(level: TokenSafetyLevel): string {
   }
 }
 
-/** Top B20 by 24h volume for spotlight; falls back to top liquidity when volume is thin. */
-export function pickB20Spotlight(
-  tokens: LaunchedToken[],
-  markets: Record<string, TokenMarketSummary>
-): { token: LaunchedToken; market?: TokenMarketSummary } | null {
-  const b20 = tokens.filter(isB20ExploreToken);
-  const withVolume = sortByMarketVolume(
-    b20.filter((t) => {
-      const m = markets[t.address.toLowerCase()];
-      return m?.hasPool && (m.volume24h ?? 0) > 0;
-    }),
-    markets
-  );
-  if (withVolume[0]) {
-    const token = withVolume[0];
-    return { token, market: markets[token.address.toLowerCase()] };
-  }
-
-  const withLiq = [...b20]
-    .filter((t) => (markets[t.address.toLowerCase()]?.liquidityUsd ?? 0) > 0)
-    .sort(
-      (a, b) =>
-        (markets[b.address.toLowerCase()]?.liquidityUsd ?? 0) -
-        (markets[a.address.toLowerCase()]?.liquidityUsd ?? 0)
-    );
-  const fallback = withLiq[0];
-  if (!fallback) return null;
-  return { token: fallback, market: markets[fallback.address.toLowerCase()] };
-}
-
 /** Tokens with most swap/launch activity in the last hour. */
 export function buildHotTokens(
   activities: GlobalActivityItem[],
@@ -191,14 +161,4 @@ export function buildBaseTopMovers(
   }
 
   return out.slice(0, limit);
-}
-
-export function countRecentLaunches(activities: GlobalActivityItem[], days = 7): number {
-  const cutoff = Date.now() - days * 24 * 60 * 60 * 1000;
-  return activities.filter((a) => a.type === "launch" && a.timestamp >= cutoff).length;
-}
-
-export function countRecentSwaps(activities: GlobalActivityItem[], hours = 24): number {
-  const cutoff = Date.now() - hours * 60 * 60 * 1000;
-  return activities.filter((a) => a.type === "swap" && a.timestamp >= cutoff).length;
 }

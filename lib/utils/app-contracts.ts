@@ -101,17 +101,3 @@ export function buildAppActionHitsByHash(
 
   return hits;
 }
-
-/** True for gasless / paymaster / ERC-4337 activity. */
-export function isPaymasterActivity(tx: AlchemyTransfer, wallet: string): boolean {
-  const w = wallet.toLowerCase();
-  const to = (tx.to || "").toLowerCase();
-  return (
-    tx.category === "useroperation" ||
-    tx.metadata?.isSponsored === true ||
-    tx.metadata?.isUserOperation === true ||
-    (tx.category === "internal" &&
-      to === w &&
-      (tx.from || "").toLowerCase() !== w)
-  );
-}

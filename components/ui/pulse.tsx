@@ -30,11 +30,6 @@ export function PulseSurface({
   );
 }
 
-/** Stand-alone dot grid overlay; place inside a `relative` parent. */
-export function DotGrid({ className = "" }: { className?: string }) {
-  return <span aria-hidden className={`pulse-dots absolute inset-0 ${className}`} />;
-}
-
 export function StatusDot({ className = "" }: { className?: string }) {
   return <span aria-hidden className={`pulse-status-dot ${className}`} />;
 }

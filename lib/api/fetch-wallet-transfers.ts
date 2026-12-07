@@ -230,14 +230,6 @@ function buildResult(
   };
 }
 
-export function mergeWalletTransferSets(
-  base: AlchemyTransfer[],
-  supplemental: AlchemyTransfer[]
-): AlchemyTransfer[] {
-  if (!supplemental.length) return base;
-  return mergeTransfers([base, supplemental]);
-}
-
 const EMPTY_V2_STATES: Record<string, V2StreamState> = {
   "token-transfers": { complete: false, cursor: null },
   "internal-transactions": { complete: false, cursor: null },

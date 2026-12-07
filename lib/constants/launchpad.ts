@@ -28,8 +28,6 @@ export const LAUNCHPAD_TRADING_FEE_BPS = 10;
 
 export const LAUNCHPAD_PLATFORM_FEE_BPS = parseFeeBps();
 
-export const LAUNCHPAD_PLATFORM_FEE_PCT = LAUNCHPAD_PLATFORM_FEE_BPS / 100;
-
 export function getPlatformFeeBps(isLaunched: boolean): number {
   return isLaunched ? LAUNCHPAD_LAUNCHED_FEE_BPS : LAUNCHPAD_TRADING_FEE_BPS;
 }

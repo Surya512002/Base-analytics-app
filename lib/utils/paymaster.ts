@@ -1,5 +1,5 @@
 import { PAYMASTER_URL } from "@/lib/constants/env";
-import { getBuilderDataSuffix, isB20PrecompileAddress } from "@/lib/utils/tx";
+import { getBuilderDataSuffix } from "@/lib/utils/tx";
 import type { ConnectionType } from "@/lib/types/wallet";
 
 const BUILDER_DATA_SUFFIX_CAP = {
@@ -21,12 +21,6 @@ export function getSendCallsCapabilities(
     caps.paymasterService = { url: PAYMASTER_URL };
   }
   return caps;
-}
-
-export function batchUsesB20Precompile(
-  calls: { to: string }[]
-): boolean {
-  return calls.some((c) => isB20PrecompileAddress(c.to));
 }
 
 /** Wallet capabilities for OnchainKit Transaction (paymaster when configured). */
@@ -71,5 +65,3 @@ export function supportsPaymaster(
     Boolean(PAYMASTER_URL)
   );
 }
-
-export const getTxCapabilities = getCapabilities;

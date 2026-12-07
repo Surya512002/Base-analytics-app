@@ -119,11 +119,6 @@ export function trustedTokenLogo(address: string): string | null {
   return KNOWN_LOGO[key] ?? null;
 }
 
-export function tokenLogoFallbackUrl(address: string): string {
-  const key = address.trim().toLowerCase();
-  return `/tokens/${key}.png`;
-}
-
 export function enrichSwapCounter<T extends TokenLike>(counter: T): T {
   if (counter.kind === "eth") return counter;
   if (counter.imageUrl) return counter;

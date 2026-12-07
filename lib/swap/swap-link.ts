@@ -37,15 +37,6 @@ export function normalizeTokenAddress(raw?: string | null): string | null {
 }
 
 /**
- * Checks whether an address is the native ETH sentinel.
- */
-export function isNativeEthAddress(addr?: string | null): boolean {
-  if (!addr) return false;
-  const trimmed = addr.trim().toLowerCase();
-  return trimmed === "eth" || trimmed === NATIVE_ETH_ADDRESS.toLowerCase();
-}
-
-/**
  * Shared helper to construct compliant `/swap?buy=<tokenAddress>&sell=<tokenAddress>&amount=<optional>` links.
  * Rejects symbols, normalizes addresses to lowercase hex (or 'eth' sentinel), and omits empty params.
  */

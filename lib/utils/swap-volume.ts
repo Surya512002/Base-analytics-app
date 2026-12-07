@@ -701,11 +701,6 @@ export function formatDexVolumeUsd(usd: number): string {
 /** 30-day activity bar: $1k swap volume = full bar */
 export const DEX_VOL_30D_BAR_MAX_USD = 1_000;
 
-export function dexVolumeBarPct(usd: number): number {
-  if (usd <= 0) return 0;
-  return Math.min(100, Math.round((usd / DEX_VOL_30D_BAR_MAX_USD) * 100));
-}
-
 function hashTimestamp(transfers: AlchemyTransfer[]): number {
   for (const tx of transfers) {
     if (tx.metadata?.blockTimestamp) {
@@ -874,13 +869,4 @@ export async function computeSwapVolume(
 
   const flow = computeEthFlowVolumes(allTxs, addr);
   return reconcileSwapMetrics(detected, flow, safeEthUsd);
-}
-
-/** @deprecated Use computeSwapVolume */
-export async function computeDexMetrics(
-  allTxs: AlchemyTransfer[],
-  walletAddress: string,
-  ethUsd: number
-): Promise<SwapVolumeMetrics> {
-  return computeSwapVolume(allTxs, walletAddress, ethUsd);
 }

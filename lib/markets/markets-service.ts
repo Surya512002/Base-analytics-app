@@ -144,19 +144,3 @@ export async function fetchStockMarkets(forceRefresh = false): Promise<StockMark
     return [];
   }
 }
-
-/**
- * Fetch a single stock detail by symbol or address
- */
-export async function fetchStockDetail(tickerOrAddress: string): Promise<StockMarketItem | null> {
-  const all = await fetchStockMarkets();
-  const clean = tickerOrAddress.trim().toLowerCase();
-  return (
-    all.find(
-      (s) =>
-        s.symbol.toLowerCase() === clean ||
-        s.underlyingTicker.toLowerCase() === clean ||
-        s.address.toLowerCase() === clean
-    ) ?? null
-  );
-}

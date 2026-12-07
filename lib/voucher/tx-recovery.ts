@@ -85,24 +85,6 @@ export async function batchCreatedInTx(
   }
 }
 
-/** True when the wallet signed a user op in the funding tx (Base App bundles). */
-export async function walletParticipatedInBatchTx(
-  publicClient: VoucherChainReader,
-  txHash: Hash,
-  wallet: string
-): Promise<boolean> {
-  const normalized = wallet.toLowerCase();
-  const senders = await userOpSendersInTx(publicClient, txHash);
-  if (senders.some((s) => s === normalized)) return true;
-
-  try {
-    const tx = await publicClient.getTransaction({ hash: txHash });
-    return tx.from.toLowerCase() === normalized;
-  } catch {
-    return false;
-  }
-}
-
 export async function recoverBatchFromTx(
   publicClient: VoucherChainReader,
   txHash: Hash,
