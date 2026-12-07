@@ -1,14 +1,14 @@
 name: Live site check
 
 # CI tests a fresh build; some bugs only appear on the running site (stale cached prices, settings that
-# exist only on Vercel). This runs the same swap and price checks against production every 30 minutes.
+# exist only on Vercel). This runs the same swap and price checks against production every hour.
 # A failed run makes GitHub email the repository owner.
 #
 # GitHub's machines are in the US, which the app blocks. Pages are expected to answer 451 there (that also
 # shows the block works); API calls carry LIVE_CHECK_TOKEN, which lib/compliance/us-block.ts lets through.
 on:
   schedule:
-    - cron: "7,37 * * * *"
+    - cron: "7 * * * *" # hourly: about 15K requests a month on Vercel
   workflow_dispatch:
 
 permissions:
