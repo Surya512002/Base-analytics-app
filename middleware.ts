@@ -38,6 +38,7 @@ export function middleware(request: NextRequest) {
     pathname: request.nextUrl.pathname,
     authorization: request.headers.get("authorization"),
     userAgent: request.headers.get("user-agent"),
+    method: request.method,
   });
   if (usBlock === "api") {
     return NextResponse.json({ error: "Not available in the United States." }, { status: 451 });
