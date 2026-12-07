@@ -202,9 +202,9 @@ export default function StockDetailComparisonModal({
 
   // Max Borrow capacity: Stock holdings × NAV × Max LTV
   const maxBorrowCapacityUsd = useMemo(() => {
-    if (!selectedOption || selectedOption.maxLtv === null) return 0;
-    const stockValUsd = stockBalance * (stock.nav || 1);
-    const ltvRatio = (selectedOption.maxLtv || 75) / 100;
+    if (!selectedOption || !selectedOption.maxLtv || !stock.nav) return 0;
+    const stockValUsd = stockBalance * stock.nav;
+    const ltvRatio = selectedOption.maxLtv / 100;
     const capacity = stockValUsd * ltvRatio;
     return Math.min(capacity, selectedOption.availableLiquidityUsd);
   }, [selectedOption, stockBalance, stock.nav]);

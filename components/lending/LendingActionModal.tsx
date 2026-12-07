@@ -44,7 +44,6 @@ import {
   buildAttributedMorphoWithdrawCollateralCall,
   buildAttributedMorphoWithdrawCall,
 } from "@/lib/lending/builder-attribution";
-import { MORPHO_ADAPTIVE_CURVE_IRM } from "@/lib/lending/constants";
 
 export default function LendingActionModal({
   market,
@@ -248,6 +247,13 @@ export default function LendingActionModal({
       return;
     }
 
+    // A guessed oracle or LTV would point at a different Morpho market, so never build one.
+    const morphoParams = market.morphoParams;
+    if (market.contractType === "morpho_blue" && !morphoParams) {
+      setErrorMessage("This market's details could not be read. Please open it on Morpho instead.");
+      return;
+    }
+
     setStatus("submitting");
     setErrorMessage(null);
 
@@ -285,15 +291,7 @@ export default function LendingActionModal({
       }
 
       // 2. Action specific call
-      if (market.contractType === "morpho_blue") {
-        const morphoParams = market.morphoParams ?? {
-          loanToken: market.asset.address,
-          collateralToken: market.collateralAsset?.address ?? market.asset.address,
-          oracle: (market.collateralAsset?.feed as `0x${string}` | undefined) ?? "0x04689a41629776563E6822F76f2e57D148d28513",
-          irm: MORPHO_ADAPTIVE_CURVE_IRM,
-          lltv: BigInt(market.ltv ?? 77) * (BigInt(10) ** BigInt(16)),
-        };
-
+      if (market.contractType === "morpho_blue" && morphoParams) {
         if (action === "borrow") {
           calls.push(buildAttributedMorphoBorrowCall(morphoParams, parsedAmount, user, user));
         } else if (action === "repay") {

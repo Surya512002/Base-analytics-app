@@ -19,7 +19,6 @@ import {
   X,
   Layers,
 } from "lucide-react";
-import { FEATURES } from "@/lib/constants/features";
 import type { NormalizedMarket } from "@/lib/lending/discovery/types";
 import type { GaugeRowData } from "./GaugesTable";
 import type { AssetMarketRow } from "@/lib/lending/asset-row";
@@ -244,9 +243,6 @@ export default function YieldFinder({
     setSearchQuery("");
   };
 
-  if (!FEATURES.YIELD_FINDER) {
-    return null;
-  }
 
   return (
     <div
