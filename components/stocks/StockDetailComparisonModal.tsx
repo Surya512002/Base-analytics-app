@@ -1006,7 +1006,7 @@ export default function StockDetailComparisonModal({
                   className="w-full btn-primary py-3 rounded-xl text-sm font-bold flex items-center justify-center gap-2 shadow-sm"
                 >
                   <Wallet size={16} />
-                  <span>Connect Wallet to Execute</span>
+                  <span>Connect wallet to continue</span>
                 </button>
               ) : (
                 <button
@@ -1047,7 +1047,7 @@ export default function StockDetailComparisonModal({
                         </>
                       ) : selectedOption.protocol === "beefy" ? (
                         <>
-                          <span>Open Beefy Vault (Zap &amp; Stake)</span>
+                          <span>Open on Beefy</span>
                           <ExternalLink size={14} />
                         </>
                       ) : (

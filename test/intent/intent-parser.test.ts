@@ -61,6 +61,16 @@ describe("parseIntent", () => {
     expect(res?.href).toBe("/profile");
   });
 
+  it("sends a stock ticker to the stock's page, not to Swap with a bare symbol", () => {
+    const res = parseIntent("buy nvda");
+    expect(res?.href).toMatch(/^\/trade\?token=0x[0-9a-fA-F]{40}$/);
+    expect(res?.label).toContain("NVIDIA");
+  });
+
+  it("keeps crypto buys on Swap", () => {
+    expect(parseIntent("buy degen")?.href).toContain("/swap?buy=0x4ed4");
+  });
+
   it("returns null for non-intent generic query", () => {
     const res = parseIntent("unknown token XYZ");
     expect(res).toBeNull();

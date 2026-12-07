@@ -38,6 +38,7 @@ async function loadGroup(missing: string[]): Promise<void> {
     const prices = byLower.get(a)?.prices;
     const value = prices?.length ? returnsFromCandles(prices.map((p) => ({ t: p.timestamp, c: p.price }))) : null;
     // A miss is retried after a minute, a hit is kept for an hour.
+    if (cache.size > 2000) cache.clear(); // keys come from requests; cap memory
     cache.set(a, { at: value ? now : now - TTL_MS + RETRY_MS, value });
   }
 }

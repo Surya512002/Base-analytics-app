@@ -614,7 +614,7 @@ export default function LendingActionModal({
             {market.utilization && (
               <div className="pt-2 border-t border-[var(--border-subtle)] space-y-1">
                 <div className="flex justify-between text-[11px] text-[var(--ink-muted)]">
-                  <span>Market Utilization</span>
+                  <span>Share already borrowed</span>
                   <span className="font-semibold text-[var(--ink)]">{market.utilization.toFixed(1)}%</span>
                 </div>
                 <div className="w-full bg-[var(--surface-2)] h-1.5 rounded-full overflow-hidden border border-[var(--border-subtle)]">

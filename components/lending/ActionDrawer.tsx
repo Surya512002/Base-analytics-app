@@ -878,7 +878,7 @@ function ActionDrawerContent({
             {/* Live Transaction Preview */}
             <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-2)] p-4 space-y-2.5 text-xs">
               <span className="text-[11px] font-black uppercase tracking-wider text-[var(--ink-muted)] block">
-                Transaction Preview
+                What happens
               </span>
 
               {activeTab === "supply" && (
@@ -1011,7 +1011,7 @@ function ActionDrawerContent({
           <div className="p-3.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-2)] text-xs space-y-2">
             <div className="flex items-center gap-1.5 font-bold text-[var(--ink)]">
               <Info size={14} className="text-[var(--brand-text)] shrink-0" />
-              <span>Leverage & Liquidation Disclosures</span>
+              <span>Risks of borrowing</span>
             </div>
             <ul className="text-[11px] space-y-1 text-[var(--ink-muted)] list-disc pl-4">
               <li>Collateral can be liquidated if the loan-to-value ratio exceeds the maximum liquidation threshold.</li>

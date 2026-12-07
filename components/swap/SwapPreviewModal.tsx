@@ -117,7 +117,7 @@ export default function SwapPreviewModal({
           <div className="flex items-center justify-between">
             <span className="flex items-center gap-1.5">
               <Percent size={13} className="text-[var(--brand-text)]" />
-              <span>Slippage Tolerance</span>
+              <span>Max price move (slippage)</span>
             </span>
             <span className="font-mono font-bold text-[var(--ink)]">{slippagePct}%</span>
           </div>

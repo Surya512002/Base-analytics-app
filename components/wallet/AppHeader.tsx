@@ -2,7 +2,6 @@
 
 import { useState, useRef, useEffect } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import ActivePlace from "@/components/shell/ActivePlace";
 import { PLACE_HREF, TOP_NAV } from "@/lib/nav/directory";
 import {
@@ -20,6 +19,7 @@ import {
 import AppLogo from "@/components/ui/AppLogo";
 import ThemeToggle from "@/components/ui/ThemeToggle";
 import LanguageSelector from "@/components/ui/LanguageSelector";
+import CommandPalette from "@/components/shell/CommandPalette";
 import { useI18n } from "@/lib/i18n/context";
 import type { AppTab } from "@/hooks/useWalletApp";
 
@@ -48,10 +48,22 @@ export default function AppHeader({
   siweSigningIn,
   onSiweSignIn,
 }: AppHeaderProps) {
-  const router = useRouter();
   const profileHref = walletAddress ? `/creator/${walletAddress}` : "/profile";
 
   const { t } = useI18n();
+
+  // Pages outside the app shell get their own search window, so search works everywhere.
+  const [searchOpen, setSearchOpen] = useState(false);
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k" && !document.querySelector("[data-command-palette-host]")) {
+        e.preventDefault();
+        setSearchOpen((v) => !v);
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
 
   // Account Menu dropdown state
   const [accountMenuOpen, setAccountMenuOpen] = useState(false);
@@ -121,11 +133,11 @@ export default function AppHeader({
               type="button"
               aria-label="Search tokens and pages"
               onClick={() => {
-                // Pages inside the app shell have the search window; the rest go to the token search.
+                // The app shell has its own search window; other pages open the header's.
                 if (document.querySelector("[data-command-palette-host]")) {
                   window.dispatchEvent(new Event("open-command-palette"));
                 } else {
-                  router.push("/explore");
+                  setSearchOpen(true);
                 }
               }}
               className="flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-xl border border-[var(--edge)] text-[var(--ink)] transition hover:bg-[var(--surface-2)]"
@@ -294,6 +306,8 @@ export default function AppHeader({
           </div>
         </div>
       )}
+      {/* Search phrases carry their own links, so no tab switching is needed here. */}
+      <CommandPalette open={searchOpen} onClose={() => setSearchOpen(false)} onTabChange={() => {}} tokens={[]} />
     </header>
   );
 }

@@ -144,6 +144,7 @@ export async function loadOrEmptyHistory(
       ...richest,
       dayTxKeys: richest.dayTxKeys ?? [],
     };
+    if (memHistory.size > 2000) memHistory.clear(); // keys come from requests; cap memory
     memHistory.set(k, merged);
     return merged;
   }
@@ -180,6 +181,7 @@ export async function saveWalletHistory(
       ]),
     ],
   };
+  if (memHistory.size > 2000) memHistory.clear(); // keys come from requests; cap memory
   memHistory.set(k, next);
   void saveFileHistory(address, next);
   const ttl = state.historyComplete ? TTL_COMPLETE_SECONDS : TTL_SECONDS;

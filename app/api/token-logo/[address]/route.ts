@@ -161,8 +161,9 @@ export async function GET(
   const publicTokensDir = resolve(process.cwd(), "public/tokens");
 
   // 1. Check self-hosted /public/tokens/<lowerAddress>.png
+  // Only a real address becomes a file name, so "../" in the URL can never leave public/tokens.
   const localFile = resolve(publicTokensDir, `${lowerAddress}.png`);
-  if (existsSync(localFile)) {
+  if (isAddress(lowerAddress) && existsSync(localFile)) {
     try {
       const fileData = readFileSync(localFile);
       return new NextResponse(fileData, {
@@ -338,6 +339,7 @@ export async function GET(
   }
 
   // 6. Negative Result: Cache for 2m & Return Deterministic Placeholder SVG
+  if (negativeCache.size > 5000) negativeCache.clear(); // keys come from the URL, so never let it grow without bound
   negativeCache.set(lowerAddress, Date.now());
   const fallbackSvg = generateTokenPlaceholderSvg(address, cleanSymbol, 128);
   return new NextResponse(fallbackSvg, {
