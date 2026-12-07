@@ -330,7 +330,7 @@ const API_ENDPOINTS: ApiEndpoint[] = [
           unredeemedCount: 6,
           amountPerCard: "10000000",
           amountPerCardFormatted: "$10.00 USDC",
-          message: "Gift for hackathon winners",
+          message: "Thank-you gift for our community",
         },
       },
       null,

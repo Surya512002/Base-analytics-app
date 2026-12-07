@@ -30,7 +30,6 @@ export interface PositionsPanelProps {
     marketId: string,
     action: "supply" | "withdraw" | "borrow" | "repay" | "stake" | "unstake"
   ) => void;
-  isMockData?: boolean;
 }
 
 export default function PositionsPanel({
@@ -46,7 +45,6 @@ export default function PositionsPanel({
   lastUpdatedSecondsAgo = 0,
   onRequestConnect,
   onOpenAction,
-  isMockData = false,
 }: PositionsPanelProps) {
   // Aggregate real totals
   // Positions whose price can't be read (suppliedUsd null) are left out of USD totals.
@@ -214,11 +212,6 @@ export default function PositionsPanel({
                 <span className="px-2 py-0.5 rounded-full text-[11px] font-mono font-bold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
                   Safe · No Debt
                 </span>
-                {isMockData && (
-                  <span className="px-1.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/25">
-                    Demo
-                  </span>
-                )}
               </div>
               <p className="text-[11px] text-[var(--ink-muted)]">
                 No active loans, collateral, or gauge deposits on Base mainnet.
@@ -280,11 +273,6 @@ export default function PositionsPanel({
           <div>
             <div className="flex items-center gap-2">
               <h2 className="text-sm font-black text-[var(--ink)]">Your Positions &amp; Health</h2>
-              {isMockData && (
-                <span className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/25">
-                  Demo Data
-                </span>
-              )}
             </div>
             <p className="text-xs text-[var(--ink-muted)]">
               Verified on-chain collateral, debt, and gauge positions on Base mainnet
@@ -334,21 +322,6 @@ export default function PositionsPanel({
         </div>
       </div>
 
-      {/* Demo Data Warning Banner (When Dev Flag Is Active) */}
-      {isMockData && (
-        <div className="p-3 rounded-xl border border-amber-500/25 bg-amber-500/10 text-amber-900 dark:text-amber-200 text-xs flex items-center justify-between gap-2">
-          <div className="flex items-center gap-2">
-            <AlertTriangle size={15} className="text-amber-600 dark:text-amber-400 shrink-0" />
-            <span>
-              <strong>Demo Data Active:</strong> Simulated positions are visible because{" "}
-              <code className="px-1 py-0.5 rounded bg-black/10 dark:bg-white/10 font-mono">
-                NEXT_PUBLIC_USE_MOCK_POSITIONS=true
-              </code>
-              . In production, only verified on-chain positions appear.
-            </span>
-          </div>
-        </div>
-      )}
 
       {/* Partial Protocol Failure Banner */}
       {errorKeys.length > 0 && (
