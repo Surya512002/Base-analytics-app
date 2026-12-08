@@ -10,7 +10,12 @@ import { fetchMarketData } from "@/lib/api/launchpad-market-client";
 import { patchCreatorProfileCache } from "@/hooks/useCreatorProfile";
 import SiweSignInBanner from "@/components/wallet/SiweSignInBanner";
 import LaunchPromoBanner from "@/components/profile/LaunchPromoBanner";
-import ProfileHeader from "@/components/profile/ProfileHeader";
+import ProfileHeader, { profileCompletion } from "@/components/profile/ProfileHeader";
+import ProfileBox, { CELL, CELLS, PILL_MAIN } from "@/components/profile/ProfileBox";
+import Link from "next/link";
+import { ChevronDown, Rocket } from "lucide-react";
+import { formatUsd } from "@/lib/launchpad/format";
+import { STOCK_INVITE_SHARE_BPS } from "@/lib/referral/stock-invite";
 import CreatorStats from "@/components/profile/CreatorStats";
 import ProfileTabs from "@/components/profile/ProfileTabs";
 import DailyActionsPanel from "@/components/profile/DailyActionsPanel";
@@ -27,6 +32,8 @@ function estimateCreatorEthFromVolume(volumeUsd: number, ethUsd: number): number
   const creatorPct = FEE_SHARE_CREATOR_BPS / 10000;
   return ethUsd > 0 ? (volumeUsd * feePct * creatorPct) / ethUsd : 0;
 }
+
+const FEE_SHARE_INVITE_PCT = STOCK_INVITE_SHARE_BPS / 100;
 
 export default function CreatorProfilePanel({
   address,
@@ -159,34 +166,85 @@ export default function CreatorProfilePanel({
     );
   }
 
-  // The owner's page: a blue banner with who they are, their stocks total, invite earnings and the invite link,
-  // then their stocks as tiles across the page (each with Share). How invites pay, linked accounts and the
-  // daily actions share one row; launches come last.
+  // The owner's page, every part in a box laid out like the blue banner: who they are with their stocks total,
+  // invite earnings and invite link; their stocks; their token launches; and, folded at the bottom, the extras.
+  const completion = profileCompletion(profile);
+  const launchStats = [
+    { label: "Launches", value: String(stats.launches) },
+    { label: "Creator earnings", value: earningsDisplay || "0 ETH", note: earningsDisplay.startsWith("~") ? "Estimated from volume" : "Paid on every swap" },
+    { label: "24h volume", value: stats.totalVol > 0 ? formatUsd(stats.totalVol) : "$0.00" },
+    { label: "Total market cap", value: stats.totalMcap > 0 ? formatUsd(stats.totalMcap) : "$0.00" },
+  ];
   return (
     <div className="mx-auto max-w-6xl space-y-6 w-full min-w-0">
       {!siweAuthenticated && connectedAddress && onSiweSignIn && (
         <SiweSignInBanner walletAddress={connectedAddress} authenticated={false} signingIn={siweSigningIn} onSignIn={onSiweSignIn} />
       )}
       <OwnerTop wallet={creator} header={header} />
-      <div className="grid items-start gap-4 lg:grid-cols-3">
-        <InviteEarnCard walletAddress={creator} about />
-        <LinkedAccounts address={connectedAddress ?? null} connType={connType} title="Linked accounts" />
-        <details className="group rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface)]">
-          <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between px-4 text-sm font-bold text-[var(--ink)]">
-            Daily check-in, boost, GM and GN
-            <span aria-hidden className="text-[var(--ink-muted)] transition group-open:rotate-180">⌄</span>
-          </summary>
-          <div className="p-2 pt-0">
-            <DailyActionsPanel onRequestConnect={onConnect} />
+
+      <ProfileBox
+        title="Your token launches"
+        note={loading ? "Reading your launches…" : stats.launches === 0 ? "Launch a token and earn on every swap of it." : `${stats.launches} token${stats.launches === 1 ? "" : "s"} launched`}
+        actions={
+          <Link href="/explore?create=true" className={PILL_MAIN}>
+            <Rocket size={14} aria-hidden /> Launch a token
+          </Link>
+        }
+      >
+        <ul className={`${CELLS} grid-cols-2 lg:grid-cols-4`}>
+          {launchStats.map((s) => (
+            <li key={s.label} className={CELL}>
+              <span className="text-xs font-bold text-[var(--ink-muted)]">{s.label}</span>
+              <span className="truncate text-xl font-black tabular-nums text-[var(--ink)]">{loading ? "—" : s.value}</span>
+              {s.note && <span className="text-[11px] text-[var(--ink-dim)]">{s.note}</span>}
+            </li>
+          ))}
+        </ul>
+        {(loading || stats.launches > 0) && (
+          <div className="mt-5">
+            <ProfileTabs tokens={tokens} markets={markets} creatorRevenue={creatorRevenue} address={address} isOwner={isOwner} loading={loading} onOpenToken={onOpenToken} />
           </div>
-        </details>
-      </div>
-      <section aria-label="Your token launches" className="space-y-6 w-full min-w-0">
-        <h2 className="text-base font-black text-[var(--ink)]">Your token launches</h2>
-        <LaunchPromoBanner />
-        {launches}
-      </section>
+        )}
+      </ProfileBox>
+
+      <ProfileBox title="More" note="How invites pay you, daily check-in, linked accounts and your profile.">
+        <div className="divide-y divide-[var(--border-subtle)]">
+          <MoreRow title="How invites pay you" note={`${FEE_SHARE_INVITE_PCT}% of the fee on friends' stock trades`}>
+            <InviteEarnCard walletAddress={creator} about />
+          </MoreRow>
+          <MoreRow title="Daily check-in, boost, GM and GN">
+            <DailyActionsPanel onRequestConnect={onConnect} />
+          </MoreRow>
+          {connectedAddress && (
+            <MoreRow title="Linked accounts" note="X, Discord and Telegram">
+              <LinkedAccounts address={connectedAddress} connType={connType} title="Linked accounts" />
+            </MoreRow>
+          )}
+          <MoreRow title="Your profile" note={completion === 100 ? "Complete" : `${completion}% complete. Add a photo, name, bio and a social link.`}>
+            <div className="h-2 w-full overflow-hidden rounded-full bg-[var(--surface-2)]">
+              <div className="h-full rounded-full bg-[var(--brand)]" style={{ width: `${completion}%` }} />
+            </div>
+            <p className="mt-2 text-xs text-[var(--ink-muted)]">Use Edit profile in the blue box at the top. A full profile helps traders find and trust you.</p>
+          </MoreRow>
+        </div>
+      </ProfileBox>
     </div>
+  );
+}
+
+/** One folded row of the More box. */
+function MoreRow({ title, note, children }: { title: string; note?: string; children: React.ReactNode }) {
+  return (
+    <details className="group py-1">
+      <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 text-sm font-bold text-[var(--ink)]">
+        <span className="min-w-0">
+          {title}
+          {note && <span className="block text-xs font-normal text-[var(--ink-muted)]">{note}</span>}
+        </span>
+        <ChevronDown size={16} aria-hidden className="shrink-0 text-[var(--ink-muted)] transition group-open:rotate-180" />
+      </summary>
+      <div className="pb-4 pt-2">{children}</div>
+    </details>
   );
 }
 

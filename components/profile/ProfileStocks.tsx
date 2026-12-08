@@ -10,11 +10,12 @@ import ShareGain, { SharePortfolio } from "@/components/stocks/ShareGain";
 import FirstBuy from "@/components/stocks/FirstBuy";
 import { BASE_OFFICIAL_STOCKS } from "@/lib/stocks/base-verified";
 import { MY_STOCKS_HREF } from "@/lib/constants/destinations";
+import ProfileBox, { CELL, CELLS, PILL } from "./ProfileBox";
 
 const SYMBOLS = new Map(BASE_OFFICIAL_STOCKS.map((s) => [s.address.toLowerCase(), s.symbol]));
 export const usd = (n: number) => n.toLocaleString("en-US", { style: "currency", currency: "USD" });
 /** Tiles shown before "All holdings" takes over. */
-const MAX_TILES = 7;
+const MAX_TILES = 8;
 
 /** The stocks a wallet holds, biggest first, read once and shared by the banner and the tiles. */
 export function useProfileStocks(wallet: string) {
@@ -41,27 +42,33 @@ export function useProfileStocks(wallet: string) {
 export type ProfileStocksData = ReturnType<typeof useProfileStocks>;
 
 /**
- * The owner's stocks as a row of tiles across the page: what each is worth, what it made, and a Share
- * button on each, so sharing (and earning from invites) is one tap away. The last tile opens the full
- * Holdings page with the mix, rebalancing, borrowing and trade history.
+ * The owner's stocks in one box: each stock is a cell with what it is worth, what it made and a Share button,
+ * so sharing (and earning from invites) is one tap away. All holdings opens the mix, borrowing and history.
  */
 export default function ProfileStocks({ data }: { data: ProfileStocksData }) {
-  const { wallet, stocks, cost, loading, unread } = data;
+  const { wallet, stocks, cost, total, loading, unread } = data;
   if (!loading && !unread && stocks.length === 0) return <FirstBuy />;
-
-  const tile = "flex min-w-0 flex-col gap-1 rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface)] p-4";
+  const count = stocks.length;
+  const shown = Math.min(count, MAX_TILES);
+  const note = loading && count === 0 ? "Reading your wallet…" : unread ? "— Couldn't read your wallet just now." : `${count} stock${count === 1 ? "" : "s"} · ${usd(total)}`;
   return (
-    <section aria-label="Your stocks" className="space-y-3">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 className="text-base font-black text-[var(--ink)]">Your stocks</h2>
-        {stocks.length > 0 && <SharePortfolio wallet={wallet} cost={cost} holdings={stocks} />}
-      </div>
-      {unread && <p className="text-xs text-[var(--ink-muted)]">— Couldn&apos;t read your wallet just now.</p>}
-      <ul className="grid grid-cols-1 gap-3 min-[420px]:grid-cols-2 lg:grid-cols-4">
-        {loading && stocks.length === 0
-          ? [0, 1, 2].map((i) => <li key={i} aria-hidden className={`${tile} h-28 animate-pulse`} />)
+    <ProfileBox
+      title="Your stocks"
+      note={note}
+      actions={
+        <>
+          {count > 0 && <SharePortfolio wallet={wallet} cost={cost} holdings={stocks} />}
+          <Link href={MY_STOCKS_HREF} className={PILL}>
+            {count > MAX_TILES ? `All ${count} stocks` : "All holdings"} <ChevronRight size={14} aria-hidden />
+          </Link>
+        </>
+      }
+    >
+      <ul className={`${CELLS} grid-cols-2 lg:grid-cols-4`}>
+        {loading && count === 0
+          ? [0, 1, 2, 3].map((i) => <li key={i} aria-hidden className={`${CELL} h-24 animate-pulse`} />)
           : stocks.slice(0, MAX_TILES).map((h) => (
-              <li key={h.address} className={tile}>
+              <li key={h.address} className={CELL}>
                 <span className="flex items-baseline justify-between gap-2">
                   <span className="text-base font-black text-[var(--ink)]">{h.symbol}</span>
                   <span className="text-sm font-bold tabular-nums text-[var(--ink)]">{h.price ? usd(h.valueUsd) : "—"}</span>
@@ -72,18 +79,10 @@ export default function ProfileStocks({ data }: { data: ProfileStocksData }) {
                 </span>
               </li>
             ))}
-        <li>
-          <Link
-            href={MY_STOCKS_HREF}
-            className={`${tile} h-full justify-center border-dashed transition-colors hover:border-[var(--brand)]`}
-          >
-            <span className="flex items-center gap-1 text-sm font-black text-[var(--brand-text)]">
-              {stocks.length > MAX_TILES ? `All ${stocks.length} stocks` : "All holdings"} <ChevronRight size={14} aria-hidden />
-            </span>
-            <span className="text-xs text-[var(--ink-muted)]">Mix, borrowing and trade history</span>
-          </Link>
-        </li>
+        {/* Fill the last row on wide screens so the hairline grid has no hole. */}
+        {shown > 0 &&
+          Array.from({ length: (4 - (shown % 4)) % 4 }, (_, i) => <li key={`pad${i}`} aria-hidden className={`${CELL} hidden lg:flex`} />)}
       </ul>
-    </section>
+    </ProfileBox>
   );
 }
