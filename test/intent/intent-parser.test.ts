@@ -54,8 +54,8 @@ describe("parseIntent", () => {
     expect(res?.href).toBe("/lend");
   });
 
-  it("parses profile streak intent", () => {
-    const res = parseIntent("daily streak");
+  it("parses the profile intent", () => {
+    const res = parseIntent("my profile");
     expect(res).not.toBeNull();
     expect(res?.type).toBe("profile");
     expect(res?.href).toBe("/profile");

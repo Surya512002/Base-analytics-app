@@ -18,7 +18,6 @@ import { formatUsd } from "@/lib/launchpad/format";
 import { STOCK_INVITE_SHARE_BPS } from "@/lib/referral/stock-invite";
 import CreatorStats from "@/components/profile/CreatorStats";
 import ProfileTabs from "@/components/profile/ProfileTabs";
-import DailyActionsPanel from "@/components/profile/DailyActionsPanel";
 import {
   LAUNCHPAD_PLATFORM_FEE_BPS,
 } from "@/lib/constants/launchpad";
@@ -39,7 +38,6 @@ export default function CreatorProfilePanel({
   address,
   onOpenToken,
   connectedAddress,
-  onConnect,
   siweAuthenticated = false,
   siweSigningIn = false,
   onSiweSignIn,
@@ -50,7 +48,6 @@ export default function CreatorProfilePanel({
   address: string;
   onOpenToken?: (token: LaunchedToken) => void;
   connectedAddress?: string | null;
-  onConnect?: () => void;
   siweAuthenticated?: boolean;
   siweSigningIn?: boolean;
   onSiweSignIn?: () => void | Promise<boolean | void>;
@@ -207,13 +204,10 @@ export default function CreatorProfilePanel({
         )}
       </ProfileBox>
 
-      <ProfileBox title="More" note="How invites pay you, daily check-in, linked accounts and your profile.">
+      <ProfileBox title="More" note="How invites pay you, linked accounts and your profile.">
         <div className="divide-y divide-[var(--border-subtle)]">
           <MoreRow title="How invites pay you" note={`${FEE_SHARE_INVITE_PCT}% of the fee on friends' stock trades`}>
             <InviteEarnCard walletAddress={creator} about />
-          </MoreRow>
-          <MoreRow title="Daily check-in, boost, GM and GN">
-            <DailyActionsPanel onRequestConnect={onConnect} />
           </MoreRow>
           {connectedAddress && (
             <MoreRow title="Linked accounts" note="X, Discord and Telegram">

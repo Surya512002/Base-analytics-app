@@ -162,12 +162,12 @@ export function parseIntent(query: string): ParsedIntent | null {
     };
   }
 
-  // 5. PROFILE / STREAK / HABITS INTENT: "profile", "streak", "daily streak", "check in", "gm"
-  if (/^(?:profile|streak|daily streak|daily check-?in|gm|gn|check-?in)$/i.test(q)) {
+  // 5. PROFILE INTENT
+  if (/^(?:profile|my profile)$/i.test(q)) {
     return {
       type: "profile",
-      label: "Your profile and streak",
-      description: "Daily check-in, streak and your activity",
+      label: "Your profile",
+      description: "Your stocks, invite link and activity",
       actionText: "Open Profile",
       href: "/profile",
       tab: "profile",

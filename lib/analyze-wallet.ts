@@ -588,7 +588,7 @@ export async function analyzeWalletAddress(
   if (daysSinceActive > 30)
     recommendation = `⚠️ Inactive ${daysSinceActive} days! Wallet going dormant.`;
   else if (daysSinceActive > 7)
-    recommendation = `⚠️ Inactive for ${daysSinceActive} days! Send a GM to revive your streak.`;
+    recommendation = `⚠️ Inactive for ${daysSinceActive} days on Base.`;
   else if (!bn)
     recommendation =
       "🆔 Get a Basename to boost your identity and score on Base!";
