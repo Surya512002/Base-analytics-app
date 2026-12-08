@@ -100,6 +100,10 @@ describe("referrals", () => {
     const joiner = await getReferral(redis as never, B);
     expect(joiner.bonusXp).toBe(50);
     expect(joiner.referredBy).toBe(referralCode(A));
+    // The wallet that earns on B's stock trades, on any device; a later link can't replace it.
+    expect(joiner.inviter).toBe(A);
+    await joinReferral(redis as never, B, C);
+    expect((await getReferral(redis as never, B)).inviter).toBe(A);
     const ref = await getReferral(redis as never, A);
     expect(ref.invites).toBe(1);
     expect(ref.bonusXp).toBe(25);

@@ -44,6 +44,17 @@ describe("basket buy", () => {
     expect(buildSwapZapOrder(BUYER, plan.calls)!.inputs).toEqual([{ token: USDC_BASE, amount: BigInt(15_000_000) }]);
   });
 
+  it("gives the inviter half the fee, and a browser wallet still pulls exactly the total", () => {
+    const friend = "0x3333333333333333333333333333333333333333";
+    const plan = buildBasketCalls(BUYER, legs, new Map(), friend);
+    if (!plan.ok) throw new Error(plan.error);
+    const fees = plan.calls.slice(3).map((c) => decodeFunctionData({ abi: erc20Abi, data: stripBuilderSuffix(c.data) }).args);
+    expect(fees).toEqual([[LAUNCHPAD_TREASURY, BigInt(7_500)], [friend, BigInt(7_500)]]);
+    expect(buildSwapZapOrder(BUYER, plan.calls)!.inputs).toEqual([{ token: USDC_BASE, amount: BigInt(15_000_000) }]);
+    // The buyer can't be their own inviter.
+    expect(buildBasketCalls(BUYER, legs, new Map(), BUYER).ok && buildBasketCalls(BUYER, legs, new Map(), BUYER)).toMatchObject({ calls: { length: 4 } });
+  });
+
   it("skips the approval when enough is already approved", () => {
     const plan = buildBasketCalls(BUYER, legs, new Map([[SLIPSTREAM_V2_ROUTER.toLowerCase(), BigInt(15_000_000)]]));
     expect(plan.ok && plan.calls.length).toBe(3);

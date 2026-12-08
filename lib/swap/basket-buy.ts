@@ -9,6 +9,7 @@ import { encodeExactInputMultiHop, encodeExactInputSingle } from "@/lib/launchpa
 import { USDC_BASE, USDC_DECIMALS } from "@/lib/launchpad/tokens-base";
 import { encodeB20ApproveCalldata, encodeErc20TransferCalldata } from "@/lib/b20/encode";
 import { LAUNCHPAD_TREASURY } from "@/lib/constants/launchpad";
+import { splitInviteFee, validInviter } from "@/lib/referral/stock-invite";
 import { buildContractCall, type ContractCall } from "@/lib/utils/tx";
 
 /** Swap calldata for buying a token with another token on the venue the quote chose. */
@@ -46,8 +47,9 @@ export type BasketPlan =
  * [approval per router, one swap per stock, one fee transfer]. Only direct exchange routes are
  * accepted: every approval and call must go to a known router, and every swap pays the buyer.
  * `allowances` (router address in lower case → USDC already approved) skips needless approvals.
+ * `inviter`: whoever invited the buyer gets their share of the fee, as a second transfer.
  */
-export function buildBasketCalls(buyer: Address, legs: BasketLeg[], allowances: Map<string, bigint> = new Map()): BasketPlan {
+export function buildBasketCalls(buyer: Address, legs: BasketLeg[], allowances: Map<string, bigint> = new Map(), inviter: string | null = null): BasketPlan {
   if (legs.length < 1) return { ok: false, error: "Pick at least one stock." };
   const usdc = USDC_BASE as Address;
   const approvals = new Map<string, { router: Address; amount: bigint }>();
@@ -80,7 +82,10 @@ export function buildBasketCalls(buyer: Address, legs: BasketLeg[], allowances: 
     .map(([, a]) => buildContractCall(usdc, encodeB20ApproveCalldata(a.router, a.amount)));
   const calls = [...approveCalls, ...swaps];
   if (fee > BigInt(0) && buyer.toLowerCase() !== LAUNCHPAD_TREASURY.toLowerCase()) {
-    calls.push(buildContractCall(usdc, encodeErc20TransferCalldata(LAUNCHPAD_TREASURY, fee)));
+    const to = validInviter(inviter, buyer);
+    const split = to ? splitInviteFee(fee) : { treasury: fee, inviter: BigInt(0) };
+    calls.push(buildContractCall(usdc, encodeErc20TransferCalldata(LAUNCHPAD_TREASURY, split.treasury)));
+    if (to && split.inviter > BigInt(0)) calls.push(buildContractCall(usdc, encodeErc20TransferCalldata(to, split.inviter)));
   }
   return { ok: true, calls, total, fee };
 }
