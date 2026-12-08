@@ -1,6 +1,6 @@
 import type { CostPosition, StockTrade } from "@/lib/stocks/cost-basis";
 
-export type HistoryRow = StockTrade & { symbol: string };
+export type HistoryRow = StockTrade & { symbol: string; token: string };
 
 export interface History {
   /** Newest first. */
@@ -16,7 +16,7 @@ export function tradeHistory(positions: Record<string, CostPosition>, symbolOf: 
   const rows = Object.entries(positions)
     .flatMap(([token, p]) => {
       const symbol = symbolOf(token);
-      return symbol ? p.trades.map((t) => ({ ...t, symbol })) : [];
+      return symbol ? p.trades.map((t) => ({ ...t, symbol, token })) : [];
     })
     .sort((a, b) => b.block - a.block);
   const sales = rows.filter((r) => r.side === "sell");

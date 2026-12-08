@@ -20,6 +20,7 @@ export default function TradeSummary({
   wallet,
   onSell,
   onClose,
+  autoInvestToken,
 }: {
   trade: FinishedTrade;
   holdingUsd: number | null;
@@ -27,6 +28,8 @@ export default function TradeSummary({
   /** Left out when what arrived is money (USDC or ETH) and there is nothing to sell. */
   onSell?: () => void;
   onClose: () => void;
+  /** A stock just bought: offer to keep buying it on a schedule. */
+  autoInvestToken?: string;
 }) {
   const amount = (v: bigint | null) => (v == null ? (trade.reading ? "…" : "—") : formatTokenAmount(v, trade.decimals));
   return (
@@ -54,6 +57,11 @@ export default function TradeSummary({
         <button type="button" onClick={onSell} className="min-h-11 w-full cursor-pointer rounded-xl border border-rose-500/40 font-bold text-rose-600 dark:text-rose-400">
           Sell what you just bought
         </button>
+      )}
+      {autoInvestToken && trade.got != null && (
+        <Link href={`/swap?mode=recurring&token=${autoInvestToken}`} className="flex min-h-11 items-center justify-center rounded-xl border border-[var(--brand)] font-bold text-[var(--brand-text)]">
+          Buy {trade.symbol} every week with Auto-invest
+        </Link>
       )}
       {trade.symbol === "USDC" && (
         <Link href="/lend?view=portfolio" className="flex min-h-11 items-center justify-center rounded-xl border border-[var(--brand)] font-bold text-[var(--brand-text)]">

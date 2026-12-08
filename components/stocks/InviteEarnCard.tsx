@@ -128,10 +128,42 @@ export default function InviteEarnCard({ walletAddress }: { walletAddress: strin
             )}
           </div>
           <p className="text-[11px]">
-            A friend counts as yours if your link is the first invite link they open. You can&apos;t invite yourself.
+            A friend counts as yours if your link is the first invite link they open. You can&apos;t invite yourself. Add this app in the
+            Base app and turn on notifications to hear each time you earn.
           </p>
         </>
       )}
+      <TopInviters />
     </section>
+  );
+}
+
+type Board = { ok: true; rows: Array<{ wallet: string; usd: number }> } | { ok: false };
+
+/** This week's top inviters. Hidden until the board has someone on it, and when it can't be read. */
+function TopInviters() {
+  const [board, setBoard] = useState<Board | null>(null);
+  useEffect(() => {
+    fetch("/api/referral/board")
+      .then((r) => r.json() as Promise<Board>)
+      .then(setBoard)
+      .catch(() => setBoard({ ok: false }));
+  }, []);
+  if (!board?.ok || board.rows.length === 0) return null;
+  return (
+    <div className="rounded-2xl border border-[var(--border-subtle)] p-3">
+      <p className="font-bold text-[var(--ink)]">Top inviters this week</p>
+      <ol className="mt-1 space-y-1 tabular-nums">
+        {board.rows.map((r, i) => (
+          <li key={r.wallet} className="flex justify-between gap-3">
+            <span>
+              {i + 1}. <span className="font-mono text-[var(--ink)]">{r.wallet}</span>
+            </span>
+            <span className="font-bold text-[var(--ink)]">{r.usd < 0.01 ? "under $0.01" : `$${r.usd.toFixed(2)}`}</span>
+          </li>
+        ))}
+      </ol>
+      <p className="mt-1 text-[11px]">Invite fees from trades made in this app since Monday (UTC), each checked on Base.</p>
+    </div>
   );
 }

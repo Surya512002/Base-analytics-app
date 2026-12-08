@@ -5,6 +5,7 @@ import { Download, History, Loader2 } from "lucide-react";
 import type { CostBasisState } from "@/hooks/useCostBasis";
 import { BASE_OFFICIAL_STOCKS } from "@/lib/stocks/base-verified";
 import { SIDE_LABEL, historyCsv, tradeHistory } from "@/lib/stocks/trade-history";
+import { ShareSale } from "@/components/stocks/ShareGain";
 
 const SHOWN = 8;
 const SYMBOLS = new Map(BASE_OFFICIAL_STOCKS.map((s) => [s.address.toLowerCase(), s.symbol]));
@@ -14,7 +15,7 @@ const tone = (n: number) => (n >= 0 ? "text-emerald-700 dark:text-emerald-300" :
 const card = "space-y-3 rounded-3xl border border-[var(--border-subtle)] bg-[var(--surface)] p-4 sm:p-5";
 
 /** Every stock this wallet bought or sold, what each sale made or lost, and the same as a file. */
-export default function TradeHistory({ cost }: { cost: CostBasisState | null }) {
+export default function TradeHistory({ cost, wallet }: { cost: CostBasisState | null; wallet?: string | null }) {
   const [all, setAll] = useState(false);
   const history = useMemo(() => (cost?.status === "ready" ? tradeHistory(cost.positions, (t) => SYMBOLS.get(t)) : null), [cost]);
   if (!cost || history?.rows.length === 0) return null;
@@ -72,6 +73,7 @@ export default function TradeHistory({ cost }: { cost: CostBasisState | null }) 
                 <span className="shrink-0 text-right">
                   <span className="block text-[var(--ink)]">{r.usd == null ? "—" : usd(r.usd)}</span>
                   {r.side === "sell" && <span className={`block text-[11px] font-bold ${r.gainUsd == null ? "text-[var(--ink-muted)]" : tone(r.gainUsd)}`}>{r.gainUsd == null ? "profit —" : signed(r.gainUsd)}</span>}
+                  {r.side === "sell" && wallet && <ShareSale wallet={wallet} token={r.token} hash={r.hash} usd={r.usd} gainUsd={r.gainUsd} />}
                 </span>
               </li>
             ))}

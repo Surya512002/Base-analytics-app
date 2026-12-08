@@ -114,3 +114,14 @@ export async function resolveInviter(address: string): Promise<string | null> {
   }
   return inviterCache.get(key) ?? readStoredReferrer();
 }
+
+/** Tells the server a stock trade paid an inviter, so it can check the fee on Base and let them know. Fire and forget. */
+export function reportInvitePaid(hash: string, inviter: string) {
+  if (!/^0x[0-9a-fA-F]{64}$/.test(hash)) return;
+  void fetch("/api/referral/paid", {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ hash, inviter }),
+    keepalive: true,
+  }).catch(() => {});
+}
