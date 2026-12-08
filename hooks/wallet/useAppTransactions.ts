@@ -22,7 +22,7 @@ import { splitGrossAmount } from "@/lib/launchpad/fees";
 import { getPlatformFeeBps } from "@/lib/constants/launchpad";
 import { splitPlatformFee } from "@/lib/launchpad/fee-split";
 import { splitInviteFee, validInviter } from "@/lib/referral/stock-invite";
-import { readStoredReferrer } from "@/lib/utils/referral";
+import { resolveInviter } from "@/lib/utils/referral";
 import { getTokenizedStockByAddress } from "@/lib/stocks/tokenized-stocks-registry";
 import {
   encodeCreateB20Calldata,
@@ -624,7 +624,7 @@ export function useAppTransactions({
 
         const referrerBoostBps = 0;
         // Whoever invited this trader (first ?ref= link they opened) earns part of the fee on stock trades.
-        const inviter = !quote.isLaunchedToken && getTokenizedStockByAddress(token) ? readStoredReferrer() : null;
+        const inviter = !quote.isLaunchedToken && getTokenizedStockByAddress(token) ? await resolveInviter(recipient) : null;
         const calls = [];
         const payIsNative = payAsset === "eth";
         const isLaunched = Boolean(quote.isLaunchedToken);
@@ -978,7 +978,7 @@ export function useAppTransactions({
             return false;
           }
         }
-        const plan = buildBasketCalls(buyer, legs, allowances);
+        const plan = buildBasketCalls(buyer, legs, allowances, await resolveInviter(buyer));
         if (!plan.ok) {
           showToast(`❌ ${plan.error}`, "");
           return false;

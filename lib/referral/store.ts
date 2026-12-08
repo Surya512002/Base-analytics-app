@@ -46,7 +46,9 @@ export async function getReferral(redis: Redis, address: string) {
   await migrateLegacy(redis);
   await redis.hsetnx(CODES, referralCode(address), address);
   const [e, invites] = await Promise.all([redis.hgetall(entryKey(address)), redis.scard(invitesKey(address))]);
-  return { invites, bonusXp: Number(e.bonusXp ?? 0), referredBy: e.referredBy ?? null, code: referralCode(address) };
+  // The wallet that earns the invite share of this wallet's stock trades (older joins kept only the code).
+  const inviter = e.referredByAddress ?? (e.referredBy ? await redis.hget(CODES, e.referredBy) : null);
+  return { invites, bonusXp: Number(e.bonusXp ?? 0), referredBy: e.referredBy ?? null, inviter: inviter ?? null, code: referralCode(address) };
 }
 
 /** Record that `address` joined via `referrerInput` (8-char code or 0x wallet). Idempotent per joiner. */
@@ -66,6 +68,7 @@ export async function joinReferral(redis: Redis, address: string, referrerInput:
     const e = await redis.hgetall(entryKey(address));
     return { bonusXp: Number(e.bonusXp ?? 0), referredBy: e.referredBy ?? null };
   }
+  await redis.hsetnx(entryKey(address), "referredByAddress", referrer);
   await redis.hincrby(entryKey(address), "bonusXp", JOIN_BONUS_XP);
   if ((await redis.sadd(invitesKey(referrer), address)) === 1) {
     await redis.hincrby(entryKey(referrer), "bonusXp", REFERRER_XP_PER_INVITE);

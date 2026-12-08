@@ -29,6 +29,14 @@ describe("costBasis", () => {
     expect(r[B]!.knownCostUsd).toBeCloseTo(11);
   });
 
+  it("counts an inviter's equal half of the fee as fee, so a basket stays priced", () => {
+    const r = run([...buy("1", A, 1, 30), ...buy("1", B, 2, 10), t("1", USDC, W, FEE, 2), t("1", USDC, W, "0xinviter", 2)]);
+    expect(r[A]!.knownCostUsd).toBeCloseTo(33);
+    expect(r[B]!.knownCostUsd).toBeCloseTo(11);
+    // A USDC payment that matches no fee half is not a fee.
+    expect(run([...buy("2", A, 1, 30), ...buy("2", B, 2, 10), t("2", USDC, W, FEE, 2), t("2", USDC, W, "0xother", 5)])[A]!.knownQty).toBe(0);
+  });
+
   it("never guesses: gifts, one lump of USDC for two stocks, and unrelated flows stay unknown", () => {
     const r = run([t("1", A, "0xfriend", W, 1), t("2", USDC, W, "0xzap", 40), t("2", A, "0xzap", W, 1), t("2", B, "0xzap", W, 1)]);
     expect(r[A]).toMatchObject({ knownQty: 0, unknownQty: 2 });

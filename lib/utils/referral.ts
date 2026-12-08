@@ -93,3 +93,24 @@ export function captureTokenReferrerFromUrl(token: string) {
     storeTokenReferrer(token, ref);
   }
 }
+
+const inviterCache = new Map<string, string | null>();
+
+/**
+ * Who invited this wallet: the join saved on the server (signed in, so it follows the wallet to any
+ * device and can't be changed), else the first invite link this browser opened. Never blocks a trade.
+ */
+export async function resolveInviter(address: string): Promise<string | null> {
+  const key = address.toLowerCase();
+  if (!inviterCache.has(key)) {
+    try {
+      const res = await fetch(`/api/referral?address=${encodeURIComponent(key)}`, { signal: AbortSignal.timeout(2500) });
+      const data = res.ok ? ((await res.json()) as { inviter?: string | null }) : null;
+      // Only a saved answer is remembered; a failed lookup is asked again next trade.
+      if (data) inviterCache.set(key, data.inviter ?? null);
+    } catch {
+      /* fall back to this browser's link */
+    }
+  }
+  return inviterCache.get(key) ?? readStoredReferrer();
+}

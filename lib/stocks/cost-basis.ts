@@ -143,10 +143,18 @@ export function costBasis(transfers: Transfer[], rules: CostBasisRules): Record<
     const stock: Transfer[] = [];
     const money: Transfer[] = [];
     let fee = 0;
+    // The fee can be split: an equal USDC payment to whoever invited the wallet is the other half.
+    const feeHalves = list.filter((t) => t.token === usdc && t.from === wallet && t.to === treasury).map((t) => t.amount);
+    const isInviteHalf = (t: Transfer) => {
+      const i = feeHalves.findIndex((a) => Math.abs(a - t.amount) <= 2e-6);
+      if (i >= 0) feeHalves.splice(i, 1);
+      return i >= 0;
+    };
     for (const t of list) {
       const other = t.from === wallet ? t.to : t.from;
       if (t.token === usdc) {
         if (t.from === wallet && other === treasury) fee += t.amount;
+        else if (t.from === wallet && isInviteHalf(t)) fee += t.amount;
         else if (!custody.has(other)) money.push(t); // a loan drawn or repaid is not a price
       } else if (rules.isStock(t.token)) {
         if (!custody.has(other)) stock.push(t);

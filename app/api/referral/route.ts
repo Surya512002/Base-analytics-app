@@ -6,7 +6,7 @@ import { getReferral, joinReferral, referralCode } from "@/lib/referral/store";
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
 
-const EMPTY_GET = { invites: 0, bonusXp: 0, referredBy: null };
+const EMPTY_GET = { invites: 0, bonusXp: 0, referredBy: null, inviter: null };
 const EMPTY_POST = { bonusXp: 0, referredBy: null };
 
 export async function GET(req: Request) {
