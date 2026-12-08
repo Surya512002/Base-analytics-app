@@ -33,6 +33,8 @@ interface ProfileHeaderProps {
   onToast?: (msg: string) => void;
   /** Sections shown inside the card under the name (the owner's stocks and invite link). */
   children?: React.ReactNode;
+  /** The owner's page: the card is the solid blue banner. */
+  banner?: boolean;
 }
 
 export default function ProfileHeader({
@@ -44,6 +46,7 @@ export default function ProfileHeader({
   onSiweSignIn,
   onToast,
   children,
+  banner = false,
 }: ProfileHeaderProps) {
   const [copiedAddr, setCopiedAddr] = useState(false);
   const [copiedLink, setCopiedLink] = useState(false);
@@ -103,7 +106,7 @@ export default function ProfileHeader({
   return (
     <div className="space-y-4 w-full min-w-0">
       {/* Main Identity Card */}
-      <div className="pulse-surface p-4 sm:p-7 w-full min-w-0">
+      <div className={`pulse-surface ${banner ? "pulse-solid " : ""}p-4 sm:p-7 w-full min-w-0`}>
         <div className="flex flex-col sm:flex-row items-start justify-between gap-5 min-w-0">
           {/* Left: Avatar & Identity Details */}
           <div className="flex items-start gap-3.5 sm:gap-5 min-w-0 flex-1">

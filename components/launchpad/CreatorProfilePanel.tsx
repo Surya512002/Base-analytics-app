@@ -19,8 +19,8 @@ import {
 } from "@/lib/constants/launchpad";
 import { FEE_SHARE_CREATOR_BPS } from "@/lib/launchpad/fee-split";
 import LinkedAccounts from "@/components/drops/LinkedAccounts";
-import InviteEarnCard from "@/components/stocks/InviteEarnCard";
-import ProfileStocks from "@/components/profile/ProfileStocks";
+import InviteEarnCard, { InviteStrip } from "@/components/stocks/InviteEarnCard";
+import ProfileStocks, { usd, useProfileStocks } from "@/components/profile/ProfileStocks";
 
 function estimateCreatorEthFromVolume(volumeUsd: number, ethUsd: number): number {
   const feePct = LAUNCHPAD_PLATFORM_FEE_BPS / 10000;
@@ -119,7 +119,7 @@ export default function CreatorProfilePanel({
     setProfile(next);
   }, []);
 
-  const header = (sections?: React.ReactNode) => (
+  const header = (sections?: React.ReactNode, banner = false) => (
     <ProfileHeader
       address={address}
       profile={profile}
@@ -127,6 +127,7 @@ export default function CreatorProfilePanel({
       onProfileSaved={onProfileSaved}
       siweAuthenticated={siweAuthenticated}
       onSiweSignIn={onSiweSignIn}
+      banner={banner}
     >
       {sections}
     </ProfileHeader>
@@ -158,34 +159,55 @@ export default function CreatorProfilePanel({
     );
   }
 
-  // The owner's page: one card with who they are, their stocks (each with Share) and their invite link,
-  // so sharing and earning are found first. Launches, linked accounts and the daily actions come after.
+  // The owner's page: a blue banner with who they are, their stocks total, invite earnings and the invite link,
+  // then their stocks as tiles across the page (each with Share). How invites pay, linked accounts and the
+  // daily actions share one row; launches come last.
   return (
-    <div className="mx-auto max-w-4xl space-y-6 w-full min-w-0">
+    <div className="mx-auto max-w-6xl space-y-6 w-full min-w-0">
       {!siweAuthenticated && connectedAddress && onSiweSignIn && (
         <SiweSignInBanner walletAddress={connectedAddress} authenticated={false} signingIn={siweSigningIn} onSignIn={onSiweSignIn} />
       )}
-      {header(
-        <>
-          <ProfileStocks wallet={creator} bare />
-          <InviteEarnCard walletAddress={connectedAddress ?? null} bare />
-        </>
-      )}
+      <OwnerTop wallet={creator} header={header} />
+      <div className="grid items-start gap-4 lg:grid-cols-3">
+        <InviteEarnCard walletAddress={creator} about />
+        <LinkedAccounts address={connectedAddress ?? null} connType={connType} title="Linked accounts" />
+        <details className="group rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface)]">
+          <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between px-4 text-sm font-bold text-[var(--ink)]">
+            Daily check-in, boost, GM and GN
+            <span aria-hidden className="text-[var(--ink-muted)] transition group-open:rotate-180">⌄</span>
+          </summary>
+          <div className="p-2 pt-0">
+            <DailyActionsPanel onRequestConnect={onConnect} />
+          </div>
+        </details>
+      </div>
       <section aria-label="Your token launches" className="space-y-6 w-full min-w-0">
         <h2 className="text-base font-black text-[var(--ink)]">Your token launches</h2>
         <LaunchPromoBanner />
         {launches}
       </section>
-      <LinkedAccounts address={connectedAddress ?? null} connType={connType} title="Linked accounts" />
-      <details className="group rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface)]">
-        <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between px-4 text-sm font-bold text-[var(--ink)]">
-          Daily check-in, boost, GM and GN
-          <span aria-hidden className="text-[var(--ink-muted)] transition group-open:rotate-180">⌄</span>
-        </summary>
-        <div className="p-2 pt-0">
-          <DailyActionsPanel onRequestConnect={onConnect} />
-        </div>
-      </details>
     </div>
+  );
+}
+
+/** The banner and the stock tiles, which share one read of the wallet (only on the owner's page). */
+function OwnerTop({ wallet, header }: { wallet: string; header: (sections: React.ReactNode, banner: boolean) => React.ReactNode }) {
+  const stocks = useProfileStocks(wallet);
+  const count = stocks.stocks.length;
+  return (
+    <>
+      {header(
+        <div className="grid items-center gap-4 sm:grid-cols-2 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto]">
+          <div className="min-w-0 text-xs text-[var(--ink-muted)]" aria-live="polite">
+            <p className="font-bold text-[var(--ink)]">Your stocks</p>
+            <p className="text-2xl font-black tabular-nums text-[var(--ink)]">{stocks.unread || (stocks.loading && count === 0) ? "—" : usd(stocks.total)}</p>
+            <p>{stocks.loading && count === 0 ? "Reading your wallet…" : stocks.unread ? "Couldn't read your wallet just now." : `${count} stock${count === 1 ? "" : "s"}`}</p>
+          </div>
+          <InviteStrip walletAddress={wallet} />
+        </div>,
+        true
+      )}
+      <ProfileStocks data={stocks} />
+    </>
   );
 }
