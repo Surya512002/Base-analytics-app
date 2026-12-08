@@ -18,7 +18,10 @@ export default function StockPriceCompare({
   priceUsd,
   reference,
   className = "",
+  statusOnly = false,
 }: {
+  /** Only the market status and the gap sentence: the chart's price legend shows the prices. */
+  statusOnly?: boolean;
   symbol: string;
   priceUsd: number | null | undefined;
   reference: Reference | undefined;
@@ -31,7 +34,9 @@ export default function StockPriceCompare({
 
   return (
     <section aria-label={`${symbol} prices`} className={`rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-2)] p-3 text-xs ${className}`}>
-      <dl className="grid grid-cols-3 gap-2">
+      <dl className={statusOnly ? "flex flex-wrap items-center gap-x-4 gap-y-1" : "grid grid-cols-3 gap-2"}>
+        {!statusOnly && (
+        <>
         <div>
           <dt className="text-[var(--ink-muted)]">Price on Base</dt>
           <dd className="text-sm font-bold tabular-nums text-[var(--ink)]">{money(priceUsd)}</dd>
@@ -42,6 +47,8 @@ export default function StockPriceCompare({
           <dd className="text-sm font-bold tabular-nums text-[var(--ink)]">{money(reference?.price)}</dd>
           <dd className="text-[11px] text-[var(--ink-muted)]">{reference ? `Chainlink, ${ageText(reference.updatedAt)}` : "Chainlink"}</dd>
         </div>
+        </>
+        )}
         <div>
           <dt className="text-[var(--ink-muted)]">US market</dt>
           <dd className="flex items-center gap-1.5 text-sm font-bold text-[var(--ink)]" title={market.statusText}>

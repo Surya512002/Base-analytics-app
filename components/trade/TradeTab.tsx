@@ -31,6 +31,7 @@ import MarketRail from "./MarketRail";
 import OrderBookPanel from "./OrderBookPanel";
 import { autoInvestStockHref } from "@/lib/constants/destinations";
 import StockPriceCompare from "@/components/stocks/StockPriceCompare";
+import MarketPriceLegend, { marketPriceLines, useSessionPrices } from "@/components/stocks/MarketPriceLegend";
 import { getTokenizedStockByAddress } from "@/lib/stocks/tokenized-stocks-registry";
 import { useStockReference } from "@/hooks/useStockReferences";
 
@@ -367,6 +368,7 @@ export default function TradeTab({
 
   const oraclePx = orderMarketState?.currentPrice != null ? Number(orderMarketState.currentPrice) / 10 ** PRICE_DECIMALS : null;
   const stockReference = useStockReference(market?.kind === "stock" ? market.address : null);
+  const sessionPrices = useSessionPrices(market?.kind === "stock" ? getTokenizedStockByAddress(market.address)?.underlyingTicker : null);
 
   const orderLines = useMemo<PriceLine[]>(() => {
     if (!orderMarket) return [];
@@ -493,7 +495,12 @@ export default function TradeTab({
         )}
       </div>
 
-      {market?.kind === "stock" && <StockPriceCompare symbol={market.symbol} priceUsd={price} reference={stockReference} />}
+      {market?.kind === "stock" && (
+        <div className="space-y-2">
+          <MarketPriceLegend basePrice={price} prices={sessionPrices} reference={stockReference} />
+          <StockPriceCompare symbol={market.symbol} priceUsd={price} reference={stockReference} statusOnly />
+        </div>
+      )}
 
       {watchlist.items.length > 0 && (
         <div className="flex gap-2 overflow-x-auto pb-0.5 2xl:hidden" aria-label="Watchlist">
@@ -579,7 +586,7 @@ export default function TradeTab({
               chartType={chartType}
               indicators={indicators}
               intraday={intraday}
-              lines={orderLines}
+              lines={market?.kind === "stock" ? [...marketPriceLines(sessionPrices, stockReference), ...orderLines] : orderLines}
               height={fullscreen ? 640 : narrow ? 340 : 460}
               onPickPrice={
                 onOrderTab && canPlaceOrders && orderMode === "pro"

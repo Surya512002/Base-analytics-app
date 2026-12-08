@@ -14,6 +14,8 @@ import { mostTradedItems, topGainers, topLosers, type MarketItem } from "@/lib/m
 import { useStockReferences } from "@/hooks/useStockReferences";
 import { WIDE_GAP_PCT, referenceGap, type Reference } from "@/lib/markets/reference-gap";
 import StockPriceCompare from "@/components/stocks/StockPriceCompare";
+import MarketPriceLegend, { marketPriceLines, useSessionPrices } from "@/components/stocks/MarketPriceLegend";
+import { getTokenizedStockByAddress } from "@/lib/stocks/tokenized-stocks-registry";
 import { Change, Logo, compactUsd, frame, priceText } from "./MarketBits";
 
 const USDC: SwapCounter = { kind: "token", address: USDC_BASE, symbol: "USDC", name: "USD Coin", decimals: 6, isVerified: true, isUnverified: false };
@@ -78,6 +80,8 @@ function PriceChart({ item, reference }: { item: MarketItem; reference: Referenc
   }, [item.address, tf, key]);
 
   const ready = data.key === key;
+  const prices = useSessionPrices(item.kind === "stock" ? getTokenizedStockByAddress(item.address)?.underlyingTicker : null);
+  const lines = item.kind === "stock" ? marketPriceLines(prices, reference) : [];
   // Beside the order form (wide screens) the chart is as tall as that column.
   const [height, setHeight] = useState(360);
   useEffect(() => {
@@ -108,7 +112,12 @@ function PriceChart({ item, reference }: { item: MarketItem; reference: Referenc
           <b className="block text-sm tabular-nums text-[var(--ink)]">{compactUsd(item.volume24h)}</b>
         </p>
       </div>
-      {item.kind === "stock" && <StockPriceCompare symbol={item.symbol} priceUsd={item.priceUsd} reference={reference} className="mt-2" />}
+      {item.kind === "stock" && (
+        <div className="mt-2 space-y-2">
+          <MarketPriceLegend basePrice={item.priceUsd} prices={prices} reference={reference} />
+          <StockPriceCompare symbol={item.symbol} priceUsd={item.priceUsd} reference={reference} statusOnly />
+        </div>
+      )}
       <div role="group" aria-label="Time per candle" className="flex gap-1.5 py-2.5">
         {TIMEFRAMES.map((t) => (
           <button key={t} type="button" aria-pressed={tf === t} onClick={() => setTf(t)} className={chip(tf === t)}>
@@ -118,7 +127,7 @@ function PriceChart({ item, reference }: { item: MarketItem; reference: Referenc
       </div>
       <div className="relative" style={{ minHeight: height }}>
         {ready && data.candles.length > 0 ? (
-          <CandleChart candles={data.candles} intraday={tf !== "1d"} height={height} />
+          <CandleChart candles={data.candles} intraday={tf !== "1d"} height={height} lines={lines} />
         ) : (
           <p role="status" style={{ height }} className="grid place-items-center px-4 text-center text-[13px] text-[var(--ink-muted)]">
             {!ready ? <Loader2 size={22} aria-label="Loading chart" className="animate-spin" /> : data.note ?? "No chart for this token yet."}

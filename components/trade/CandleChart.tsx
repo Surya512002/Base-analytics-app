@@ -5,14 +5,19 @@ import { bollinger, ema, rsi as rsiCalc, sma, type Series } from "@/lib/trade/in
 
 export type Candle = { t: number; o: number; h: number; l: number; c: number; v: number };
 
-export type PriceLine = { price: number; label: string; tone: "buy" | "sell" | "stop" | "info" };
+/** close: the stock market's regular price; extended: pre-market or after hours; live: Chainlink's latest stock price. */
+export type PriceLine = { price: number; label: string; tone: "buy" | "sell" | "stop" | "info" | "close" | "extended" | "live" };
 
-const TONE_COLOR: Record<PriceLine["tone"], string> = {
+export const PRICE_LINE_COLOR: Record<PriceLine["tone"], string> = {
   buy: "#16a34a",
   sell: "#8e5fc4",
   stop: "#dc2626",
   info: "#a1a1aa",
+  close: "#0ea5e9",
+  extended: "#f59e0b",
+  live: "#a855f7",
 };
+const TONE_COLOR = PRICE_LINE_COLOR;
 
 const UP = "#16a34a";
 const DOWN = "#dc2626";
@@ -243,17 +248,30 @@ export default function CandleChart({ chartType = "candles", indicators, candles
         </text>
 
         {/* open-order markers */}
-        {lines
-          .filter((l) => l.price > 0)
-          .map((l, i) => (
-            <g key={`${l.label}-${i}`}>
-              <line x1={PAD.left} x2={PAD.left + plotW} y1={yPrice(l.price)} y2={yPrice(l.price)} stroke={TONE_COLOR[l.tone]} strokeWidth={1.25} strokeDasharray="6 3" />
-              <rect x={PAD.left + 4} y={yPrice(l.price) - 16} width={Math.max(54, l.label.length * 6 + 10)} height={14} rx={3} fill={TONE_COLOR[l.tone]} />
-              <text x={PAD.left + 9} y={yPrice(l.price) - 6} fontSize="10" fontWeight="700" fill="#fff">
-                {l.label}
-              </text>
-            </g>
-          ))}
+        {(() => {
+          // Labels of lines that sit close together are set side by side instead of on top of each other.
+          let lastY = -Infinity;
+          let x = PAD.left + 4;
+          return lines
+            .filter((l) => l.price > 0)
+            .map((l) => ({ l, y: yPrice(l.price), w: Math.max(54, l.label.length * 6 + 10) }))
+            .sort((a, b) => a.y - b.y)
+            .map(({ l, y, w }, i) => {
+              x = y - lastY < 16 ? x : PAD.left + 4;
+              const at = x;
+              x += w + 6;
+              lastY = y;
+              return (
+                <g key={`${l.label}-${i}`}>
+                  <line x1={PAD.left} x2={PAD.left + plotW} y1={y} y2={y} stroke={TONE_COLOR[l.tone]} strokeWidth={1.25} strokeDasharray="6 3" />
+                  <rect x={at} y={y - 16} width={w} height={14} rx={3} fill={TONE_COLOR[l.tone]} />
+                  <text x={at + 5} y={y - 6} fontSize="10" fontWeight="700" fill="#fff">
+                    {l.label}
+                  </text>
+                </g>
+              );
+            });
+        })()}
 
         {/* crosshair */}
         {hover && hoverIdx !== null && (
