@@ -142,10 +142,14 @@ export function assertBuilderAttribution(calls: readonly Pick<ContractCall, "dat
  */
 export const STOCK_SWAP_GAS = BigInt(1_500_000);
 const B20_ADDRESS_IN_DATA = /b2(?:00){9}[0-9a-f]{20}/i;
+const B20_TOKEN_ADDRESS = /^0xb2(?:00){9}[0-9a-f]{20}$/i;
 
 /** Gives a call that moves a tokenized stock the gas limit it needs; other calls are returned as they are. */
 export function withStockGasHint(call: ContractCall): ContractCall {
   if (call.gas || isB20FactoryAddress(call.to)) return call;
+  // A stock token is a Base precompile (its code is just 0xef), which wallets often cannot estimate: a sale's
+  // approve and fee transfer call it directly, and the Base app refused the whole sale ("Error generating transaction").
+  if (B20_TOKEN_ADDRESS.test(call.to)) return { ...call, gas: gasLimitForB20Target(call.to) };
   return B20_ADDRESS_IN_DATA.test(call.data) ? { ...call, gas: STOCK_SWAP_GAS } : call;
 }
 

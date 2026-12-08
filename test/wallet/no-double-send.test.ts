@@ -151,6 +151,16 @@ describe("a request the wallet refused still falls back", () => {
     expect(r).toMatchObject({ hash: HASH, batches: 2, txs: 0 });
   });
 
+  it("retries without sponsorship when the sponsor's refusal says \"request denied\"", async () => {
+    const r = await send("coinbase", two, {
+      wallet_sendCalls: (n) => {
+        if (n === 1) throw new Error("request denied - policy rejected: simulation had no valid calls in calldata");
+        return { id: "0xbatch" };
+      },
+    });
+    expect(r).toMatchObject({ hash: HASH, batches: 2, txs: 0 });
+  });
+
   it("launches with a plain transaction when wallet_sendCalls is missing", async () => {
     const r = await send("coinbase", [buildB20Call(B20_FACTORY_ADDRESS, "0x12345678")], {
       wallet_sendCalls: () => { throw rpcError(-32601, "method not found"); },

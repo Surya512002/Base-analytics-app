@@ -375,7 +375,8 @@ async function sendViaWalletSendCalls(
       );
       break;
     } catch (e) {
-      if (isUserRejection(e)) throw e;
+      // The sponsor's refusal ("request denied - policy rejected") also contains "denied"; it is not the user's.
+      if (isUserRejection(e) && ((e as { code?: unknown })?.code === 4001 || !isPaymasterDenied(e))) throw e;
       const unsupported = isSendCallsUnsupported(e);
       if (version === "1.0" && unsupported) continue;
       if (unsupported || isPaymasterDenied(e)) throw new NotSentError(e);
