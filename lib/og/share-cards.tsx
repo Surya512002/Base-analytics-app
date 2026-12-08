@@ -563,3 +563,30 @@ export function renderGiftShareCard(data: GiftShareData | null): ReactElement {
     </Frame>
   );
 }
+
+// ───────────────────────────── profit card ─────────────────────────────
+
+/** "Up 14.2% on NVDA": a holder's real profit or loss, worked out on the server (lib/og/profit-card-data.ts). */
+export function renderProfitCard(data: {
+  ticker: string;
+  name: string;
+  gainPct: number;
+  asOf: Date;
+}): ReactElement {
+  const up = data.gainPct >= 0;
+  const pct = `${up ? "+" : "−"}${Math.abs(data.gainPct).toFixed(1)}%`;
+  const time = data.asOf.toISOString().slice(0, 16).replace("T", " ");
+  return (
+    <Frame>
+      <Brand right="Built on Base" />
+      <div style={{ display: "flex", flexDirection: "column", flex: 1, justifyContent: "center" }}>
+        <div style={{ display: "flex", fontSize: 34, fontWeight: 700, color: W.soft }}>{`I'm ${up ? "up" : "down"} on ${data.ticker}`}</div>
+        <div style={{ display: "flex", fontSize: 150, fontWeight: 800, letterSpacing: -4, marginTop: 4, color: up ? W.up : W.down }}>{pct}</div>
+        <div style={{ display: "flex", fontSize: 26, color: W.muted, marginTop: 6 }}>
+          {`${data.name} · tokenized stock · from my own buys on Base, priced ${time} UTC`}
+        </div>
+      </div>
+      <Footer left="Past results don't predict future ones. Not advice." cta="Trade it with my link →" />
+    </Frame>
+  );
+}

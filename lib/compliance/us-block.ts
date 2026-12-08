@@ -9,7 +9,7 @@
  *   Most routes never look at the token, so a made-up one must not open them;
  * - the hourly live-site check (GitHub machines are in the US), with its own key, and only to read a quote, a
  *   price or the status: it can never reach a route that builds a trade or a gift;
- * - the link-preview and search crawlers by name, which only ever read pages. This can be faked, but a fake
+ * - the link-preview and search crawlers by name, which only ever read pages and the share images (/api/og). This can be faked, but a fake
  *   crawler gets read-only pages: every transaction is still checked by the app's own region rules.
  */
 export type UsBlock = "page" | "api" | null;
@@ -56,6 +56,8 @@ export function blockForUnitedStates(a: {
     if (pathname === "/api/health") return null;
     if (isOwnService(a.authorization)) return null;
     if (isLiveCheck(pathname, a.method ?? "GET", a.authorization)) return null;
+    // X and others fetch preview images from US machines; the image route only draws a picture.
+    if (pathname === "/api/og" && CRAWLERS.test(a.userAgent ?? "")) return null;
     return "api";
   }
   if (CRAWLERS.test(a.userAgent ?? "")) return null;

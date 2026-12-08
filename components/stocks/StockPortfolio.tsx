@@ -6,6 +6,7 @@ import { Loader2, PieChart, Plus, RefreshCw, Scale, Trash2, TrendingUp, Wallet }
 import { useWalletHoldings } from "@/hooks/useWalletHoldings";
 import ShareCount from "@/components/stocks/ShareCount";
 import { HoldingCost } from "@/components/stocks/CostNotes";
+import ShareGain from "@/components/stocks/ShareGain";
 import { useCostBasis } from "@/hooks/useCostBasis";
 import WaitingRewards from "@/components/stocks/WaitingRewards";
 import TradeHistory from "@/components/stocks/TradeHistory";
@@ -344,6 +345,7 @@ export default function StockPortfolio({
                     {h.lockedTokens > 0 && <span className="block text-[11px] font-bold text-[var(--brand-text)]">{h.balance > 0 ? "Partly locked" : "Locked"}</span>}
                     <ShareCount token={h.address} tokens={h.balance + h.lockedTokens} className="block text-[11px] text-[var(--ink-muted)]" />
                     <HoldingCost cost={cost} token={h.address} qty={h.balance + h.lockedTokens} priceUsd={h.price} />
+                    {walletAddress && h.balance > 0 && <ShareGain wallet={walletAddress} cost={cost} token={h.address} held={h.balance} priceUsd={h.price} />}
                     {returns[a.symbol]?.[30] != null && (
                       <span className={`block text-[11px] font-bold ${(returns[a.symbol]![30] as number) >= 0 ? "text-emerald-600 dark:text-emerald-300" : "text-red-500"}`}>30d {signedPct(returns[a.symbol]![30] as number)}</span>
                     )}
