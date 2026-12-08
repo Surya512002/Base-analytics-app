@@ -1,21 +1,20 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { Gift } from "lucide-react";
 import { STOCK_INVITE_SHARE_BPS, stockInviteLink } from "@/lib/referral/stock-invite";
 import type { InvitePayment } from "@/lib/referral/invite-earnings";
 import { twitterShare, warpcast } from "@/lib/utils/share";
 
-type Earnings = { ok: true; payments: InvitePayment[]; partial: boolean } | { ok: false; error?: string };
+type Earnings = { ok: true; payments: InvitePayment[]; partial: boolean; usd: number; unpriced: number } | { ok: false; error?: string };
 
 const SHARE_PCT = STOCK_INVITE_SHARE_BPS / 100;
 const SHARE_TEXT = "I trade tokenized stocks on Base with Base Analytics. Join with my link:";
-const amountText = (n: number) => (n >= 1 ? n.toLocaleString(undefined, { maximumFractionDigits: 4 }) : n.toPrecision(3));
+const money = (n: number) => (n > 0 && n < 0.01 ? "under $0.01" : n.toLocaleString("en-US", { style: "currency", currency: "USD" }));
 
 /** Invite link plus what the wallet has earned from invite fees, read from its transfers on Base. */
 export default function InviteEarnCard({ walletAddress, bare = false }: { walletAddress: string | null; /** Inside another card: no frame of its own. */ bare?: boolean }) {
   const [earnings, setEarnings] = useState<Earnings | null>(null);
-  const [ethUsd, setEthUsd] = useState<number | null>(null);
   const [copied, setCopied] = useState(false);
   const [link, setLink] = useState<string | null>(null);
   // Set after mount: the server render has no window, and the two renders must match.
@@ -31,24 +30,6 @@ export default function InviteEarnCard({ walletAddress, bare = false }: { wallet
   }, [walletAddress]);
 
   useEffect(load, [load]);
-  useEffect(() => {
-    fetch("/api/launchpad/eth-price", { cache: "no-store" })
-      .then((r) => r.json() as Promise<{ ethUsd?: number }>)
-      .then((d) => setEthUsd(typeof d.ethUsd === "number" && d.ethUsd > 0 ? d.ethUsd : null))
-      .catch(() => setEthUsd(null));
-  }, []);
-
-  const totals = useMemo(() => {
-    if (!earnings?.ok) return [];
-    const by = new Map<string, number>();
-    for (const p of earnings.payments) by.set(p.symbol, (by.get(p.symbol) ?? 0) + p.amount);
-    return [...by].map(([symbol, amount]) => ({
-      symbol,
-      amount,
-      usd: symbol === "USDC" ? amount : symbol === "ETH" && ethUsd ? amount * ethUsd : null,
-    }));
-  }, [earnings, ethUsd]);
-
   const copy = async () => {
     if (!link) return;
     try {
@@ -106,23 +87,15 @@ export default function InviteEarnCard({ walletAddress, bare = false }: { wallet
                   Try again
                 </button>
               </p>
-            ) : totals.length === 0 ? (
+            ) : earnings.payments.length === 0 ? (
               <p>Nothing yet. Earnings show here after a friend you invited makes a stock trade.</p>
             ) : (
               <>
-                <ul className="mt-1 space-y-1 tabular-nums">
-                  {totals.map((t) => (
-                    <li key={t.symbol} className="flex justify-between gap-3">
-                      <span className="font-black text-[var(--ink)]">
-                        {amountText(t.amount)} {t.symbol}
-                      </span>
-                      <span>{t.usd == null ? "—" : `$${t.usd.toFixed(2)}`}</span>
-                    </li>
-                  ))}
-                </ul>
+                <p className="mt-1 text-2xl font-black tabular-nums text-[var(--ink)]">{earnings.usd > 0 ? money(earnings.usd) : "—"}</p>
                 <p className="mt-1">
                   From {earnings.payments.length} trade{earnings.payments.length === 1 ? "" : "s"}
-                  {earnings.partial ? " (your latest ones only)" : ""}. Each one is a public transfer on Base.
+                  {earnings.partial ? " (your latest ones only)" : ""}
+                  {earnings.unpriced ? `, ${earnings.unpriced} with no live price right now` : ""}. Each one is a public transfer on Base.
                 </p>
               </>
             )}
