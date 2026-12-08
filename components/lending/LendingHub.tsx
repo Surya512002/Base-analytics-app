@@ -42,6 +42,7 @@ import LendingActionModal from "./LendingActionModal";
 import { createBatchedBaseReadClient } from "@/lib/utils/base-rpc";
 import { getStockQuotes, type StockQuote } from "@/lib/stocks/stock-prices";
 import StockPortfolio from "@/components/stocks/StockPortfolio";
+import InviteEarnCard from "@/components/stocks/InviteEarnCard";
 import AccountOrders from "@/components/swap/orders/AccountOrders";
 import AccountSettings from "@/components/shell/AccountSettings";
 import AutomationStrip from "@/components/stocks/AutomationStrip";
@@ -866,6 +867,7 @@ export default function LendingHub({
               setSelectedStockSymbol(symbol);
             }}
           />
+          <InviteEarnCard walletAddress={userAddress ?? null} />
         </div>
       ) : activeTab === "vaults" ? (
         /* STAKE & GAUGES VIEW */
