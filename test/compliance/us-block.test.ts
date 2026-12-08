@@ -63,6 +63,10 @@ describe("blocking the United States", () => {
     expect(block({ ...us, pathname: "/swap", userAgent: "Mozilla/5.0 (compatible; Googlebot/2.1)" })).toBeNull();
     expect(block({ ...us, pathname: "/", userAgent: "Twitterbot/1.0" })).toBeNull();
     expect(block({ ...us, pathname: "/api/stocks", userAgent: "Googlebot/2.1" })).toBe("api");
+    // Share images too, so posts on X show their preview; everyone else still gets the block.
+    expect(block({ ...us, pathname: "/api/og", userAgent: "Twitterbot/1.0" })).toBeNull();
+    expect(block({ ...us, pathname: "/api/og", userAgent: "Mozilla/5.0 Chrome/120" })).toBe("api");
+    expect(block({ ...us, pathname: "/api/og/x", userAgent: "Twitterbot/1.0" })).toBe("api");
     expect(block({ ...us, pathname: "/swap", userAgent: "Mozilla/5.0 Chrome/120" })).toBe("page");
   });
 
