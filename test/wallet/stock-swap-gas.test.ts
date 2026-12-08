@@ -29,6 +29,9 @@ describe("calls that move a tokenized stock", () => {
     expect(STOCK_SWAP_GAS).toBeGreaterThan(BigInt(1_000_000));
     expect(withStockGasHint(ethTransfer).gas).toBeUndefined();
     expect(withStockGasHint(usdcApprove).gas).toBeUndefined();
+    // A sale also calls the stock token itself (approve, fee transfer); wallets cannot estimate it, a precompile.
+    const stockApprove = buildContractCall(AAPL as `0x${string}`, usdcApprove.data);
+    expect(withStockGasHint(stockApprove).gas).toBe(BigInt(200_000));
     // A limit someone already set is kept.
     expect(withStockGasHint({ ...stockSwap, gas: BigInt(2_000_000) }).gas).toBe(BigInt(2_000_000));
   });
