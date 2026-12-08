@@ -24,6 +24,10 @@ const FRIEND = "0x3333333333333333333333333333333333333333" as Address;
 const USDC_TICKS = 10;
 const WETH_TICKS = 50;
 
+/** What eth_simulateV1 returns per call (the calls are built by hand, so viem can't type them). */
+type Simulated = { results: Array<{ status: string; result?: unknown }> };
+const simulateCalls = (args: object) => client.simulateCalls(args as never) as unknown as Promise<Simulated>;
+
 /** A plain wallet (no code) that holds NVDAc, so its sale is a real one. */
 async function holder(): Promise<{ wallet: Address; balance: bigint }> {
   const head = await client.getBlockNumber();
@@ -44,17 +48,17 @@ async function simulate(from: Address, calls: ContractCall[], token: Address | n
     ? { to: token, abi: erc20Abi, functionName: "balanceOf", args: [FRIEND] }
     : { to: "0xcA11bde05977b3631167028862bE2a173976CA11" as Address, abi: [parseAbiItem("function getEthBalance(address) view returns (uint256)")], functionName: "getEthBalance", args: [FRIEND] };
   const before = await simulateRead(from, [], read);
-  const r = await client.simulateCalls({
+  const r = await simulateCalls({
     account: from,
     stateOverrides: [{ address: from, balance: BigInt(10) ** BigInt(18) }],
-    calls: [...calls.map(withStockGasHint).map((c) => ({ to: c.to, data: c.data, value: c.value, gas: c.gas })), read] as never,
+    calls: [...calls.map(withStockGasHint).map((c) => ({ to: c.to, data: c.data, value: c.value, gas: c.gas })), read],
   });
   const statuses = r.results.map((x) => x.status);
   return { ok: statuses.every((s) => s === "success"), friendGot: (r.results.at(-1)!.result as bigint) - before };
 }
 
 async function simulateRead(from: Address, calls: never[], read: object): Promise<bigint> {
-  const r = await client.simulateCalls({ account: from, calls: [...calls, read] as never });
+  const r = await simulateCalls({ account: from, calls: [...calls, read] });
   return r.results.at(-1)!.result as bigint;
 }
 
