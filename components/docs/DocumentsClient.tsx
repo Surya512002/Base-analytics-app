@@ -436,30 +436,6 @@ const CONTRACTS_LIST = [
     features: ["Batch splitting (up to 50 cards)", "Keccak256 secret verification", "One card per wallet rate limit"],
   },
   {
-    name: "Daily Check-In",
-    description: "Onchain daily activity streak counter and registry for recording daily attendance on Base.",
-    address: "0xABc7099C631E18640ea60b25116407aa17354FBb",
-    standard: "Custom Streak Registry",
-    verified: true,
-    features: ["Daily streak maintenance", "Anti-abuse cooldowns"],
-  },
-  {
-    name: "Booster Contract",
-    description: "Onchain interactive engagement booster for recording active participation on Base.",
-    address: "0x0d1BE33F8B6a33BeEe7b3bb834DF6f8c168B2e46",
-    standard: "Custom Utility",
-    verified: true,
-    features: ["Protocol engagement boost", "Verified onchain action"],
-  },
-  {
-    name: "GM / GN Social Contract",
-    description: "Lightweight decentralized greeting contract capturing social provenance on Base.",
-    address: "0xdb4f873B33F448aeA8Bb2b3B7e3ab9561329608A",
-    standard: "Custom Social",
-    verified: true,
-    features: ["Decentralized GM / GN logging", "Social provenance"],
-  },
-  {
     name: "Base L1 ↔ L2 Standard Bridge",
     description: "Official canonical Base native asset bridge connecting Ethereum L1 and Base L2.",
     address: "0x4200000000000000000000000000000000000010",
@@ -560,11 +536,6 @@ const FAQ_ITEMS = [
     category: "Tokenized Equities & Trading",
     q: "Why do tokenized stock AMM prices sometimes differ from US equity exchange prices?",
     a: "Traditional US equity markets trade 24/5 during official exchange hours, whereas onchain AMM pools on Base trade 24/7. When US exchanges are closed on nights and weekends, onchain prices reflect real-time decentralized pool liquidity and supply/demand, and underlying Chainlink oracle feeds may experience wider spreads or freeze until markets reopen.",
-  },
-  {
-    category: "Wallet Habits & Onchain Verification",
-    q: "How does wallet verification and daily check-in work?",
-    a: "Your wallet's activity is derived directly from confirmed transactions on Base mainnet. You can maintain an onchain check-in streak, record GM/GN greetings, and boost verified contracts without custodial risk.",
   },
 ];
 

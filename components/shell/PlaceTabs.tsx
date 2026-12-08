@@ -105,7 +105,7 @@ export function AccountTabs({ current, creatorHref = "/profile" }: { current: "h
       <PlaceTabs
         label="Profile"
         current={current}
-        // Overview first: it has check-in, stocks with Share, and the invite link; the other two are the detail pages.
+        // Overview first: it has the stocks with Share and the invite link; the other two are the detail pages.
         items={[
           { id: "creator", label: "Overview", href: creatorHref },
           { id: "holdings", label: "All holdings", href: MY_STOCKS_HREF },

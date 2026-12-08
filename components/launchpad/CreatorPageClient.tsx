@@ -69,7 +69,6 @@ export default function CreatorPageClient({ address }: { address: string }) {
             <AppHeader
               tab={tab}
               guest={guest}
-              onConnect={openConnect}
               onDisconnect={handleDisconnect}
               walletAddress={wallet?.address}
               siweAuthenticated={siweAuthenticated}
@@ -89,7 +88,6 @@ export default function CreatorPageClient({ address }: { address: string }) {
             <CreatorProfilePanel
               address={address}
               connectedAddress={wallet?.address ?? null}
-              onConnect={openConnect}
               siweAuthenticated={siweAuthenticated}
               siweSigningIn={siweSigningIn}
               onSiweSignIn={() => void handleSiweSignIn()}

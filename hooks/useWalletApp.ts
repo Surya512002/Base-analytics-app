@@ -32,7 +32,6 @@ import {
   clearConnType,
   persistConnType,
   readConnType,
-  resolveActiveConnType,
 } from "@/lib/utils/wallet-connection";
 import {
   clearPersistedWalletAddress,
@@ -48,18 +47,12 @@ import {
   storeReferrer,
 } from "@/lib/utils/referral";
 import {
-  bumpWeeklyTxKey,
   currentWeekKey,
   deriveTxKeysFromAnalysis,
   ensureSessionStorageVersion,
   mergeTxKeyCounters,
   syncSessionFromAnalysis,
 } from "@/lib/utils/wallet-session";
-import { writeLocalGmTime, writeLocalGnTime } from "@/lib/utils/daily-actions";
-import {
-  recordConfirmedInAppAction,
-} from "@/lib/utils/daily-points";
-import { sendAppTransaction } from "@/lib/utils/send-app-tx";
 import { syncTabUrl, resolveTabFromUrl } from "@/lib/utils/app-url";
 import {
   readGuestResume,
@@ -92,7 +85,6 @@ function useWalletAppController() {
   } = useSiweAuth(wallet?.address, connType);
   const [loading, setLoading] = useState(false);
   const [tab, setTab] = useState<AppTab>("launchpad");
-  const [minting, setMinting] = useState<string | null>(null);
   const [ready, setReady] = useState(false);
   const [showModal, setShowModal] = useState(false);
   const [selDay, setSelDay] = useState<DayStats | null>(null);
@@ -150,13 +142,7 @@ function useWalletAppController() {
     setCheckedToday,
     txKeys,
     setTxKeys,
-    boostCall,
-    gmCall,
-    gnCall,
-    ciCall,
     syncCheckInStatus,
-    handleCheckInSuccess,
-    handleBoostSuccess,
     resetDailyActions,
   } = useDailyActions({
     wallet,
@@ -929,87 +915,6 @@ function useWalletAppController() {
     void siweSignOut();
     resetSessionState();
   };
-  const doNativeTx = async (type: "boost" | "gm" | "gn" | "checkin") => {
-    if (!wallet) {
-      showToast("❌ Connect your wallet first", "");
-      return;
-    }
-    if (pendingTx.current.has(type)) return;
-
-    const activeConn = await resolveActiveConnType(connType, wallet.address);
-    if (activeConn && activeConn !== connType) {
-      setConnType(activeConn);
-      persistConnType(activeConn);
-    }
-    if (!activeConn) {
-      showToast("❌ Reconnect your wallet to continue", "");
-      return;
-    }
-
-    const callByType = {
-      boost: boostCall[0],
-      gm: gmCall[0],
-      gn: gnCall[0],
-      checkin: ciCall[0],
-    } as const;
-
-    pendingTx.current.add(type);
-    setMinting(type);
-    try {
-      const hash = await sendAppTransaction(
-        activeConn,
-        wallet.address,
-        callByType[type]
-      );
-
-      setSponsored((s) => s + 1);
-      if (type === "checkin") {
-        void handleCheckInSuccess(wallet.address, hash);
-      } else if (type === "boost") {
-        handleBoostSuccess(wallet.address, hash);
-      } else if (type === "gm") {
-        if (typeof window !== "undefined")
-          localStorage.setItem(
-            `base_gm_${wallet.address.toLowerCase()}`,
-            "true"
-          );
-        const nextKeys = bumpWeeklyTxKey(wallet.address, "gm");
-        setTxKeys((k) => ({ ...k, ...nextKeys }));
-        recordConfirmedInAppAction(
-          wallet.address,
-          "gm",
-          nextKeys.gm ?? 0
-        );
-        writeLocalGmTime(wallet.address);
-        setPointsRevision((n) => n + 1);
-        if (hash) {
-          showToast("☀️ GM on Base recorded!", hash);
-        }
-      } else if (type === "gn") {
-        const nextKeys = bumpWeeklyTxKey(wallet.address, "gn");
-        setTxKeys((k) => ({ ...k, ...nextKeys }));
-        recordConfirmedInAppAction(
-          wallet.address,
-          "gn",
-          nextKeys.gn ?? 0
-        );
-        writeLocalGnTime(wallet.address);
-        setPointsRevision((n) => n + 1);
-        if (hash) {
-          showToast("🌙 GN on Base recorded!", hash);
-        }
-      }
-    } catch (e: unknown) {
-      const m =
-        e instanceof Error ? e.message.split("\n")[0] : "Transaction failed.";
-      const rejected = m.toLowerCase().includes("reject");
-      showToast(rejected ? "Transaction cancelled" : `❌ ${m}`, "");
-    } finally {
-      pendingTx.current.delete(type);
-      setMinting(null);
-    }
-  };
-
   const walletScanComplete = Boolean(
     wallet &&
       !loading &&
@@ -1026,7 +931,6 @@ function useWalletAppController() {
     loading,
     tab,
     setTab,
-    minting,
     ready,
     sessionBootstrapped,
     showModal,
@@ -1068,19 +972,12 @@ function useWalletAppController() {
     handleSeedLiquidity,
     handleUnwrapWeth,
     referralInvites,
-    boostCall,
-    gmCall,
-    gnCall,
-    ciCall,
     txCaps,
     ref,
     showToast,
     handleConnect,
     handleDisconnect,
-    handleCheckInSuccess,
-    handleBoostSuccess,
     syncCheckInStatus,
-    doNativeTx,
     pointsRevision,
     setPointsRevision,
     siweAuthenticated,
