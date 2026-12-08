@@ -20,6 +20,7 @@ import {
 import { FEE_SHARE_CREATOR_BPS } from "@/lib/launchpad/fee-split";
 import LinkedAccounts from "@/components/drops/LinkedAccounts";
 import InviteEarnCard from "@/components/stocks/InviteEarnCard";
+import ProfileStocks from "@/components/profile/ProfileStocks";
 
 function estimateCreatorEthFromVolume(volumeUsd: number, ethUsd: number): number {
   const feePct = LAUNCHPAD_PLATFORM_FEE_BPS / 10000;
@@ -118,79 +119,73 @@ export default function CreatorProfilePanel({
     setProfile(next);
   }, []);
 
-  return (
-    <div className="mx-auto max-w-6xl space-y-6 w-full min-w-0">
-      {/* SIWE Sign-In Banner if Owner connected but not signed in */}
-      {isOwner && !siweAuthenticated && connectedAddress && onSiweSignIn && (
-        <SiweSignInBanner
-          walletAddress={connectedAddress}
-          authenticated={false}
-          signingIn={siweSigningIn}
-          onSignIn={onSiweSignIn}
-        />
-      )}
+  const header = (sections?: React.ReactNode) => (
+    <ProfileHeader
+      address={address}
+      profile={profile}
+      isOwner={isOwner}
+      onProfileSaved={onProfileSaved}
+      siweAuthenticated={siweAuthenticated}
+      onSiweSignIn={onSiweSignIn}
+    >
+      {sections}
+    </ProfileHeader>
+  );
+  const launches = (
+    <>
+      <CreatorStats
+        address={address}
+        loading={loading}
+        launches={stats.launches}
+        earningsDisplay={earningsDisplay}
+        isEstimatedEarnings={creatorRevenue?.estimated || creatorRevenue?.eventCount === 0}
+        volume24h={stats.totalVol}
+        totalMcap={stats.totalMcap}
+        isOwner={isOwner}
+      />
+      <ProfileTabs tokens={tokens} markets={markets} creatorRevenue={creatorRevenue} address={address} isOwner={isOwner} loading={loading} onOpenToken={onOpenToken} />
+    </>
+  );
 
-      {/* Slim, Dismissible Launch Promo Banner (replaces bulky Everything You Need block) */}
-      <LaunchPromoBanner />
-
-      {/* Two-Column Responsive Layout:
-          Desktop: Left = Header + Stats + Tabs, Right = Sticky Daily Panel
-          Mobile: Stacked (Header, Stats, Tabs, Daily actions) */}
-      <div className="grid lg:grid-cols-12 gap-6 items-start w-full min-w-0">
-        {/* Main Column */}
-        <div className={isOwner ? "lg:col-span-8 space-y-6 w-full min-w-0" : "lg:col-span-12 space-y-6 w-full min-w-0"}>
-          {/* 1. Profile Header (Identity card, avatar, Basename, socials, edit/share) */}
-          <ProfileHeader
-            address={address}
-            profile={profile}
-            isOwner={isOwner}
-            onProfileSaved={onProfileSaved}
-            siweAuthenticated={siweAuthenticated}
-            onSiweSignIn={onSiweSignIn}
-          />
-
-          {/* 2. Stats Row (4 tiles: Launches, Earnings, 24h Volume, Total Mcap) */}
-          <CreatorStats
-            address={address}
-            loading={loading}
-            launches={stats.launches}
-            earningsDisplay={earningsDisplay}
-            isEstimatedEarnings={creatorRevenue?.estimated || creatorRevenue?.eventCount === 0}
-            volume24h={stats.totalVol}
-            totalMcap={stats.totalMcap}
-            isOwner={isOwner}
-          />
-
-          {/* 3. Main Tabs (Launches | Revenue | Vesting | Activity) */}
-          <ProfileTabs
-            tokens={tokens}
-            markets={markets}
-            creatorRevenue={creatorRevenue}
-            address={address}
-            isOwner={isOwner}
-            loading={loading}
-            onOpenToken={onOpenToken}
-          />
-
-          {/* Mobile view of Daily Actions (stacked at bottom for owner) */}
-          {isOwner && (
-            <div className="block lg:hidden w-full min-w-0 space-y-6">
-              <DailyActionsPanel onRequestConnect={onConnect} />
-              <InviteEarnCard walletAddress={connectedAddress ?? null} />
-              <LinkedAccounts address={connectedAddress ?? null} connType={connType} title="Linked accounts" />
-            </div>
-          )}
-        </div>
-
-        {/* Right Sticky Column: Daily Actions (Desktop only, for owner) */}
-        {isOwner && (
-          <div className="hidden lg:block lg:col-span-4 sticky top-24 w-full min-w-0 space-y-6">
-            <DailyActionsPanel onRequestConnect={onConnect} />
-            <InviteEarnCard walletAddress={connectedAddress ?? null} />
-            <LinkedAccounts address={connectedAddress ?? null} connType={connType} title="Linked accounts" />
-          </div>
-        )}
+  // A visitor sees the public creator page.
+  if (!isOwner) {
+    return (
+      <div className="mx-auto max-w-6xl space-y-6 w-full min-w-0">
+        <LaunchPromoBanner />
+        {header()}
+        {launches}
       </div>
+    );
+  }
+
+  // The owner's page: one card with who they are, their stocks (each with Share) and their invite link,
+  // so sharing and earning are found first. Launches, linked accounts and the daily actions come after.
+  return (
+    <div className="mx-auto max-w-4xl space-y-6 w-full min-w-0">
+      {!siweAuthenticated && connectedAddress && onSiweSignIn && (
+        <SiweSignInBanner walletAddress={connectedAddress} authenticated={false} signingIn={siweSigningIn} onSignIn={onSiweSignIn} />
+      )}
+      {header(
+        <>
+          <ProfileStocks wallet={creator} bare />
+          <InviteEarnCard walletAddress={connectedAddress ?? null} bare />
+        </>
+      )}
+      <section aria-label="Your token launches" className="space-y-6 w-full min-w-0">
+        <h2 className="text-base font-black text-[var(--ink)]">Your token launches</h2>
+        <LaunchPromoBanner />
+        {launches}
+      </section>
+      <LinkedAccounts address={connectedAddress ?? null} connType={connType} title="Linked accounts" />
+      <details className="group rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface)]">
+        <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between px-4 text-sm font-bold text-[var(--ink)]">
+          Daily check-in, boost, GM and GN
+          <span aria-hidden className="text-[var(--ink-muted)] transition group-open:rotate-180">⌄</span>
+        </summary>
+        <div className="p-2 pt-0">
+          <DailyActionsPanel onRequestConnect={onConnect} />
+        </div>
+      </details>
     </div>
   );
 }

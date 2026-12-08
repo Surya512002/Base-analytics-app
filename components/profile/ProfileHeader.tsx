@@ -31,6 +31,8 @@ interface ProfileHeaderProps {
   siweAuthenticated?: boolean;
   onSiweSignIn?: () => void | Promise<boolean | void>;
   onToast?: (msg: string) => void;
+  /** Sections shown inside the card under the name (the owner's stocks and invite link). */
+  children?: React.ReactNode;
 }
 
 export default function ProfileHeader({
@@ -41,6 +43,7 @@ export default function ProfileHeader({
   siweAuthenticated = false,
   onSiweSignIn,
   onToast,
+  children,
 }: ProfileHeaderProps) {
   const [copiedAddr, setCopiedAddr] = useState(false);
   const [copiedLink, setCopiedLink] = useState(false);
@@ -250,6 +253,8 @@ export default function ProfileHeader({
             )}
           </div>
         </div>
+
+        {children && <div className="mt-5 divide-y divide-[var(--border-subtle)] border-t border-[var(--border-subtle)] [&>*]:pt-5 [&>*:not(:last-child)]:pb-5">{children}</div>}
 
         {/* Profile Completion Bar (Only shown for owner if incomplete) */}
         {isOwner && !hasProfile && (
