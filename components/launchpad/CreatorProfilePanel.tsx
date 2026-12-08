@@ -119,7 +119,7 @@ export default function CreatorProfilePanel({
     setProfile(next);
   }, []);
 
-  const header = (
+  const header = (sections?: React.ReactNode) => (
     <ProfileHeader
       address={address}
       profile={profile}
@@ -127,7 +127,9 @@ export default function CreatorProfilePanel({
       onProfileSaved={onProfileSaved}
       siweAuthenticated={siweAuthenticated}
       onSiweSignIn={onSiweSignIn}
-    />
+    >
+      {sections}
+    </ProfileHeader>
   );
   const launches = (
     <>
@@ -150,32 +152,40 @@ export default function CreatorProfilePanel({
     return (
       <div className="mx-auto max-w-6xl space-y-6 w-full min-w-0">
         <LaunchPromoBanner />
-        {header}
+        {header()}
         {launches}
       </div>
     );
   }
 
-  // The owner's page, most used first: check in, then their stocks and invite link (sharing earns), then
-  // who they are, and last their token launches and the optional daily contract actions.
+  // The owner's page: one card with who they are, their stocks (each with Share) and their invite link,
+  // so sharing and earning are found first. Launches, linked accounts and the daily actions come after.
   return (
-    <div className="mx-auto max-w-6xl space-y-6 w-full min-w-0">
+    <div className="mx-auto max-w-4xl space-y-6 w-full min-w-0">
       {!siweAuthenticated && connectedAddress && onSiweSignIn && (
         <SiweSignInBanner walletAddress={connectedAddress} authenticated={false} signingIn={siweSigningIn} onSignIn={onSiweSignIn} />
       )}
-      <DailyActionsPanel onRequestConnect={onConnect} part="checkin" />
-      <div className="grid gap-6 lg:grid-cols-2 items-start w-full min-w-0">
-        <ProfileStocks wallet={creator} />
-        <InviteEarnCard walletAddress={connectedAddress ?? null} />
-      </div>
-      {header}
-      <LinkedAccounts address={connectedAddress ?? null} connType={connType} title="Linked accounts" />
+      {header(
+        <>
+          <ProfileStocks wallet={creator} bare />
+          <InviteEarnCard walletAddress={connectedAddress ?? null} bare />
+        </>
+      )}
       <section aria-label="Your token launches" className="space-y-6 w-full min-w-0">
         <h2 className="text-base font-black text-[var(--ink)]">Your token launches</h2>
         <LaunchPromoBanner />
         {launches}
       </section>
-      <DailyActionsPanel onRequestConnect={onConnect} part="extras" />
+      <LinkedAccounts address={connectedAddress ?? null} connType={connType} title="Linked accounts" />
+      <details className="group rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface)]">
+        <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between px-4 text-sm font-bold text-[var(--ink)]">
+          Daily check-in, boost, GM and GN
+          <span aria-hidden className="text-[var(--ink-muted)] transition group-open:rotate-180">⌄</span>
+        </summary>
+        <div className="p-2 pt-0">
+          <DailyActionsPanel onRequestConnect={onConnect} />
+        </div>
+      </details>
     </div>
   );
 }

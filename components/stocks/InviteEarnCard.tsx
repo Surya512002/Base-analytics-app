@@ -13,7 +13,7 @@ const SHARE_TEXT = "I trade tokenized stocks on Base with Base Analytics. Join w
 const amountText = (n: number) => (n >= 1 ? n.toLocaleString(undefined, { maximumFractionDigits: 4 }) : n.toPrecision(3));
 
 /** Invite link plus what the wallet has earned from invite fees, read from its transfers on Base. */
-export default function InviteEarnCard({ walletAddress }: { walletAddress: string | null }) {
+export default function InviteEarnCard({ walletAddress, bare = false }: { walletAddress: string | null; /** Inside another card: no frame of its own. */ bare?: boolean }) {
   const [earnings, setEarnings] = useState<Earnings | null>(null);
   const [ethUsd, setEthUsd] = useState<number | null>(null);
   const [copied, setCopied] = useState(false);
@@ -63,7 +63,7 @@ export default function InviteEarnCard({ walletAddress }: { walletAddress: strin
   const button = "inline-flex min-h-11 cursor-pointer items-center justify-center rounded-xl px-3 text-xs font-bold";
 
   return (
-    <section aria-label="Invite and earn" className="space-y-3 rounded-3xl border border-[var(--border-subtle)] bg-[var(--surface)] p-4 text-xs text-[var(--ink-muted)] sm:p-5">
+    <section aria-label="Invite and earn" className={`space-y-3 text-xs text-[var(--ink-muted)] ${bare ? "" : "rounded-3xl border border-[var(--border-subtle)] bg-[var(--surface)] p-4 sm:p-5"}`}>
       <h3 className="flex items-center gap-2 text-sm font-black text-[var(--ink)]">
         <Gift size={16} aria-hidden className="text-[var(--brand-text)]" /> Invite friends, earn on their stock trades
       </h3>

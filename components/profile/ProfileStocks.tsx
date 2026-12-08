@@ -19,7 +19,7 @@ const usd = (n: number) => n.toLocaleString("en-US", { style: "currency", curren
  * each, so sharing (and earning from invites) is one tap away. The full Holdings page keeps the mix,
  * rebalancing, borrowing and trade history.
  */
-export default function ProfileStocks({ wallet }: { wallet: string }) {
+export default function ProfileStocks({ wallet, bare = false }: { wallet: string; /** Inside another card: no frame of its own. */ bare?: boolean }) {
   const holdings = useWalletHoldings(wallet);
   const cost = useCostBasis(wallet);
   const stocks = useMemo(
@@ -36,7 +36,7 @@ export default function ProfileStocks({ wallet }: { wallet: string }) {
   if (!holdings.loading && !unread && stocks.length === 0) return <FirstBuy />;
 
   return (
-    <section aria-label="Your stocks" className="space-y-3 rounded-3xl border border-[var(--border-subtle)] bg-[var(--surface)] p-4 sm:p-5">
+    <section aria-label="Your stocks" className={`space-y-3 ${bare ? "" : "rounded-3xl border border-[var(--border-subtle)] bg-[var(--surface)] p-4 sm:p-5"}`}>
       <div className="flex items-start justify-between gap-3">
         <div>
           <h2 className="flex items-center gap-2 text-sm font-black text-[var(--ink)]">
