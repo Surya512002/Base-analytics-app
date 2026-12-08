@@ -19,6 +19,7 @@ import {
 } from "@/lib/constants/launchpad";
 import { FEE_SHARE_CREATOR_BPS } from "@/lib/launchpad/fee-split";
 import LinkedAccounts from "@/components/drops/LinkedAccounts";
+import InviteEarnCard from "@/components/stocks/InviteEarnCard";
 
 function estimateCreatorEthFromVolume(volumeUsd: number, ethUsd: number): number {
   const feePct = LAUNCHPAD_PLATFORM_FEE_BPS / 10000;
@@ -175,6 +176,7 @@ export default function CreatorProfilePanel({
           {isOwner && (
             <div className="block lg:hidden w-full min-w-0 space-y-6">
               <DailyActionsPanel onRequestConnect={onConnect} />
+              <InviteEarnCard walletAddress={connectedAddress ?? null} />
               <LinkedAccounts address={connectedAddress ?? null} connType={connType} title="Linked accounts" />
             </div>
           )}
@@ -184,6 +186,7 @@ export default function CreatorProfilePanel({
         {isOwner && (
           <div className="hidden lg:block lg:col-span-4 sticky top-24 w-full min-w-0 space-y-6">
             <DailyActionsPanel onRequestConnect={onConnect} />
+            <InviteEarnCard walletAddress={connectedAddress ?? null} />
             <LinkedAccounts address={connectedAddress ?? null} connType={connType} title="Linked accounts" />
           </div>
         )}

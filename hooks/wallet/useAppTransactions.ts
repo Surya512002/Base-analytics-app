@@ -21,6 +21,9 @@ import { LAUNCHPAD_TREASURY } from "@/lib/constants/launchpad";
 import { splitGrossAmount } from "@/lib/launchpad/fees";
 import { getPlatformFeeBps } from "@/lib/constants/launchpad";
 import { splitPlatformFee } from "@/lib/launchpad/fee-split";
+import { splitInviteFee, validInviter } from "@/lib/referral/stock-invite";
+import { readStoredReferrer } from "@/lib/utils/referral";
+import { getTokenizedStockByAddress } from "@/lib/stocks/tokenized-stocks-registry";
 import {
   encodeCreateB20Calldata,
   encodeB20ApproveCalldata,
@@ -101,12 +104,28 @@ export function pushFeeSplitCalls(
     referrerBoostBps?: number;
     /** Skip fee transfers back to the payer (avoids a useless self-send popup). */
     payer?: `0x${string}`;
+    /** Stock trades only: whoever invited the trader gets STOCK_INVITE_SHARE_BPS of the fee. */
+    inviter?: string | null;
   }
 ) {
   if (fee <= BigInt(0)) return;
 
   const skipSelf = (to: string) =>
     Boolean(opts.payer && to.toLowerCase() === opts.payer.toLowerCase());
+
+  const inviter = opts.creator ? null : validInviter(opts.inviter, opts.payer);
+  if (inviter && !skipSelf(LAUNCHPAD_TREASURY)) {
+    const split = splitInviteFee(fee);
+    for (const [to, amount] of [[LAUNCHPAD_TREASURY, split.treasury], [inviter, split.inviter]] as const) {
+      if (amount <= BigInt(0)) continue;
+      calls.push(
+        opts.native
+          ? buildNativeTransferCall(to, amount)
+          : buildContractCall(opts.token, encodeErc20TransferCalldata(to, amount))
+      );
+    }
+    return;
+  }
 
   if (!opts.creator) {
     if (opts.native) {
@@ -604,6 +623,8 @@ export function useAppTransactions({
         }
 
         const referrerBoostBps = 0;
+        // Whoever invited this trader (first ?ref= link they opened) earns part of the fee on stock trades.
+        const inviter = !quote.isLaunchedToken && getTokenizedStockByAddress(token) ? readStoredReferrer() : null;
         const calls = [];
         const payIsNative = payAsset === "eth";
         const isLaunched = Boolean(quote.isLaunchedToken);
@@ -688,6 +709,7 @@ export function useAppTransactions({
                 referrer,
                 referrerBoostBps,
                 payer: recipient,
+                inviter,
               });
             }
           }
@@ -803,6 +825,7 @@ export function useAppTransactions({
                 referrer,
                 referrerBoostBps,
                 payer: recipient,
+                inviter,
               });
             }
           }
