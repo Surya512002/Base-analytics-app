@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { pushFeeSplitCalls } from "@/hooks/wallet/useAppTransactions";
+import { lacksGasEth, pushFeeSplitCalls } from "@/hooks/wallet/useAppTransactions";
 import { LAUNCHPAD_TREASURY } from "@/lib/constants/launchpad";
 import type { ContractCall } from "@/lib/utils/tx";
 
@@ -44,5 +44,13 @@ describe("App Transactions Hook & Utilities Suite", () => {
       creator: null,
     });
     expect(calls).toHaveLength(0);
+  });
+});
+
+describe("ETH for the network fee", () => {
+  it("stops a sale from a wallet with no ETH left, and lets one with a few cents through", () => {
+    expect(lacksGasEth(BigInt(0))).toBe(true);
+    expect(lacksGasEth(BigInt(1_000_000_000_000))).toBe(true); // 0.000001 ETH
+    expect(lacksGasEth(BigInt(20_000_000_000_000))).toBe(false); // 0.00002 ETH, ~5 cents
   });
 });

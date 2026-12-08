@@ -85,6 +85,11 @@ import { belowFloor } from "@/lib/swap/price-guard";
 import { buildBasketCalls, encodeTokenBuy } from "@/lib/swap/basket-buy";
 import { fetchBasketQuote } from "@/lib/swap/basket-quote";
 
+/** Below this the wallet can't pay a swap's network fee on Base (a smart-wallet sale costs ~0.000002-0.000007 ETH). */
+export const MIN_GAS_ETH_WEI = BigInt(5_000_000_000_000); // 0.000005 ETH, about 1-2 cents
+
+export const lacksGasEth = (ethWei: bigint) => ethWei < MIN_GAS_ETH_WEI;
+
 export function pushFeeSplitCalls(
   calls: ReturnType<typeof buildContractCall>[],
   fee: bigint,
@@ -800,6 +805,16 @@ export function useAppTransactions({
                 payer: recipient,
               });
             }
+          }
+        }
+
+        // The gas sponsor does not cover swaps, so the wallet pays the network fee in ETH. With none left
+        // (it all went into a buy), the wallet only says "make sure you have enough funds".
+        if (args.direction === "sell" || !payIsNative) {
+          const ethWei = await createBasePublicClient().getBalance({ address: recipient }).catch(() => null);
+          if (ethWei !== null && lacksGasEth(ethWei)) {
+            showToast("❌ You need a little ETH on Base for the network fee (usually under 1 cent). Your wallet has almost none. Add about $0.50 of ETH, then try again.", "");
+            return false;
           }
         }
 
