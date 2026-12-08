@@ -14,7 +14,7 @@ import {
   resolveActiveConnType,
   persistConnType,
 } from "@/lib/utils/wallet-connection";
-import { sendAppTransactions, walletBatchesCalls } from "@/lib/utils/send-app-tx";
+import { sendAppTransactions, walletBatchesCalls, walletGetsSponsor } from "@/lib/utils/send-app-tx";
 import { wrapSwapBatchForBrowserWallet } from "@/lib/swap/zap-batch";
 import { preflightB20Launch, simulateB20Create } from "@/lib/b20/preflight";
 import { LAUNCHPAD_TREASURY } from "@/lib/constants/launchpad";
@@ -93,6 +93,14 @@ import { fetchBasketQuote } from "@/lib/swap/basket-quote";
 export const MIN_GAS_ETH_WEI = BigInt(5_000_000_000_000); // 0.000005 ETH, about 1-2 cents
 
 export const lacksGasEth = (ethWei: bigint) => ethWei < MIN_GAS_ETH_WEI;
+
+/**
+ * A USDC buy of a listed stock from a wallet the app's gas sponsor serves: the sponsor pays the network fee,
+ * so the wallet needs no ETH. Its calls touch only USDC (approve, fee) and a trusted swap router, which is
+ * what the sponsor allowlist covers. If the sponsor still refuses, the send falls back to the wallet paying.
+ */
+export const sponsoredStockBuy = (o: { direction: "buy" | "sell"; payAsset: SwapAsset; isStock: boolean; walletSponsored: boolean }) =>
+  o.direction === "buy" && o.payAsset === "usdc" && o.isStock && o.walletSponsored;
 
 export function pushFeeSplitCalls(
   calls: ReturnType<typeof buildContractCall>[],
@@ -832,9 +840,19 @@ export function useAppTransactions({
           }
         }
 
-        // The gas sponsor does not cover swaps, so the wallet pays the network fee in ETH. With none left
-        // (it all went into a buy), the wallet only says "make sure you have enough funds".
-        if (args.direction === "sell" || !payIsNative) {
+        // Most swaps are not sponsored, so the wallet pays the network fee in ETH. With none left (it all
+        // went into a buy), the wallet only says "make sure you have enough funds". USDC stock buys from
+        // sponsored wallets are the exception: the app pays their fee.
+        const sponsored =
+          args.direction === "buy" &&
+          payAsset === "usdc" &&
+          sponsoredStockBuy({
+            direction: args.direction,
+            payAsset,
+            isStock: !quote.isLaunchedToken && Boolean(getTokenizedStockByAddress(token)),
+            walletSponsored: await walletGetsSponsor(activeConn),
+          });
+        if ((args.direction === "sell" || !payIsNative) && !sponsored) {
           const ethWei = await createBasePublicClient().getBalance({ address: recipient }).catch(() => null);
           if (ethWei !== null && lacksGasEth(ethWei)) {
             showToast("❌ You need a little ETH on Base for the network fee (usually under 1 cent). Your wallet has almost none. Add about $0.50 of ETH, then try again.", "");

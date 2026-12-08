@@ -1,7 +1,7 @@
 import { getEip1193Provider } from "@/app/connection";
 import type { ConnectionType } from "@/lib/types/wallet";
 import { assertTrustedApprovals } from "@/lib/security/trusted-spenders";
-import { getSendCallsCapabilities } from "@/lib/utils/paymaster";
+import { getSendCallsCapabilities, supportsPaymaster } from "@/lib/utils/paymaster";
 import type { ContractCall } from "@/lib/utils/tx";
 import {
   prepareCallsForWalletSendCalls,
@@ -633,6 +633,11 @@ async function sendGroupedAppCalls(
  * browser wallets, which get one prompt per call. */
 export async function walletBatchesCalls(connType: ConnectionType): Promise<boolean> {
   return prefersWalletSendCalls(connType, Boolean(await detectMiniAppConnType()));
+}
+
+/** True when the app's gas sponsor can pay this wallet's network fee (smart wallets and the Base app, on Base). */
+export async function walletGetsSponsor(connType: ConnectionType): Promise<boolean> {
+  return supportsPaymaster(connType, Boolean(await detectMiniAppConnType()));
 }
 
 export function prefersWalletSendCalls(
