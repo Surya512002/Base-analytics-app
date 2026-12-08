@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { lacksGasEth, pushFeeSplitCalls } from "@/hooks/wallet/useAppTransactions";
+import { lacksGasEth, pushFeeSplitCalls, sponsoredStockBuy } from "@/hooks/wallet/useAppTransactions";
 import { LAUNCHPAD_TREASURY } from "@/lib/constants/launchpad";
 import type { ContractCall } from "@/lib/utils/tx";
 
@@ -52,5 +52,19 @@ describe("ETH for the network fee", () => {
     expect(lacksGasEth(BigInt(0))).toBe(true);
     expect(lacksGasEth(BigInt(1_000_000_000_000))).toBe(true); // 0.000001 ETH
     expect(lacksGasEth(BigInt(20_000_000_000_000))).toBe(false); // 0.00002 ETH, ~5 cents
+  });
+});
+
+describe("sponsored stock buys", () => {
+  const buy = { direction: "buy" as const, payAsset: "usdc" as const, isStock: true, walletSponsored: true };
+  it("lets a sponsored wallet buy a listed stock with USDC and no ETH", () => {
+    expect(sponsoredStockBuy(buy)).toBe(true);
+  });
+  it("keeps the ETH check for every other swap", () => {
+    expect(sponsoredStockBuy({ ...buy, walletSponsored: false })).toBe(false); // browser wallets: no sponsor
+    expect(sponsoredStockBuy({ ...buy, direction: "sell" })).toBe(false);
+    expect(sponsoredStockBuy({ ...buy, payAsset: "eth" })).toBe(false);
+    expect(sponsoredStockBuy({ ...buy, payAsset: "token" })).toBe(false);
+    expect(sponsoredStockBuy({ ...buy, isStock: false })).toBe(false); // launched or other tokens
   });
 });
