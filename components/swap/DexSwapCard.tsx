@@ -1489,6 +1489,7 @@ export default function DexSwapCard({
             holdingUsd={finished.holding != null && toUsd != null ? Number(formatUnits(finished.holding, finished.decimals)) * toUsd : null}
             onSell={to?.kind === "token" && !DOLLAR_PEGGED.has(to.symbol.toUpperCase()) ? () => sellJustBought(finished.got!, finished.decimals) : undefined}
             onClose={() => setFinished(null)}
+            autoInvestToken={to?.kind === "token" && isListedStock(to) && !isListedStock(from) ? to.address : undefined}
           />
         )}
 

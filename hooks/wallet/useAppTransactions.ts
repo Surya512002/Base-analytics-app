@@ -22,7 +22,8 @@ import { splitGrossAmount } from "@/lib/launchpad/fees";
 import { getPlatformFeeBps } from "@/lib/constants/launchpad";
 import { splitPlatformFee } from "@/lib/launchpad/fee-split";
 import { splitInviteFee, validInviter } from "@/lib/referral/stock-invite";
-import { resolveInviter } from "@/lib/utils/referral";
+import { reportInvitePaid, resolveInviter } from "@/lib/utils/referral";
+import { txErrorText } from "@/lib/utils/tx-error-text";
 import { getTokenizedStockByAddress } from "@/lib/stocks/tokenized-stocks-registry";
 import {
   encodeCreateB20Calldata,
@@ -860,6 +861,7 @@ export function useAppTransactions({
           atomicBatch: true,
         });
         if (setSponsored) setSponsored((s) => s + 1);
+        if (inviter) reportInvitePaid(hash, inviter);
 
         if (isLaunched && creator && swapFee > BigInt(0)) {
           const split = splitPlatformFee(swapFee, {
@@ -914,11 +916,8 @@ export function useAppTransactions({
         }
         return true;
       } catch (e) {
-        const msg =
-          e instanceof Error ? e.message.split("\n")[0] : "Swap failed";
-        if (!msg.toLowerCase().includes("reject")) {
-          showToast(`❌ ${msg}`, "");
-        }
+        const msg = txErrorText(e, "Swap failed");
+        if (msg) showToast(`❌ ${msg}`, "");
         return false;
       } finally {
         setSwapLoading(false);
@@ -978,7 +977,8 @@ export function useAppTransactions({
             return false;
           }
         }
-        const plan = buildBasketCalls(buyer, legs, allowances, await resolveInviter(buyer));
+        const basketInviter = await resolveInviter(buyer);
+        const plan = buildBasketCalls(buyer, legs, allowances, basketInviter);
         if (!plan.ok) {
           showToast(`❌ ${plan.error}`, "");
           return false;
@@ -1000,6 +1000,7 @@ export function useAppTransactions({
           toSend = wrapped.calls;
         }
         const hash = await sendAppTransactions(activeConn, wallet.address, toSend, { atomicBatch: true });
+        if (basketInviter) reportInvitePaid(hash, basketInviter);
         if (setSponsored) setSponsored((s) => s + 1);
         const nextKeys = bumpWeeklyTxKey(wallet.address, "swap");
         setTxKeys((k) => ({ ...k, ...nextKeys }));
@@ -1008,8 +1009,8 @@ export function useAppTransactions({
         showToast(`✅ Bought ${legs.length} stock${legs.length === 1 ? "" : "s"}`, hash);
         return true;
       } catch (e) {
-        const msg = e instanceof Error ? e.message.split("\n")[0]! : "Purchase failed";
-        if (!msg.toLowerCase().includes("reject")) showToast(`❌ ${msg}`, "");
+        const msg = txErrorText(e, "Purchase failed");
+        if (msg) showToast(`❌ ${msg}`, "");
         return false;
       } finally {
         setSwapLoading(false);
@@ -1066,10 +1067,8 @@ export function useAppTransactions({
         showToast(`💧 ${args.symbol} pool seeded on ${seedDexLabel(args.seedDex ?? "aerodrome")}`, hash);
         return true;
       } catch (e) {
-        const msg = e instanceof Error ? e.message.split("\n")[0] : "Seed failed";
-        if (!msg.toLowerCase().includes("reject")) {
-          showToast(`❌ ${msg}`, "");
-        }
+        const msg = txErrorText(e, "Seed failed");
+        if (msg) showToast(`❌ ${msg}`, "");
         return false;
       } finally {
         setSwapLoading(false);
@@ -1113,10 +1112,8 @@ export function useAppTransactions({
       showToast("Unwrapped WETH to native ETH", hash);
       return true;
     } catch (e) {
-      const msg = e instanceof Error ? e.message.split("\n")[0] : "Unwrap failed";
-      if (!msg.toLowerCase().includes("reject")) {
-        showToast(`❌ ${msg}`, "");
-      }
+      const msg = txErrorText(e, "Unwrap failed");
+      if (msg) showToast(`❌ ${msg}`, "");
       return false;
     } finally {
       setSwapLoading(false);

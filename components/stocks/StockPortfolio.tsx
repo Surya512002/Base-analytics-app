@@ -6,7 +6,8 @@ import { Loader2, PieChart, Plus, RefreshCw, Scale, Trash2, TrendingUp, Wallet }
 import { useWalletHoldings } from "@/hooks/useWalletHoldings";
 import ShareCount from "@/components/stocks/ShareCount";
 import { HoldingCost } from "@/components/stocks/CostNotes";
-import ShareGain from "@/components/stocks/ShareGain";
+import ShareGain, { SharePortfolio } from "@/components/stocks/ShareGain";
+import FirstBuy from "@/components/stocks/FirstBuy";
 import { useCostBasis } from "@/hooks/useCostBasis";
 import WaitingRewards from "@/components/stocks/WaitingRewards";
 import TradeHistory from "@/components/stocks/TradeHistory";
@@ -308,6 +309,7 @@ export default function StockPortfolio({
             <p className="text-xs text-[var(--ink-muted)]">
               {held.length === 0 ? "No tokenized stocks in this wallet yet." : `${held.length} stock${held.length === 1 ? "" : "s"} · ${usd(totalUsd)}${lockedUsd > 0 ? ` · ${usd(lockedUsd)} locked as loan security` : ""}`}
             </p>
+            {held.length > 0 && <SharePortfolio wallet={walletAddress} cost={cost} holdings={held} />}
           </div>
         </div>
         <button type="button" onClick={refreshAll} aria-label="Refresh holdings" className="flex h-9 w-9 items-center justify-center rounded-xl border border-[var(--border-subtle)] text-[var(--ink-muted)] hover:text-[var(--ink)]">
@@ -322,14 +324,7 @@ export default function StockPortfolio({
       {earnable.length > 0 && <WhatStocksEarn holdings={earnable} markets={markets} onOpenStock={onOpenStock} />}
 
       {held.length === 0 ? (
-        <div className="rounded-2xl border border-dashed border-[var(--border-subtle)] p-6 text-center text-xs text-[var(--ink-muted)]">
-          Buy a stock or a basket first, then come back to set your mix.
-          <div className="mt-3">
-            <Link href="/explore" className="inline-flex min-h-[40px] items-center rounded-xl bg-[var(--brand)] px-4 text-xs font-bold text-white">
-              Browse stocks
-            </Link>
-          </div>
-        </div>
+        holdings.loading ? null : <FirstBuy />
       ) : (
         <div className="overflow-hidden rounded-3xl border border-[var(--border-subtle)] bg-[var(--surface)]">
           <ul className="divide-y divide-[var(--border-subtle)]">
@@ -612,7 +607,7 @@ export default function StockPortfolio({
       )}
 
       <IndexBorrowCard walletAddress={walletAddress} connType={connType} preferred={targets ? Object.keys(targets) : null} borrow={borrow} />
-      <TradeHistory cost={cost} />
+      <TradeHistory cost={cost} wallet={walletAddress} />
     </section>
   );
 }

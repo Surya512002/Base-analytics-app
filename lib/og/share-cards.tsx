@@ -567,7 +567,18 @@ export function renderGiftShareCard(data: GiftShareData | null): ReactElement {
 // ───────────────────────────── profit card ─────────────────────────────
 
 /** "Up 14.2% on NVDA": a holder's real profit or loss, worked out on the server (lib/og/profit-card-data.ts). */
+/** The words around a profit card's percentage, shared by the image and the /gain page. */
+export function profitCardWords(data: { kind?: "holding" | "sale" | "portfolio"; count?: number; ticker: string; name: string; gainPct: number }) {
+  const up = data.gainPct >= 0;
+  const n = data.count ?? 1;
+  if (data.kind === "sale") return { heading: `I sold ${data.ticker} at a ${up ? "gain" : "loss"}`, detail: `${data.name} · tokenized stock · one sale on Base, against what I paid` };
+  if (data.kind === "portfolio") return { heading: `My stock portfolio is ${up ? "up" : "down"}`, detail: `${n} tokenized stock${n === 1 ? "" : "s"} · from my own buys on Base` };
+  return { heading: `I'm ${up ? "up" : "down"} on ${data.ticker}`, detail: `${data.name} · tokenized stock · from my own buys on Base` };
+}
+
 export function renderProfitCard(data: {
+  kind?: "holding" | "sale" | "portfolio";
+  count?: number;
   ticker: string;
   name: string;
   gainPct: number;
@@ -576,17 +587,18 @@ export function renderProfitCard(data: {
   const up = data.gainPct >= 0;
   const pct = `${up ? "+" : "−"}${Math.abs(data.gainPct).toFixed(1)}%`;
   const time = data.asOf.toISOString().slice(0, 16).replace("T", " ");
+  const words = profitCardWords(data);
   return (
     <Frame>
       <Brand right="Built on Base" />
       <div style={{ display: "flex", flexDirection: "column", flex: 1, justifyContent: "center" }}>
-        <div style={{ display: "flex", fontSize: 34, fontWeight: 700, color: W.soft }}>{`I'm ${up ? "up" : "down"} on ${data.ticker}`}</div>
+        <div style={{ display: "flex", fontSize: 34, fontWeight: 700, color: W.soft }}>{words.heading}</div>
         <div style={{ display: "flex", fontSize: 150, fontWeight: 800, letterSpacing: -4, marginTop: 4, color: up ? W.up : W.down }}>{pct}</div>
         <div style={{ display: "flex", fontSize: 26, color: W.muted, marginTop: 6 }}>
-          {`${data.name} · tokenized stock · from my own buys on Base, priced ${time} UTC`}
+          {data.kind === "sale" ? words.detail : `${words.detail}, priced ${time} UTC`}
         </div>
       </div>
-      <Footer left="Past results don't predict future ones. Not advice." cta="Trade it with my link →" />
+      <Footer left="Past results don't predict future ones. Not advice." cta={data.kind === "portfolio" ? "Trade stocks with my link →" : "Trade it with my link →"} />
     </Frame>
   );
 }

@@ -43,7 +43,7 @@ export async function GET(request: Request) {
     // Each new card reads a wallet's whole trade history.
     const limited = await limitByIp(request, "og-profit", 30);
     if (limited) return limited;
-    const profit = await profitCardData(params.get("ref") ?? "", params.get("s") ?? "");
+    const profit = await profitCardData(params.get("ref") ?? "", params.get("s") ?? "", params.get("tx") ?? "");
     if (profit) return new ImageResponse(renderProfitCard(profit), { ...OG_SIZE, fonts: ogFonts(), headers: { "Cache-Control": CACHE } });
   }
   const address = params.get("v") === "token" ? params.get("addr") : null;
