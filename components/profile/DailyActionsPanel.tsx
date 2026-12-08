@@ -39,8 +39,11 @@ interface DailyActionConfig {
 
 export default function DailyActionsPanel({
   onRequestConnect,
+  part = "all",
 }: {
   onRequestConnect?: () => void;
+  /** "checkin": the streak and the check-in only; "extras": boost, GM and GN only; "all": everything. */
+  part?: "all" | "checkin" | "extras";
 }) {
   const app = useWalletApp();
   const {
@@ -149,6 +152,8 @@ export default function DailyActionsPanel({
     },
   ];
 
+  const shown = ACTIONS_CONFIG.filter((a) => part === "all" || (part === "checkin") === (a.id === "checkin"));
+
   const handleExecute = async (actionId: "checkin" | "boost" | "gm" | "gn") => {
     if (!isConnected) {
       onRequestConnect?.();
@@ -215,6 +220,13 @@ export default function DailyActionsPanel({
 
   return (
     <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface)] p-4 sm:p-6 shadow-sm space-y-5 w-full min-w-0 overflow-hidden">
+      {part === "extras" ? (
+        <div>
+          <h2 className="text-sm font-black text-[var(--ink)]">More daily actions</h2>
+          <p className="text-xs text-[var(--ink-muted)] mt-1">Optional onchain actions on Base. Each one is a small transaction.</p>
+        </div>
+      ) : (
+      <>
       {/* Header: Title "Daily" & Big Streak */}
       <div className="flex items-start justify-between gap-3">
         <div>
@@ -282,10 +294,12 @@ export default function DailyActionsPanel({
           </div>
         )}
       </div>
+      </>
+      )}
 
-      {/* 4 Uniform Action Rows (All in Base Blue System) */}
+      {/* Action rows (All in Base Blue System) */}
       <div className="space-y-3">
-        {ACTIONS_CONFIG.map((action) => {
+        {shown.map((action) => {
           const Icon = action.icon;
           const isDone =
             action.id === "checkin"
