@@ -109,14 +109,16 @@ export function InviteStrip({ walletAddress }: { walletAddress: string }) {
 
 /**
  * Invite link plus what the wallet has earned from invite fees, read from its transfers on Base.
- * `about` shows only how it works and the top inviters, for a page whose banner already has the link and earnings.
+ * `about` shows only how it works and the top inviters, unframed, for a page whose banner already has the link and earnings.
  */
 export default function InviteEarnCard({ walletAddress, about = false }: { walletAddress: string | null; about?: boolean }) {
   return (
-    <section aria-label="Invite and earn" className="space-y-3 rounded-3xl border border-[var(--border-subtle)] bg-[var(--surface)] p-4 text-xs text-[var(--ink-muted)] sm:p-5">
-      <h3 className="flex items-center gap-2 text-sm font-black text-[var(--ink)]">
-        <Gift size={16} aria-hidden className="text-[var(--brand-text)]" /> {about ? "How invites pay you" : "Invite friends, earn on their stock trades"}
-      </h3>
+    <section aria-label="Invite and earn" className={`space-y-3 text-xs text-[var(--ink-muted)] ${about ? "" : "rounded-3xl border border-[var(--border-subtle)] bg-[var(--surface)] p-4 sm:p-5"}`}>
+      {!about && (
+        <h3 className="flex items-center gap-2 text-sm font-black text-[var(--ink)]">
+          <Gift size={16} aria-hidden className="text-[var(--brand-text)]" /> Invite friends, earn on their stock trades
+        </h3>
+      )}
       <p>
         When someone who joined with your link buys or sells a stock here, you get {SHARE_PCT}% of the app&apos;s 0.1% fee. It is paid
         straight to your wallet in the same trade, with nothing to claim. On a $100 trade that is $0.05.

@@ -37,6 +37,17 @@ interface ProfileHeaderProps {
   banner?: boolean;
 }
 
+/** How much of the profile is filled in: photo, name, bio and a social link, 25% each. */
+export function profileCompletion(profile: CreatorProfile | null | undefined): number {
+  if (!profile) return 0;
+  let score = 0;
+  if (profile.avatarUrl) score += 25;
+  if (profile.displayName?.trim()) score += 25;
+  if (profile.bio?.trim()) score += 25;
+  if (profile.website?.trim() || profile.twitter?.trim() || profile.telegram?.trim()) score += 25;
+  return score;
+}
+
 export default function ProfileHeader({
   address,
   profile,
@@ -68,17 +79,7 @@ export default function ProfileHeader({
   }, [address]);
 
   // Calculate profile completion percentage
-  const completionPercentage = useMemo(() => {
-    if (!profile) return 0;
-    let score = 0;
-    if (profile.avatarUrl) score += 25;
-    if (profile.displayName?.trim()) score += 25;
-    if (profile.bio?.trim()) score += 25;
-    if (profile.website?.trim() || profile.twitter?.trim() || profile.telegram?.trim()) {
-      score += 25;
-    }
-    return score;
-  }, [profile]);
+  const completionPercentage = useMemo(() => profileCompletion(profile), [profile]);
 
   const hasProfile = isCreatorProfileComplete(profile);
 
@@ -260,7 +261,7 @@ export default function ProfileHeader({
         {children && <div className="mt-5 divide-y divide-[var(--border-subtle)] border-t border-[var(--border-subtle)] [&>*]:pt-5 [&>*:not(:last-child)]:pb-5">{children}</div>}
 
         {/* Profile Completion Bar (Only shown for owner if incomplete) */}
-        {isOwner && !hasProfile && (
+        {isOwner && !hasProfile && !banner && (
           <div className="mt-5 pt-4 border-t border-[var(--border-subtle)] space-y-2">
             <div className="flex items-center justify-between text-xs">
               <span className="font-bold text-[var(--ink)] flex items-center gap-1.5">
