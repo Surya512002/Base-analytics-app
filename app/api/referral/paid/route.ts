@@ -3,13 +3,10 @@ import { limitByIp } from "@/lib/api/rate-limit";
 import { sendBaseNotification } from "@/lib/base/notifications-client";
 import { alchemyRpcForKey, getAlchemyKey } from "@/lib/constants/env";
 import { LAUNCHPAD_TREASURY } from "@/lib/constants/launchpad";
-import { fetchDexScreenerBatch, pickBestPair, summarizePair } from "@/lib/launchpad/dexscreener";
-import { USDC_BASE } from "@/lib/launchpad/tokens-base";
-import { MIN_CARD_LIQUIDITY_USD } from "@/lib/og/token-card-data";
 import { alchemyDeps } from "@/lib/plans/history-server";
-import { fetchEthUsd } from "@/lib/prices/eth-usd";
 import { addToBoard, claimPaidTrade } from "@/lib/referral/invite-board";
-import { matchInvitePayments, type AssetTransfer, type InvitePayment } from "@/lib/referral/invite-earnings";
+import { matchInvitePayments, type AssetTransfer } from "@/lib/referral/invite-earnings";
+import { inviteUsd } from "@/lib/referral/invite-usd";
 import { getReadyRedis } from "@/lib/redis-cache";
 import { getTokenizedStockByAddress } from "@/lib/stocks/tokenized-stocks-registry";
 import { createPublicOnlyBaseClient } from "@/lib/utils/base-rpc";
@@ -21,16 +18,6 @@ const HASH = /^0x[0-9a-f]{64}$/;
 const ADDRESS = /^0x[0-9a-f]{40}$/;
 /** Only trades from about the last hour: old ones were either counted already or never reported. */
 const MAX_AGE_BLOCKS = BigInt(1800);
-
-/** USD value of one fee payment from live prices, or 0 when there is no live price (never a guess). */
-async function usdOf(p: InvitePayment): Promise<number> {
-  if (p.token === null) return p.amount * (await fetchEthUsd());
-  if (p.token === USDC_BASE.toLowerCase()) return p.amount;
-  if (!getTokenizedStockByAddress(p.token)) return 0;
-  const pairs = await fetchDexScreenerBatch([p.token]).catch(() => null);
-  const m = summarizePair(p.token, pickBestPair((pairs?.get(p.token) ?? []).filter((x) => x.baseToken?.address?.toLowerCase() === p.token)));
-  return (m.liquidityUsd ?? 0) >= MIN_CARD_LIQUIDITY_USD && m.priceUsd ? p.amount * m.priceUsd : 0;
-}
 
 const money = (usd: number) => (usd < 0.01 ? "under $0.01" : usd.toLocaleString("en-US", { style: "currency", currency: "USD" }));
 
@@ -74,7 +61,7 @@ export async function POST(req: Request) {
     }
     if (paid.length === 0 || !(await claimPaidTrade(redis, hash))) return NextResponse.json({ ok: true, counted: false });
 
-    const usd = (await Promise.all(paid.map(usdOf))).reduce((a, b) => a + b, 0);
+    const { usd } = await inviteUsd(paid);
     await addToBoard(redis, inviter, usd);
     const stock = paid.map((p) => (p.token ? getTokenizedStockByAddress(p.token)?.underlyingTicker : null)).find(Boolean);
     if (process.env.BASE_DASHBOARD_API_KEY?.trim() || process.env.BASE_NOTIFICATIONS_API_KEY?.trim()) {

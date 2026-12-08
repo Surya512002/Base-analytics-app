@@ -3,6 +3,7 @@ import { limitByIp } from "@/lib/api/rate-limit";
 import { alchemyRpcForKey, getAlchemyKey } from "@/lib/constants/env";
 import { alchemyDeps } from "@/lib/plans/history-server";
 import { loadInviteEarnings } from "@/lib/referral/invite-earnings";
+import { inviteUsd } from "@/lib/referral/invite-usd";
 
 export const dynamic = "force-dynamic";
 
@@ -23,7 +24,8 @@ export async function GET(req: Request) {
   const hit = cache.get(address);
   if (hit && Date.now() - hit.at < TTL_MS) return NextResponse.json(hit.body);
   try {
-    const body = { ok: true, ...(await loadInviteEarnings(address, alchemyDeps(alchemyRpcForKey(key)))) };
+    const earned = await loadInviteEarnings(address, alchemyDeps(alchemyRpcForKey(key)));
+    const body = { ok: true, ...earned, ...(await inviteUsd(earned.payments)) };
     if (cache.size >= CACHE_MAX) cache.delete(cache.keys().next().value as string);
     cache.set(address, { at: Date.now(), body });
     return NextResponse.json(body);

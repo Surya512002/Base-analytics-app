@@ -39,6 +39,8 @@ export function matchInvitePayments(toInviter: AssetTransfer[], toTreasury: Asse
     const pair = toTreasury.find(
       (f) =>
         !used.has(f) &&
+        // A payment is never its own pair (the treasury's wallet would otherwise count every fee it gets).
+        f.to.toLowerCase() !== t.to.toLowerCase() &&
         f.from.toLowerCase() === t.from.toLowerCase() &&
         tokenOf(f) === tokenOf(t) &&
         Math.abs(Number(BigInt(f.blockNum) - BigInt(t.blockNum))) <= SAME_TRADE_BLOCKS &&

@@ -90,4 +90,9 @@ describe("invite earnings from transfers on Base", () => {
     const toFriend = [t({ to: FRIEND, value: 500, block: 100, hash: "0xa" }), t({ to: FRIEND, value: 500, block: 101, hash: "0xb" })];
     expect(matchInvitePayments(toFriend, [t({ to: LAUNCHPAD_TREASURY, value: 500, block: 100 })])).toHaveLength(1);
   });
+
+  it("never counts the treasury's own fees as invite fees", () => {
+    const fee = t({ to: LAUNCHPAD_TREASURY, value: 500, block: 100 });
+    expect(matchInvitePayments([fee], [fee])).toHaveLength(0);
+  });
 });
