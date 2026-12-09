@@ -162,10 +162,10 @@
      ────────────────────────────────────────────────────────────── */
   color-scheme: light;
 
-  --ink: #0A1020;
+  --ink: #1B2540;
   --ink-soft: #2A3548;
-  --background: #F6F8FB;
-  --foreground: #0A1020;
+  --background: #F2F4F8;
+  --foreground: #1B2540;
   --surface: #FFFFFF;
   --surface-1: #FFFFFF;
   --surface-2: #EDF1F8;
@@ -184,7 +184,7 @@
   --teal: #0A6B3B;
   --teal-soft: rgba(10, 107, 59, 0.1);
   --lane: linear-gradient(#0052FF, #0052FF);
-  --shadow-card: 0 0 0 1px #E1E6EF;
+  --shadow-card: 0 0 0 1px #DFE4EE;
 
   /* Hover Pop Interaction Tokens - Light Mode */
   --pop-lift: -5px;
@@ -205,10 +205,10 @@
   --bg-hover: rgba(0, 82, 255, 0.05);
   --bg-active: rgba(0, 82, 255, 0.1);
 
-  --border-subtle: #E1E6EF;
+  --border-subtle: #DFE4EE;
   --border-strong: #7A869C;
   --border-focus: var(--brand);
-  --border: #E1E6EF;
+  --border: #DFE4EE;
   --muted: #4A5568;
 
   --ink-muted: #4A5568;
