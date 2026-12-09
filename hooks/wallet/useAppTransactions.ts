@@ -850,7 +850,7 @@ export function useAppTransactions({
             direction: args.direction,
             payAsset,
             isStock: !quote.isLaunchedToken && Boolean(getTokenizedStockByAddress(token)),
-            walletSponsored: await walletGetsSponsor(activeConn),
+            walletSponsored: await walletGetsSponsor(activeConn, recipient),
           });
         if ((args.direction === "sell" || !payIsNative) && !sponsored) {
           const ethWei = await createBasePublicClient().getBalance({ address: recipient }).catch(() => null);

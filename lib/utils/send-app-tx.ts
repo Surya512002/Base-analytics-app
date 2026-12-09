@@ -1,5 +1,6 @@
 import { getEip1193Provider } from "@/app/connection";
 import type { ConnectionType } from "@/lib/types/wallet";
+import { PAYMASTER_URL } from "@/lib/constants/env";
 import { assertTrustedApprovals } from "@/lib/security/trusted-spenders";
 import { getSendCallsCapabilities, supportsPaymaster } from "@/lib/utils/paymaster";
 import type { ContractCall } from "@/lib/utils/tx";
@@ -635,9 +636,18 @@ export async function walletBatchesCalls(connType: ConnectionType): Promise<bool
   return prefersWalletSendCalls(connType, Boolean(await detectMiniAppConnType()));
 }
 
-/** True when the app's gas sponsor can pay this wallet's network fee (smart wallets and the Base app, on Base). */
-export async function walletGetsSponsor(connType: ConnectionType): Promise<boolean> {
-  return supportsPaymaster(connType, Boolean(await detectMiniAppConnType()));
+/** True when the app's gas sponsor can pay this wallet's network fee (smart wallets and Coinbase Wallet, on Base). */
+export async function walletGetsSponsor(connType: ConnectionType, account?: string): Promise<boolean> {
+  if (supportsPaymaster(connType, Boolean(await detectMiniAppConnType()))) return true;
+  // Coinbase Wallet (formerly the Base app) retired mini apps and opens the app as a plain web page, so the
+  // mini-app check above is false there. Ask the wallet itself whether it takes a gas sponsor on Base.
+  if (connType !== "coinbase" || !PAYMASTER_URL) return false;
+  try {
+    const caps = await getProviderCapabilities((await getEip1193Provider(connType)) as unknown as Eip1193, account);
+    return (caps?.paymasterService as { supported?: boolean } | undefined)?.supported === true;
+  } catch {
+    return false;
+  }
 }
 
 export function prefersWalletSendCalls(

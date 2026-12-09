@@ -18,9 +18,12 @@ export const PLACE_HREF: Record<PlaceId, string> = {
   account: "/profile",
 };
 
-/** Computer menu and phone bottom bar. Gifts and Launch are reached from Home and search on phones. */
-export const TOP_NAV: PlaceId[] = ["home", "swap", "markets", "earn", "gifts", "launch", "account"];
-export const DOCK_NAV: PlaceId[] = ["home", "swap", "markets", "earn", "account"];
+/**
+ * Computer menu and phone bottom bar. Swap lives inside Markets (buy and sell beside the chart, /swap for any
+ * token pair), so trading is one place. Gifts and Launch are reached from Home and search on phones.
+ */
+export const TOP_NAV: PlaceId[] = ["home", "markets", "earn", "gifts", "launch", "account"];
+export const DOCK_NAV: PlaceId[] = ["home", "markets", "earn", "gifts", "account"];
 
 export type Entry = {
   id: string;
@@ -36,16 +39,10 @@ export type Group = { id: Exclude<PlaceId, "home" | "launch"> | "help"; title: s
 
 export const GROUPS: Group[] = [
   {
-    id: "swap",
-    title: "Swap",
-    entries: [
-      { id: "swap", title: "Swap", note: "Exchange one token for another", href: "/swap", words: "exchange buy sell convert market order" },
-    ],
-  },
-  {
     id: "markets",
     title: "Markets",
     entries: [
+      { id: "swap", title: "Swap", note: "Exchange any token for another", href: "/swap", words: "exchange buy sell convert market order trade" },
       { id: "stocks", title: "Stocks", note: "Every tokenized stock, with live prices", href: STOCK_LIST_HREF, words: "shares equities nvda aapl tsla buy" },
       { id: "tokens", title: "All tokens", note: "Live tokens, market map and price alerts", href: "/explore", words: "coins explore prices alerts watchlist b20" },
       { id: "chart", title: "Chart", note: "Charts and order book", href: "/trade", words: "candles order book trades terminal trade" },
@@ -115,15 +112,13 @@ export function searchEntries(query: string): Entry[] {
 /** Which menu item to highlight for a page address (and the open tab on "/"). */
 export function placeFor(pathname: string, tab?: string | null): PlaceId {
   const under = (p: string) => pathname === p || pathname.startsWith(`${p}/`);
-  if (under("/explore/token") || under("/swap")) return "swap";
-  if (under("/trade") || under("/explore")) return "markets";
+  if (under("/trade") || under("/explore") || under("/swap")) return "markets";
   if (under("/lend")) return "earn";
   if (under("/drops") || under("/redeem") || under("/claim")) return "gifts";
   if (under("/launch")) return "launch";
   if (under("/profile") || under("/creator")) return "account";
   if (tab === "basehub" || tab === "drops") return "gifts";
-  if (tab === "swap") return "swap";
-  if (tab === "trade") return "markets";
+  if (tab === "swap" || tab === "trade") return "markets";
   if (tab === "lend") return "earn";
   return "home";
 }
