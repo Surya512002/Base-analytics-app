@@ -32,6 +32,7 @@ import {
 } from "@/lib/lending/yield-finder-math";
 import { formatUsd } from "@/lib/launchpad/format";
 import { HEADLINE_POOL_MIN_TVL_USD } from "@/lib/lending/constants";
+import { SmallPoolBadge, SmallPoolNote, isSmallPoolUsd } from "./SmallPool";
 
 interface YieldFinderProps {
   markets: NormalizedMarket[];
@@ -485,6 +486,8 @@ export default function YieldFinder({
       </div>
 
       {/* 4. Yield Pools List (Compact Table vs Cards View) */}
+      {displayedPools.some((p) => isSmallPoolUsd(p.tvlUsd)) && <SmallPoolNote />}
+
       {filteredPools.length === 0 ? (
         <div className="p-8 rounded-2xl border border-dashed border-[var(--border-subtle)] bg-[var(--surface-2)]/30 text-center space-y-2 text-xs">
           <p className="font-bold text-[var(--ink)]">No yield pools matched your criteria</p>
@@ -573,6 +576,7 @@ export default function YieldFinder({
                     {/* TVL */}
                     <td className="py-3 px-3.5 font-mono font-bold text-[var(--ink)] text-xs">
                       {pool.tvlUsd !== null ? formatUsd(pool.tvlUsd) : "Unindexed"}
+                      {isSmallPoolUsd(pool.tvlUsd) && <span className="block"><SmallPoolBadge /></span>}
                     </td>
 
                     {/* LTV & Utilization */}
@@ -701,6 +705,7 @@ export default function YieldFinder({
                     <span className="text-xs font-mono font-bold text-[var(--ink)] block mt-0.5">
                       {pool.tvlUsd !== null ? formatUsd(pool.tvlUsd) : "Unindexed"}
                     </span>
+                    {isSmallPoolUsd(pool.tvlUsd) && <SmallPoolBadge />}
                   </div>
 
                   <div className="p-2 rounded-xl bg-[var(--surface)] border border-[var(--border-subtle)]">
