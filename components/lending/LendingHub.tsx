@@ -827,7 +827,7 @@ export default function LendingHub({
       )}
 
       <ProfileBox
-        title={accountView ? (activeTab === "orders" ? "Orders and plans" : "Holdings") : "Borrow, lend and stake"}
+        title={accountView ? (activeTab === "orders" ? "Open orders" : "Your stocks") : "Borrow, lend and stake"}
         note={accountView ? undefined : "Borrow against your stocks, lend USDC, and stake in Aerodrome and Morpho pools."}
         actions={
           <button type="button" onClick={() => void handleManualRefresh()} disabled={isRefreshing} className={`${PILL} cursor-pointer disabled:opacity-50`}>

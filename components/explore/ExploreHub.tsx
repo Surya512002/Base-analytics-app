@@ -577,7 +577,7 @@ export default function ExploreHub({
           className="flex min-h-[56px] w-full cursor-pointer items-center justify-between gap-3 rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface)] px-4 text-left transition hover:border-[var(--brand)]"
         >
           <span>
-            <span className="block text-lg font-black text-[var(--ink)]">More market panels</span>
+            <span className="block text-lg font-black text-[var(--ink)]">Market tools</span>
             <span className="block text-xs text-[var(--ink-muted)]">New launches, trending, live trades, stock signals, wallet watch and price alerts</span>
           </span>
           <ChevronDown size={18} aria-hidden className={`shrink-0 transition-transform ${showMarketTools ? "rotate-180" : ""}`} />
