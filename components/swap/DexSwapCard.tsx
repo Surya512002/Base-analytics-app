@@ -890,14 +890,14 @@ export default function DexSwapCard({
   return (
     <div className="w-full max-w-[560px] mx-auto animate-meridian-rise">
       {/* Swap Card Frame */}
-      <div className="relative rounded-3xl border border-[var(--border-subtle)] bg-[var(--surface)] p-4 sm:p-7 shadow-[0_20px_50px_rgba(0,70,220,0.18)] space-y-4 transition-all">
+      <div className="pulse-surface relative !overflow-visible p-4 sm:p-7 space-y-4">
         {/* Card Header: Swap Title + Slippage & Settings Button */}
-        <div className="pulse-surface pulse-solid !bg-[linear-gradient(140deg,#0a63ff,#0035b3_75%)] -mx-4 -mt-4 !mb-4 flex items-center justify-between rounded-b-none rounded-t-[calc(var(--radius-3xl)-1px)] px-4 py-4 shadow-none sm:-mx-7 sm:-mt-7 sm:px-7 sm:py-6">
+        <div className="-mx-4 -mt-4 !mb-4 flex items-center justify-between border-b border-[var(--border-subtle)] px-4 py-4 sm:-mx-7 sm:-mt-7 sm:px-7 sm:py-5">
           <div className="flex min-w-0 flex-col gap-1.5">
-            <p className="pulse-eyebrow">
-              <span className="pulse-status-dot" aria-hidden /> Live quotes · Base mainnet
+            <h2 className="text-lg font-black text-[var(--ink)]">Swap</h2>
+            <p className="flex items-center gap-1.5 text-xs text-[var(--ink-muted)]">
+              <span className="pulse-status-dot" aria-hidden /> Live quotes on Base
             </p>
-            <h1 className="text-2xl font-black tracking-tight text-white sm:text-3xl">Swap</h1>
           </div>
 
           <div className="flex items-center gap-1.5">

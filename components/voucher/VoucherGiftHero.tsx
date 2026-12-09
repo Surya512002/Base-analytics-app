@@ -6,7 +6,7 @@ import { VOUCHER_CONTRACT } from "@/lib/constants/env";
 import GiftBox from "@/components/ui/motion/GiftBox";
 import ClickSpark from "@/components/ui/motion/ClickSpark";
 import RotatingWords from "@/components/ui/motion/RotatingWords";
-import { GlassChip, PulseEyebrow } from "@/components/ui/pulse";
+import { GlassChip } from "@/components/ui/pulse";
 import type { VoucherView } from "@/components/voucher/voucher-types";
 
 const OCCASIONS = ["birthday", "thank-you", "team bonus", "holiday", "first stock"];
@@ -38,23 +38,17 @@ export default function VoucherGiftHero({
       aria-label="Gift on Base"
       className="pulse-surface pulse-solid"
     >
-      <div className="grid items-center gap-6 p-6 sm:p-8 lg:grid-cols-[1.2fr_1fr] lg:gap-10 lg:p-10">
-        <div className="order-2 space-y-5 lg:order-1">
-          <motion.div {...enter(0)}>
-            <PulseEyebrow as="span">Gifts on Base</PulseEyebrow>
-          </motion.div>
-
+      <div className="grid items-center gap-6 p-4 sm:p-7 lg:grid-cols-[1.4fr_1fr] lg:gap-10">
+        <div className="order-2 space-y-4 lg:order-1">
           <motion.h1
             {...enter(0.06)}
-            className="text-3xl font-black leading-[1.1] tracking-tight text-white sm:text-4xl lg:text-5xl"
+            className="text-2xl font-black leading-tight text-white sm:text-3xl"
           >
             Send a{" "}
-            <RotatingWords words={OCCASIONS} className="shiny-text" />
-            <br />
-            gift in one link.
+            <RotatingWords words={OCCASIONS} /> gift in one link.
           </motion.h1>
 
-          <motion.p {...enter(0.12)} className="max-w-md text-sm leading-relaxed text-[var(--ink-muted)] sm:text-base">
+          <motion.p {...enter(0.12)} className="max-w-md text-sm leading-relaxed text-[var(--ink-soft)]">
             Wrap USDC, ETH or real tokenized stocks into a gift. Share a link — they open it and it lands in their
             wallet. Unclaimed gifts come back to you.
           </motion.p>

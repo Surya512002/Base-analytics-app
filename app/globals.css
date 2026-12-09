@@ -4102,46 +4102,72 @@ a.pop, a.pop-lg, a.pop-pill, a.pop-row, a.hover-pop, a.hover-pop-sm,
   color: var(--on-brand);
 }
 
-/* ── Bento surfaces: the Home look (soft glow, framed cards) on every screen ─────────────
+/* ── Profile look on every screen ─────────────────────────────────────────────────────
+   Flat white boxes split by one hairline, like the profile page: no page glow, no floating shadows, one radius.
    Unlayered on purpose, so it restyles the existing utility classes without editing each card. */
 :root,
 .dark,
 [data-theme="dark"] {
-  --radius-2xl: 1.375rem;
-  --radius-3xl: 1.75rem;
-  --card-edge: rgba(255, 255, 255, 0.09);
-  --card-shadow: 0 10px 30px rgba(0, 0, 0, 0.28);
-  --page-glow:
-    radial-gradient(48rem 32rem at 100% 0, rgba(29, 98, 240, 0.26), transparent 70%),
-    radial-gradient(40rem 40rem at 0 44rem, rgba(104, 76, 255, 0.15), transparent 70%);
+  --radius-2xl: 1.25rem;
+  --radius-3xl: 1.5rem;
+  --card-edge: var(--border-subtle);
+  --card-shadow: none;
+  --page-glow: none;
 }
 
 [data-theme="light"] {
-  --card-edge: #ffffff;
-  --card-shadow: 0 10px 30px rgba(31, 56, 120, 0.1);
-  --page-glow:
-    radial-gradient(48rem 32rem at 100% 0, #cfe0ff, transparent 70%),
-    radial-gradient(40rem 40rem at 0 44rem, #dedbff, transparent 70%);
+  --card-edge: var(--border-subtle);
+  --card-shadow: none;
+  --page-glow: none;
 }
 
 body,
 [class~="bg-[var(--background)]"][class*="min-h-screen"] {
-  background-image: var(--page-glow);
-  background-repeat: no-repeat;
+  background-image: none;
 }
 
-:is(
-    [class~="rounded-2xl"][class~="bg-[var(--surface)]"][class~="border-[var(--border-subtle)]"],
-    [class~="rounded-3xl"][class~="bg-[var(--surface)]"][class~="border-[var(--border-subtle)]"],
-    .card
-  ):not(:focus-within) {
-  box-shadow: var(--card-shadow);
+/* Older card styles (glass, frosted, gradient-edged) become the same plain box. */
+:is(.card, .card-glass, .card-quiet, .glass-panel, .glass-panel-accent, .pulse-card) {
+  background: var(--surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-3xl);
+  box-shadow: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+:is(.card, .card-glass, .card-interactive):hover {
+  box-shadow: none;
+  transform: none;
+}
+.app-container :is([class*="shadow-lg"], [class*="shadow-xl"], [class*="shadow-2xl"], [class*="shadow-md"], [class*="shadow-sm"]):not(.pulse-solid):not([role="dialog"] *):not([role="dialog"]) {
+  box-shadow: none;
+}
+.app-container [class*="backdrop-blur"]:not(nav):not(header):not([role="dialog"]) {
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+.pulse-card::before {
+  display: none;
 }
 
-:is(
-    [class~="rounded-2xl"][class~="bg-[var(--surface)]"][class~="border-[var(--border-subtle)]"],
-    [class~="rounded-3xl"][class~="bg-[var(--surface)]"][class~="border-[var(--border-subtle)]"],
-    .card
-  ):not(:hover, :focus-within) {
-  border-color: var(--card-edge);
+/* One voice everywhere: sentence-case labels, numbers in the app font, brand blue instead of stray purples.
+   Amber stays for warnings and green/red for gains and losses. */
+.app-container :is(.uppercase) {
+  text-transform: none;
+}
+.app-container :is(.tracking-wide, .tracking-wider, .tracking-widest, [class*="tracking-[0."]) {
+  letter-spacing: normal;
+}
+.app-container .font-mono {
+  font-family: inherit;
+  font-variant-numeric: tabular-nums;
+}
+.app-container :is([class*="text-violet-"], [class*="text-purple-"], [class*="text-indigo-"], [class*="text-cyan-"], [class*="text-fuchsia-"]):not(.pulse-solid *) {
+  color: var(--brand-text);
+}
+.app-container :is([class*="bg-violet-500/"], [class*="bg-purple-500/"], [class*="bg-indigo-500/"], [class*="bg-cyan-500/"], [class*="bg-fuchsia-500/"]) {
+  background-color: var(--brand-soft);
+}
+.app-container :is([class*="border-violet-"], [class*="border-purple-"], [class*="border-indigo-"], [class*="border-cyan-"]) {
+  border-color: var(--border-subtle);
 }

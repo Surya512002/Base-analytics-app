@@ -549,9 +549,9 @@ export default function TokenLaunchForm({
       {/* 2. Main 5-Step Guided Flow & Sticky Summary Grid */}
       <div className="grid grid-cols-1 md:grid-cols-12 gap-6 items-start">
         {/* Main Column: Progress Stepper + Current Step Form */}
-        <div className="w-full md:col-span-7 lg:col-span-8 space-y-6">
+        <div className="pulse-surface w-full min-w-0 space-y-6 p-4 sm:p-7 md:col-span-7 lg:col-span-8">
           {/* Step Progress Indicator Bar */}
-          <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface)] p-2.5 sm:p-4">
+          <div className="border-b border-[var(--border-subtle)] pb-4">
             <div className="flex items-center justify-between">
               {STEPS.map((s, idx) => {
                 const isCurrent = currentStep === s.id;
@@ -616,7 +616,7 @@ export default function TokenLaunchForm({
           </div>
 
           {/* Step Content */}
-          <div className="min-h-[420px]">
+          <div className="min-h-[320px]">
             {/* Step 1: Type Selection */}
             {currentStep === 1 && (
               <div className="space-y-5 animate-meridian-fade">

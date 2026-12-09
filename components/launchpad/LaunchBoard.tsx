@@ -7,6 +7,7 @@ import type { LaunchBoardRow, LaunchBoardStats } from "@/lib/launchpad/launch-bo
 import { formatCompactUsd } from "@/lib/explore/explore-config";
 import TokenAvatar from "@/components/ui/TokenAvatar";
 import ActivePill from "@/components/ui/motion/ActivePill";
+import { CELL, CELLS } from "@/components/profile/ProfileBox";
 import NumberTicker from "@/components/ui/motion/NumberTicker";
 import { BuySellBar } from "@/components/explore/LiveMarketMap";
 import { useNow } from "@/hooks/useLiveTrades";
@@ -55,15 +56,13 @@ export function LaunchStatsStrip() {
     { label: "24h trades", value: s ? <NumberTicker value={s.trades24h} /> : "—" },
   ];
   return (
-    <div className="pulse-surface p-4 sm:p-5">
-      <p className="pulse-eyebrow mb-3">
-        <span className="pulse-status-dot" aria-hidden /> Launchpad pulse · today
-      </p>
-      <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+    <div className="pulse-surface p-4 sm:p-7">
+      <h2 className="text-lg font-black text-[var(--ink)]">Today on the launchpad</h2>
+      <div className={`${CELLS} mt-4 grid-cols-2 sm:grid-cols-4`}>
         {items.map((it) => (
-          <div key={it.label} className="min-w-0 rounded-2xl border border-white/20 bg-white/12 px-3 py-3 text-center backdrop-blur-sm">
-            <div className="pulse-big text-2xl sm:text-3xl">{it.value}</div>
-            <div className="mt-1 truncate text-[11px] font-semibold text-[var(--ink-muted)]">{it.label}</div>
+          <div key={it.label} className={CELL}>
+            <div className="text-2xl font-black tabular-nums text-[var(--ink)]">{it.value}</div>
+            <div className="truncate text-xs text-[var(--ink-muted)]">{it.label}</div>
           </div>
         ))}
       </div>
@@ -81,10 +80,10 @@ export default function LaunchBoard() {
   const rows = (tab === "trending" ? board?.trending : board?.justLaunched) ?? [];
 
   return (
-    <section className="space-y-3 rounded-3xl border border-[var(--border-subtle)] bg-[var(--surface)] p-4 shadow-xs sm:p-6">
+    <section className="pulse-surface space-y-3 p-4 sm:p-7">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h2 className="text-lg font-black tracking-tight text-[var(--ink)] sm:text-xl">Launched here</h2>
+          <h2 className="text-lg font-black text-[var(--ink)]">Launched here</h2>
           <p className="text-sm text-[var(--ink-muted)]">
             {tab === "trending"
               ? "Ranked by trades and volume today, with a boost for launches under 6 hours old."

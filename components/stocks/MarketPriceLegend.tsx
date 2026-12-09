@@ -72,10 +72,10 @@ export function marketPriceLines(prices: SessionPrices | null, reference: Refere
  */
 export default function MarketPriceLegend({ basePrice, prices, reference }: { basePrice: number | null | undefined; prices: SessionPrices | null; reference: Reference | undefined }) {
   const list = marks(prices, reference);
-  const chip = "flex min-w-0 flex-col rounded-xl border px-3 py-2";
+  const chip = "flex min-w-0 flex-col bg-[var(--surface)] px-3 py-2";
   return (
-    <ul aria-label="Prices on the chart" className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-      <li className={`${chip} border-[var(--brand)] bg-[var(--brand-soft)]`}>
+    <ul aria-label="Prices on the chart" className="grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-[var(--border-subtle)] bg-[var(--border-subtle)] sm:grid-cols-4">
+      <li className={chip}>
         <span className="flex items-center gap-1.5 text-[11px] font-bold text-[var(--brand-text)]">
           <span aria-hidden className="h-2 w-2 rounded-full bg-[var(--brand)]" /> Price on Base
         </span>
@@ -83,7 +83,7 @@ export default function MarketPriceLegend({ basePrice, prices, reference }: { ba
         <span className="text-[10px] text-[var(--ink-muted)]">What you trade at, 24/7</span>
       </li>
       {list.map((m) => (
-        <li key={m.key} className={chip} style={{ borderColor: PRICE_LINE_COLOR[m.tone], background: `${PRICE_LINE_COLOR[m.tone]}14` }}>
+        <li key={m.key} className={chip}>
           <span className="flex items-center gap-1.5 text-[11px] font-bold" style={{ color: PRICE_LINE_COLOR[m.tone] }}>
             <span aria-hidden className="h-2 w-2 rounded-full" style={{ background: PRICE_LINE_COLOR[m.tone] }} /> {m.label}
           </span>
@@ -92,7 +92,7 @@ export default function MarketPriceLegend({ basePrice, prices, reference }: { ba
         </li>
       ))}
       {list.length === 0 && (
-        <li className={`${chip} col-span-1 border-dashed border-[var(--border-subtle)] sm:col-span-3`}>
+        <li className={`${chip} col-span-1 sm:col-span-3`}>
           <span className="text-[11px] font-bold text-[var(--ink-muted)]">Stock market prices</span>
           <span className="text-base font-black text-[var(--ink)]">—</span>
           <span className="text-[10px] text-[var(--ink-muted)]">Not available right now</span>

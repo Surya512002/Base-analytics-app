@@ -2,26 +2,23 @@
 
 import { Flame, Rocket, TrendingDown, TrendingUp, type LucideIcon } from "lucide-react";
 import { highlights, type MarketItem } from "@/lib/markets/board";
-import { Logo, Pick, compactUsd, frame, priceText } from "./MarketBits";
-
-const SOLID = "border border-[#2f7bff] bg-[linear-gradient(140deg,#0a63ff,#0035b3_75%)] text-white";
-const NAVY = "border border-[#2b3b80] bg-[linear-gradient(140deg,#101a3c,#1b2a63)] text-white";
+import { Logo, Pick, compactUsd, priceText } from "./MarketBits";
+import { CELLS } from "@/components/profile/ProfileBox";
 
 /** Four things worth a look right now, each opening in the Markets terminal. */
 export default function MarketHighlights({ items, loading, onPick }: { items: MarketItem[]; loading: boolean; onPick?: (address: string) => void }) {
   const top = highlights(items);
-  const cards: Array<{ title: string; icon: LucideIcon; item: MarketItem | undefined; tone: string; note: (x: MarketItem) => string }> = [
-    { title: "Top stock", icon: TrendingUp, item: top.gainer, tone: SOLID, note: (x) => (x.change24h === null ? "" : `+${x.change24h.toFixed(2)}% today`) },
-    { title: "Most traded stock", icon: Flame, item: top.traded, tone: "", note: (x) => `${compactUsd(x.volume24h)} in 24h` },
-    { title: "Biggest stock fall", icon: TrendingDown, item: top.faller, tone: "", note: (x) => (x.change24h === null ? "" : `${x.change24h.toFixed(2)}% today`) },
-    { title: "Newest launch", icon: Rocket, item: top.launch, tone: NAVY, note: () => "Launched here" },
+  const cards: Array<{ title: string; icon: LucideIcon; item: MarketItem | undefined; note: (x: MarketItem) => string }> = [
+    { title: "Top stock", icon: TrendingUp, item: top.gainer, note: (x) => (x.change24h === null ? "" : `+${x.change24h.toFixed(2)}% today`) },
+    { title: "Most traded stock", icon: Flame, item: top.traded, note: (x) => `${compactUsd(x.volume24h)} in 24h` },
+    { title: "Biggest stock fall", icon: TrendingDown, item: top.faller, note: (x) => (x.change24h === null ? "" : `${x.change24h.toFixed(2)}% today`) },
+    { title: "Newest launch", icon: Rocket, item: top.launch, note: () => "Launched here" },
   ];
 
   return (
-    <ul className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-      {cards.map(({ title, icon: Icon, item, tone, note }) => {
-        const dark = Boolean(tone);
-        const muted = dark ? "text-white/90" : "text-[var(--ink-muted)]";
+    <ul className={`${CELLS} grid-cols-2 lg:grid-cols-4`}>
+      {cards.map(({ title, icon: Icon, item, note }) => {
+        const muted = "text-[var(--ink-muted)]";
         const body = (
           <>
             <span className={`flex items-center gap-1.5 text-[13px] font-bold ${muted}`}>
@@ -31,9 +28,9 @@ export default function MarketHighlights({ items, loading, onPick }: { items: Ma
               <>
                 <span className="flex min-w-0 items-center gap-2">
                   <Logo item={item} size={36} />
-                  <span className="font-display truncate text-lg font-bold">{item.symbol}</span>
+                  <span className="truncate text-lg font-black">{item.symbol}</span>
                 </span>
-                <span className="font-display text-2xl font-bold tabular-nums">{priceText(item.priceUsd)}</span>
+                <span className="text-2xl font-black tabular-nums">{priceText(item.priceUsd)}</span>
                 <span className={`text-[13px] font-bold ${muted}`}>{note(item)}</span>
               </>
             ) : (
@@ -41,11 +38,11 @@ export default function MarketHighlights({ items, loading, onPick }: { items: Ma
             )}
           </>
         );
-        const box = `${tone || `${frame} text-[var(--ink)]`} flex h-full min-h-[148px] w-full min-w-0 flex-col gap-2 rounded-3xl p-4`;
+        const box = "flex h-full min-h-[148px] w-full min-w-0 flex-col gap-2 bg-[var(--surface)] p-4 text-[var(--ink)]";
         return (
-          <li key={title} className="min-w-0">
+          <li key={title} className="flex min-w-0">
             {item ? (
-              <Pick address={item.address} onPick={onPick} className={`${box} transition duration-200 hover:-translate-y-0.5 active:scale-[0.98]`}>
+              <Pick address={item.address} onPick={onPick} className={`${box} transition-colors hover:bg-[var(--surface-2)]`}>
                 {body}
               </Pick>
             ) : (
