@@ -427,7 +427,7 @@ export default function ExploreHub({
                 return (
                   <li key={id} className="flex">
                     <Link href={e.href} className="flex min-h-[56px] w-full items-center gap-2.5 rounded-2xl border border-[var(--border-subtle)] p-2.5 sm:min-h-[64px] sm:gap-3 sm:p-3 transition-colors hover:border-[var(--select)] hover:bg-[var(--surface-2)]">
-                      <span aria-hidden className="grid h-9 w-9 shrink-0 sm:h-10 sm:w-10 place-items-center rounded-xl bg-[image:var(--pulse-gradient)] text-[var(--select)]">
+                      <span aria-hidden className="grid h-9 w-9 shrink-0 sm:h-10 sm:w-10 place-items-center rounded-xl bg-[image:var(--pulse-gradient)] text-[var(--tile-icon)]">
                         {Icon && <Icon size={19} />}
                       </span>
                       <span className="min-w-0">

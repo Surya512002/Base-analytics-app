@@ -16,8 +16,8 @@ export function getInitialTheme(): ThemeMode {
   } catch {
     // ignore localStorage errors
   }
-  // Navy on white is the app look; dark and system stay one tap away.
-  return "light";
+  // Base blue night is the app look; light and system stay one tap away.
+  return "dark";
 }
 
 export function applyTheme(theme: ThemeMode) {

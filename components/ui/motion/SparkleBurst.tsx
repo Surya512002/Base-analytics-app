@@ -3,7 +3,7 @@
 import { motion, useReducedMotion } from "motion/react";
 import { useMemo } from "react";
 
-const COLORS = ["#FDE68A", "#F59E0B", "#5EEAD4", "#0B1F4D", "#A78BFA", "#34D399", "#F472B6"];
+const COLORS = ["#FDE68A", "#F59E0B", "#8FB2FF", "#3466F0", "#A78BFA", "#34D399", "#F472B6"];
 
 /**
  * One-shot celebration burst: coloured confetti pieces and stars fly out from the centre of the

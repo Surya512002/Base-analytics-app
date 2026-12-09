@@ -28,8 +28,8 @@ export const viewport: Viewport = {
   initialScale: 1,
   viewportFit: "cover",
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#F2F4F8" },
-    { media: "(prefers-color-scheme: dark)", color: "#0B0F19" },
+    { media: "(prefers-color-scheme: light)", color: "#0A0D14" },
+    { media: "(prefers-color-scheme: dark)", color: "#0A0D14" },
   ],
 };
 
@@ -89,7 +89,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <link rel="preconnect" href="https://auth.farcaster.xyz" />
         <script
           dangerouslySetInnerHTML={{
-            __html: `(function(){try{var t=localStorage.getItem("theme");var isDark=t==="dark"||(t==="system"&&window.matchMedia("(prefers-color-scheme: dark)").matches);if(isDark){document.documentElement.classList.add("dark");document.documentElement.setAttribute("data-theme","dark");}else{document.documentElement.classList.remove("dark");document.documentElement.setAttribute("data-theme","light");}if(location.pathname==="/"&&/[?&](tab|card|cardId|voucher|c)=|#(.*&)?(id|card)=/.test(location.search+location.hash))document.documentElement.setAttribute("data-deeplink","");}catch(e){}})();`,
+            __html: `(function(){try{var t=localStorage.getItem("theme");var isDark=!t||t==="dark"||(t==="system"&&window.matchMedia("(prefers-color-scheme: dark)").matches);if(isDark){document.documentElement.classList.add("dark");document.documentElement.setAttribute("data-theme","dark");}else{document.documentElement.classList.remove("dark");document.documentElement.setAttribute("data-theme","light");}if(location.pathname==="/"&&/[?&](tab|card|cardId|voucher|c)=|#(.*&)?(id|card)=/.test(location.search+location.hash))document.documentElement.setAttribute("data-deeplink","");}catch(e){}})();`,
           }}
         />
       </head>

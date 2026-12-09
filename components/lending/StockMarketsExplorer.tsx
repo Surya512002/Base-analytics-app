@@ -215,7 +215,7 @@ export default function StockMarketsExplorer({
       {/* Summary */}
       <div className={`${CELLS} grid-cols-2 lg:grid-cols-4`}>
         {[
-          { label: "Stocks", value: String(stats.stocks), note: `${stats.markets} verified markets`, icon: BadgeCheck, color: "#14B8A6" },
+          { label: "Stocks", value: String(stats.stocks), note: `${stats.markets} verified markets`, icon: BadgeCheck, color: "#4C82FF" },
           {
             label: "Top lending APY",
             value: pct(stats.earn?.supplyApy),

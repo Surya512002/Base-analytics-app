@@ -10,12 +10,12 @@ export type PriceLine = { price: number; label: string; tone: "buy" | "sell" | "
 
 export const PRICE_LINE_COLOR: Record<PriceLine["tone"], string> = {
   buy: "#16a34a",
-  sell: "#0B1F4D",
+  sell: "#C7CDD6",
   stop: "#dc2626",
   info: "#a1a1aa",
   close: "#64718A",
-  extended: "#14B8A6",
-  live: "#0F766E",
+  extended: "#8FB2FF",
+  live: "#4C82FF",
 };
 const TONE_COLOR = PRICE_LINE_COLOR;
 
@@ -265,7 +265,7 @@ export default function CandleChart({ chartType = "candles", indicators, candles
                 <g key={`${l.label}-${i}`}>
                   <line x1={PAD.left} x2={PAD.left + plotW} y1={y} y2={y} stroke={TONE_COLOR[l.tone]} strokeWidth={1.25} strokeDasharray="6 3" />
                   <rect x={at} y={y - 16} width={w} height={14} rx={3} fill={TONE_COLOR[l.tone]} />
-                  <text x={at + 5} y={y - 6} fontSize="10" fontWeight="700" fill={l.tone === "extended" ? "#0B1F4D" : "#fff"}>
+                  <text x={at + 5} y={y - 6} fontSize="10" fontWeight="700" fill={l.tone === "extended" || l.tone === "sell" ? "#0A0D14" : "#fff"}>
                     {l.label}
                   </text>
                 </g>

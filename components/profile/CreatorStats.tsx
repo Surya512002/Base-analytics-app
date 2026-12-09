@@ -45,7 +45,7 @@ export default function CreatorStats({
   const statItems: Array<{ label: string; value: string; subtext: string; isEst?: boolean; icon: LucideIcon; accent: string }> = [
     {
       icon: Rocket,
-      accent: "#14B8A6",
+      accent: "#4C82FF",
       label: "Launches",
       value: String(launches),
       subtext: launches === 1 ? "1 Token" : `${launches} Tokens`,
@@ -60,7 +60,7 @@ export default function CreatorStats({
     },
     {
       icon: BarChart3,
-      accent: "#14B8A6",
+      accent: "#4C82FF",
       label: "24H Volume",
       value: volume24h > 0 ? formatUsd(volume24h) : "$0.00",
       subtext: volume24h > 0 ? "Past 24 hours" : "No volume yet",
