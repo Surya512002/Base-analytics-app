@@ -67,7 +67,7 @@ export default function DropsHero({
           </motion.p>
 
           <motion.div {...enter(0.18)} className="flex flex-wrap gap-2.5">
-            <ClickSpark color="#99F6E4">
+            <ClickSpark color="#BCD0FF">
               <button
                 type="button"
                 onClick={onExplore}
@@ -84,12 +84,12 @@ export default function DropsHero({
                   type="button"
                   onClick={onCreate}
                   aria-pressed={view === "create"}
-                  className="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-white px-5 text-sm font-black text-[#132B66] shadow-lg shadow-black/15 transition hover:bg-white/90 active:scale-[0.97]"
+                  className="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-white px-5 text-sm font-black text-[#2650C4] shadow-lg shadow-black/15 transition hover:bg-white/90 active:scale-[0.97]"
                 >
                   <Gift size={16} /> Create a drop
                 </button>
               </ClickSpark>
-              <ClickSpark color="#99F6E4">
+              <ClickSpark color="#BCD0FF">
                 <button
                   type="button"
                   onClick={onMine}

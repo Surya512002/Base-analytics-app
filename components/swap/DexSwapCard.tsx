@@ -912,7 +912,7 @@ export default function DexSwapCard({
                 title={`Auto-refreshing in ${countdown}s. Click to refresh now.`}
               >
                 <RotateCcw size={13} className={quoteLoading ? "animate-spin" : ""} />
-                <span className="absolute -bottom-1 -right-1 text-[8px] font-mono font-bold bg-white text-[#132B66] px-1 rounded-full">
+                <span className="absolute -bottom-1 -right-1 text-[8px] font-mono font-bold bg-white text-[#2650C4] px-1 rounded-full">
                   {countdown}s
                 </span>
               </button>

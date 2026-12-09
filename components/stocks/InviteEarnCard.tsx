@@ -98,7 +98,7 @@ export function InviteStrip({ walletAddress }: { walletAddress: string }) {
         <EarningsText {...earned} emptyText="Nothing yet. Share your link to start." />
       </div>
       <div className="flex flex-wrap items-center gap-2 sm:col-span-2 lg:col-span-1 lg:justify-end">
-        <button type="button" onClick={() => void copy()} disabled={!link} className={`${button} bg-white text-[#0B1F4D]`}>
+        <button type="button" onClick={() => void copy()} disabled={!link} className={`${button} bg-white text-[#0F1A30]`}>
           {copied ? "Copied" : "Copy invite link"}
         </button>
         {link && <ShareLinks link={link} className={`${button} border border-[var(--border-strong)] text-[var(--ink)]`} />}

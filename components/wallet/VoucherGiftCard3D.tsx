@@ -75,9 +75,9 @@ export default function VoucherGiftCard3D({
       : asset;
 
   const cardGradient = isVault
-    ? "linear-gradient(135deg, #0B1F4D 0%, #0A1B4D 35%, #0f172a 70%, #030712 100%)"
+    ? "linear-gradient(135deg, #3466F0 0%, #0A1B4D 35%, #0f172a 70%, #030712 100%)"
     : isStock
-      ? "linear-gradient(135deg, #0B1F4D 0%, #0B1F4D 35%, #0B1F4D 70%, #030712 100%)"
+      ? "linear-gradient(135deg, #3466F0 0%, #3466F0 35%, #3466F0 70%, #030712 100%)"
       : "linear-gradient(135deg, #0d3d2e 0%, #0a1f1a 35%, #111827 70%, #0f172a 100%)";
 
   return (
@@ -127,13 +127,13 @@ export default function VoucherGiftCard3D({
         <div
           className={`absolute inset-0 ${
             isVault
-              ? "bg-[radial-gradient(ellipse_at_20%_0%,rgba(20, 184, 166,0.35),transparent_55%)]"
+              ? "bg-[radial-gradient(ellipse_at_20%_0%,rgba(76, 130, 255,0.35),transparent_55%)]"
               : isStock
-                ? "bg-[radial-gradient(ellipse_at_20%_0%,rgba(20, 184, 166,0.3),transparent_55%)]"
+                ? "bg-[radial-gradient(ellipse_at_20%_0%,rgba(76, 130, 255,0.3),transparent_55%)]"
                 : "bg-[radial-gradient(ellipse_at_20%_0%,rgba(16,185,129,0.22),transparent_55%)]"
           }`}
         />
-        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_100%_100%,rgba(20, 184, 166,0.15),transparent_50%)]" />
+        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_100%_100%,rgba(76, 130, 255,0.15),transparent_50%)]" />
         <div
           className={`absolute top-0 left-0 right-0 h-px bg-linear-to-r from-transparent ${
             isVault

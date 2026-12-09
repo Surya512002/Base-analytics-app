@@ -6,7 +6,7 @@ import { DROPS_CONTRACT } from "@/lib/drops/client";
 export default function DropsLink() {
   return (
     <Link href="/drops" className="pulse-surface flex min-h-[72px] items-center gap-3 p-4 text-left transition-colors hover:bg-[var(--surface-2)] sm:gap-4 sm:px-7">
-      <span aria-hidden className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[image:var(--pulse-gradient)] text-[var(--select)]">
+      <span aria-hidden className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[image:var(--pulse-gradient)] text-[var(--tile-icon)]">
         <ListChecks size={20} />
       </span>
       <span className="min-w-0 flex-1">
