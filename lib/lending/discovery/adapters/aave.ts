@@ -1,4 +1,5 @@
-import { createPublicClient, http, getAddress, parseAbi, type Address } from "viem";
+import { createPublicClient, getAddress, parseAbi, type Address } from "viem";
+import { createBaseHttpTransport } from "@/lib/utils/base-rpc";
 import { base } from "viem/chains";
 import type { DiscoveryAdapter, NormalizedMarket } from "../types";
 import { USDC_BASE_ADDRESS } from "@/lib/lending/constants";
@@ -78,13 +79,11 @@ export const aaveAdapter: DiscoveryAdapter = {
   protocolLabel: "Aave V3",
   async discoverMarkets(chainId: number): Promise<NormalizedMarket[]> {
     const markets: NormalizedMarket[] = [];
-    const rpcUrl = process.env.BASE_RPC_URL || process.env.ANVIL_RPC_URL || "https://mainnet.base.org";
-
     // Multicall: the reads for all reserves go out together instead of about 30 round trips.
     const client = createPublicClient({
       chain: base,
       batch: { multicall: true },
-      transport: http(rpcUrl, { timeout: 10_000 }),
+      transport: createBaseHttpTransport(),
     });
 
     try {
