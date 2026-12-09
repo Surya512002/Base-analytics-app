@@ -31,6 +31,7 @@ import {
   type RiskTier,
 } from "@/lib/lending/yield-finder-math";
 import { formatUsd } from "@/lib/launchpad/format";
+import { HEADLINE_POOL_MIN_TVL_USD } from "@/lib/lending/constants";
 
 interface YieldFinderProps {
   markets: NormalizedMarket[];
@@ -103,11 +104,10 @@ export default function YieldFinder({
       // Borrow APR (for money markets like Morpho, Aave, Moonwell)
       const borrowApr = typeof m.borrowApr === "number" && m.borrowApr > 0 ? m.borrowApr : null;
 
-      // Resolve primary APY
-      const apy = supplyApy ?? (rawApr ?? null);
-
-      // Resolve primary APR (gauge APR or borrow APR)
-      const apr = rawApr ?? (protocolName === "aerodrome" ? (supplyApy ?? null) : null);
+      // One rate, of the right kind: Beefy and Pendle compound (APY), Aerodrome rewards don't (APR).
+      const compounds = protocolName === "beefy" || protocolName === "pendle";
+      const apy = protocolName === "aerodrome" ? null : (supplyApy ?? (compounds ? rawApr : null));
+      const apr = compounds ? null : (rawApr ?? (protocolName === "aerodrome" ? supplyApy : null));
 
       const isBeefy = protocolName === "beefy";
       const isAero = protocolName === "aerodrome";
@@ -163,8 +163,8 @@ export default function YieldFinder({
         assetSymbol: g.pairName,
         protocol: isBeefy ? "beefy" : "aerodrome",
         protocolLabel: isBeefy ? "Beefy Finance" : "Aerodrome Finance",
-        apy: rate,
-        apr: rate,
+        apy: isBeefy ? rate : null,
+        apr: isBeefy ? null : rate,
         borrowApr: null,
         tvlUsd: g.tvlUsd > 0 ? g.tvlUsd : null,
         liquidityUsd: g.tvlUsd > 0 ? g.tvlUsd : null,
@@ -191,6 +191,11 @@ export default function YieldFinder({
     let totalTvl = 0;
 
     for (const p of unifiedPools) {
+      if (p.tvlUsd && p.tvlUsd > 0) {
+        totalTvl += p.tvlUsd;
+      }
+      // A small pool's rate swings on a few dollars of fees, so it never sets a headline.
+      if (!p.tvlUsd || p.tvlUsd < HEADLINE_POOL_MIN_TVL_USD) continue;
       if (p.apy && p.apy > 0) {
         if (p.apy > topApy) topApy = p.apy;
         sumApy += p.apy;
@@ -198,9 +203,6 @@ export default function YieldFinder({
       }
       if (p.apr && p.apr > 0) {
         if (p.apr > topApr) topApr = p.apr;
-      }
-      if (p.tvlUsd && p.tvlUsd > 0) {
-        totalTvl += p.tvlUsd;
       }
     }
 
@@ -315,7 +317,7 @@ export default function YieldFinder({
           <div className="mt-1 text-sm sm:text-base font-mono font-black text-emerald-600 dark:text-emerald-400">
             {kpiStats.topApy !== null ? `${formatRate(kpiStats.topApy)} APY` : "Unavailable"}
           </div>
-          <span className="text-[11px] text-[var(--ink-dim)]">Max compounded</span>
+          <span className="text-[11px] text-[var(--ink-dim)]">Compounded, pools over $50K</span>
         </div>
 
         <div className="p-3 rounded-2xl bg-[var(--surface-2)]/60 border border-[var(--border-subtle)]">
@@ -326,7 +328,7 @@ export default function YieldFinder({
           <div className="mt-1 text-sm sm:text-base font-mono font-black text-blue-600 dark:text-blue-400">
             {kpiStats.topApr !== null ? `${formatRate(kpiStats.topApr)} APR` : "Unavailable"}
           </div>
-          <span className="text-[11px] text-[var(--ink-dim)]">Gauge / Staking rewards</span>
+          <span className="text-[11px] text-[var(--ink-dim)]">Rewards, pools over $50K</span>
         </div>
 
         <div className="p-3 rounded-2xl bg-[var(--surface-2)]/60 border border-[var(--border-subtle)]">
@@ -337,7 +339,7 @@ export default function YieldFinder({
           <div className="mt-1 text-sm sm:text-base font-mono font-black text-[var(--ink)]">
             {kpiStats.avgApy !== null ? `${kpiStats.avgApy.toFixed(1)}%` : "Unavailable"}
           </div>
-          <span className="text-[11px] text-[var(--ink-dim)]">Across active pools</span>
+          <span className="text-[11px] text-[var(--ink-dim)]">Pools over $50K</span>
         </div>
 
         <div className="p-3 rounded-2xl bg-[var(--surface-2)]/60 border border-[var(--border-subtle)]">
@@ -548,7 +550,7 @@ export default function YieldFinder({
                     <td className="py-3 px-3.5">
                       <span className="font-mono font-black text-xs sm:text-sm text-emerald-600 dark:text-emerald-400 flex items-center gap-1">
                         <TrendingUp size={13} className="shrink-0" />
-                        {pool.apy !== null ? `${formatRate(pool.apy)} APY` : "Unavailable"}
+                        {pool.apy !== null ? `${formatRate(pool.apy)} APY` : "—"}
                       </span>
                     </td>
 

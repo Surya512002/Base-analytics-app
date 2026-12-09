@@ -189,7 +189,7 @@ export default function ReviewStep({
         <div className="pt-2 border-t border-[var(--border-subtle)]/60 space-y-2 text-xs">
           <div className="flex flex-wrap justify-between items-center text-[var(--ink-muted)] gap-1">
             <span>Base Network Deployment Gas</span>
-            <span className="font-mono font-bold text-[var(--ink)]">~0.000015 ETH (~$0.04)</span>
+            <span className="font-bold text-[var(--ink)]">Shown in your wallet</span>
           </div>
           <div className="flex flex-wrap justify-between items-center text-[var(--ink-muted)] gap-1">
             <span>Vanity Salt Grinding</span>

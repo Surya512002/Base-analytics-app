@@ -229,12 +229,12 @@ export default function GaugesTable({
 
                   <td className={`py-3 px-3 font-mono font-black text-sm ${gauge.tvlUsd < HEADLINE_POOL_MIN_TVL_USD ? "text-[var(--ink-muted)]" : "text-emerald-600 dark:text-emerald-400"}`}>
                     {gauge.gaugeApr > 0 ? `${gauge.gaugeApr.toFixed(2)}%` : "—"}
-                    {gauge.tvlUsd < HEADLINE_POOL_MIN_TVL_USD && <span className="block font-sans text-[11px] font-bold text-amber-700 dark:text-amber-300">Small pool</span>}
+                    {gauge.tvlUsd > 0 && gauge.tvlUsd < HEADLINE_POOL_MIN_TVL_USD && <span className="block font-sans text-[11px] font-bold text-amber-700 dark:text-amber-300">Small pool</span>}
                     {gauge.average && <span className="block font-sans text-[11px] font-normal text-[var(--ink-muted)]">{averageLabel(gauge.average)}</span>}
                   </td>
 
                   <td className="py-3 px-3 font-mono text-[var(--ink)]">
-                    {formatCompactUsd(gauge.tvlUsd)}
+                    {gauge.tvlUsd > 0 ? formatCompactUsd(gauge.tvlUsd) : "—"}
                   </td>
 
                   <td className="py-3 px-3">
