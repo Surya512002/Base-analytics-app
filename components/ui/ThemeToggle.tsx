@@ -16,7 +16,8 @@ export function getInitialTheme(): ThemeMode {
   } catch {
     // ignore localStorage errors
   }
-  return "system";
+  // Navy on white is the app look; dark and system stay one tap away.
+  return "light";
 }
 
 export function applyTheme(theme: ThemeMode) {
@@ -89,7 +90,7 @@ function switchThemeAnimated(next: ThemeMode, origin: HTMLElement | null) {
 
 export default function ThemeToggle() {
   const buttonRef = useRef<HTMLButtonElement>(null);
-  const [theme, setTheme] = useState<ThemeMode>("system");
+  const [theme, setTheme] = useState<ThemeMode>("light");
   const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
@@ -100,7 +101,7 @@ export default function ThemeToggle() {
 
     const mql = window.matchMedia("(prefers-color-scheme: dark)");
     const handler = () => {
-      const current = (localStorage.getItem("theme") as ThemeMode) || "system";
+      const current = (localStorage.getItem("theme") as ThemeMode) || "light";
       if (current === "system") {
         applyTheme("system");
       }
