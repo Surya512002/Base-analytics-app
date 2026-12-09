@@ -74,7 +74,7 @@ export default function MarketPriceLegend({ basePrice, prices, reference }: { ba
   const list = marks(prices, reference);
   const chip = "flex min-w-0 flex-col bg-[var(--surface)] px-3 py-2";
   return (
-    <ul aria-label="Prices on the chart" className="grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-[var(--border-subtle)] bg-[var(--border-subtle)] sm:grid-cols-4">
+    <ul aria-label="Prices on the chart" className="grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-[var(--border-subtle)] bg-[var(--border-subtle)] sm:auto-cols-fr sm:grid-flow-col sm:grid-cols-none [&>li:last-child:nth-child(odd)]:col-span-2 sm:[&>li:last-child:nth-child(odd)]:col-span-1">
       <li className={chip}>
         <span className="flex items-center gap-1.5 text-[11px] font-bold text-[var(--brand-text)]">
           <span aria-hidden className="h-2 w-2 rounded-full bg-[var(--brand)]" /> Price on Base

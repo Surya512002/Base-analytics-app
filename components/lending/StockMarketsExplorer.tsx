@@ -38,6 +38,7 @@ import {
 import BodyPortal from "@/components/ui/BodyPortal";
 import ActivePill from "@/components/ui/motion/ActivePill";
 import TokenLogo from "@/components/ui/TokenLogo";
+import { CELL, CELLS } from "@/components/profile/ProfileBox";
 
 type Mode = "all" | StockMarketKind;
 type Sort = "earn" | "borrow" | "ltv" | "depth" | "price" | "name";
@@ -212,7 +213,7 @@ export default function StockMarketsExplorer({
       ))}
 
       {/* Summary */}
-      <div className="pulse-surface grid grid-cols-2 gap-px p-1.5 lg:grid-cols-4">
+      <div className={`${CELLS} grid-cols-2 lg:grid-cols-4`}>
         {[
           { label: "Stocks", value: String(stats.stocks), note: `${stats.markets} verified markets`, icon: BadgeCheck, color: "#3D7BFF" },
           {
@@ -231,18 +232,18 @@ export default function StockMarketsExplorer({
           },
           { label: "Total depth", value: usd(stats.depth), note: `${stats.venues} protocols`, icon: Layers, color: "#F59E0B" },
         ].map((s) => (
-          <div key={s.label} className="min-w-0 rounded-[1.1rem] p-2.5 sm:p-4">
-            <p className="pulse-eyebrow max-w-full gap-1.5 text-[11px] tracking-[0.04em] sm:tracking-[0.14em]">
-              <s.icon size={12} aria-hidden className="shrink-0" /> <span className="min-w-0 truncate">{s.label}</span>
+          <div key={s.label} className={CELL}>
+            <p className="flex min-w-0 items-center gap-1.5 text-xs text-[var(--ink-muted)]">
+              <s.icon size={13} aria-hidden className="shrink-0" /> <span className="min-w-0 truncate">{s.label}</span>
             </p>
-            <p className="pulse-big mt-1 text-xl sm:mt-2 sm:text-3xl">{loading && !stats.markets ? "…" : s.value}</p>
-            <p className="mt-1 truncate text-[11px] text-[var(--ink-dim)]">{s.note}</p>
+            <p className="text-xl font-black tabular-nums text-[var(--ink)] sm:text-2xl">{loading && !stats.markets ? "…" : s.value}</p>
+            <p className="truncate text-xs text-[var(--ink-muted)]">{s.note}</p>
           </div>
         ))}
       </div>
 
       {/* Controls */}
-      <div className="space-y-3 rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface)] p-3 shadow-xs">
+      <div className="space-y-3">
         <div className="flex flex-col gap-2.5 lg:flex-row lg:items-center lg:justify-between">
           <div role="tablist" aria-label="What do you want to do?" className="flex gap-1 overflow-x-auto rounded-full border border-[var(--border-subtle)] bg-[var(--surface-2)] p-1 no-scrollbar">
             {MODES.map((m) => (
@@ -290,7 +291,12 @@ export default function StockMarketsExplorer({
             </label>
           </div>
         </div>
-        <div className="flex flex-wrap items-center gap-1.5">
+        <details className="group">
+        <summary className="flex min-h-11 w-fit cursor-pointer list-none items-center gap-1.5 text-xs font-bold text-[var(--brand-text)]">
+          More filters{venue ? `: ${venue}` : ""}
+          <ChevronDown size={14} aria-hidden className="transition group-open:rotate-180" />
+        </summary>
+        <div className="flex flex-wrap items-center gap-1.5 pt-1">
           <button
             type="button"
             onClick={() => setVenue(null)}
@@ -338,6 +344,7 @@ export default function StockMarketsExplorer({
               </label>
             ))}
         </div>
+        </details>
       </div>
 
       <p className="text-xs text-[var(--ink-muted)]">
@@ -357,12 +364,12 @@ export default function StockMarketsExplorer({
         </div>
       ) : (
         <>
-        <ul className="space-y-2.5">
+        <ul className="divide-y divide-[var(--border-subtle)] overflow-hidden rounded-2xl border border-[var(--border-subtle)]">
           {(showEveryStock || query.trim() ? groups : groups.slice(0, FIRST_STOCKS)).map((g) => {
             const isOpen = open === g.symbol;
             const inCompare = compare.includes(g.symbol);
             return (
-              <li key={g.address} className={`overflow-hidden rounded-2xl border bg-[var(--surface)] shadow-xs transition ${isOpen ? "border-[var(--brand)]/40" : "border-[var(--border-subtle)]"}`}>
+              <li key={g.address} className={`bg-[var(--surface)] transition-colors ${isOpen ? "bg-[var(--surface-2)]" : ""}`}>
                 <div className="flex items-center gap-3 p-3 sm:p-4">
                   <button
                     type="button"

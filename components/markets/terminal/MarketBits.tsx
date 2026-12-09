@@ -42,9 +42,9 @@ export function Pick({ address, onPick, className, children }: { address: string
   );
 }
 
-export function MoverList({ title, icon, items, onPick, empty = "Nothing to show yet." }: { title: string; icon: React.ReactNode; items: MarketItem[]; onPick?: (address: string) => void; empty?: string }) {
+export function MoverList({ title, icon, items, onPick, empty = "Nothing to show yet.", bare = false }: { title: string; icon: React.ReactNode; items: MarketItem[]; onPick?: (address: string) => void; empty?: string; bare?: boolean }) {
   return (
-    <section aria-label={title} className={`${frame} p-3`}>
+    <section aria-label={title} className={bare ? "p-3 sm:p-4" : `${frame} p-3`}>
       <h3 className="flex items-center gap-2 px-1 pb-1 text-[15px] font-bold text-[var(--ink)]">
         <span aria-hidden className="text-[var(--brand-text)]">{icon}</span>
         {title}

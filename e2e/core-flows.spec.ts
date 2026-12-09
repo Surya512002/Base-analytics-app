@@ -11,6 +11,16 @@ async function openMarketTools(page: Page) {
   }).toPass({ timeout: 20_000 });
 }
 
+/** Opens one of the fold-out boxes under "More ways to earn". */
+async function openEarnBox(page: Page, name: RegExp) {
+  const toggle = page.getByRole("button", { name }).first();
+  await expect(toggle).toBeVisible({ timeout: 15_000 });
+  await expect(async () => {
+    if ((await toggle.getAttribute("aria-expanded")) !== "true") await toggle.click();
+    await expect(toggle).toHaveAttribute("aria-expanded", "true", { timeout: 1_000 });
+  }).toPass({ timeout: 20_000 });
+}
+
 test.describe("Core App User Flows", () => {
   test("1. Connect Wallet: modal opens with provider choices", async ({ page }) => {
     await page.goto("/explore");
@@ -75,7 +85,7 @@ test.describe("Core App User Flows", () => {
 
   test("5. Lend & Stake: loads top yield spotlight and clicking See this market opens market action modal", async ({ page }) => {
     await page.goto("/?tab=lend");
-    await expect(page.getByRole("link", { name: /lend and borrow/i }).first()).toBeVisible({ timeout: 15_000 });
+    await expect(page.getByRole("heading", { name: /more ways to earn/i })).toBeVisible({ timeout: 15_000 });
 
     // The spotlight needs live data and a large enough pool, so it may be absent.
     const exploreButton = page.getByRole("button", { name: /see this market/i }).first();
@@ -103,6 +113,8 @@ test.describe("Core App User Flows", () => {
 
   test("7. Liquidation Guard: renders liquidation banner and opens what-if collateral drop slider", async ({ page }) => {
     await page.goto("/?tab=lend");
+    // Loans sit in their own Earn box, closed until opened.
+    await openEarnBox(page, /your loans and health/i);
     await expect(page.getByText(/Liquidation Guard/i).first()).toBeVisible({ timeout: 15_000 });
 
     // Open What-If Simulator
@@ -128,9 +140,7 @@ test.describe("Core App User Flows", () => {
 
   test("10. Yield Finder: renders multi-protocol scanner and risk tier filters on Lend", async ({ page }) => {
     await page.goto("/?tab=lend");
-    const compare = page.getByRole("link", { name: /compare rates/i }).first();
-    await expect(compare).toBeVisible({ timeout: 15_000 });
-    await compare.click();
+    await openEarnBox(page, /compare every protocol/i);
     const scannerTab = page.getByRole("tab", { name: /yield scanner/i }).first();
     await expect(scannerTab).toBeVisible({ timeout: 15_000 });
     await scannerTab.click();

@@ -1,10 +1,8 @@
 "use client";
 
 import React, { useState } from "react";
-import {
-  ChevronDown,
-  HelpCircle,
-} from "lucide-react";
+import { ChevronDown, HelpCircle } from "lucide-react";
+import FoldBox from "@/components/ui/FoldBox";
 import { TOKENIZED_STOCKS_LABEL } from "@/lib/stocks/stock-count";
 
 export default function VoucherHowItWorks() {
@@ -35,40 +33,14 @@ export default function VoucherHowItWorks() {
   ];
 
   return (
-    <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface)] overflow-hidden shadow-sm">
-      {/* Collapsible Header */}
-      <button
-        type="button"
-        onClick={() => setIsOpen(!isOpen)}
-        className="w-full flex items-center justify-between p-5 text-left hover:bg-[var(--surface-2)] transition cursor-pointer"
-        aria-expanded={isOpen}
-      >
-        <div className="flex items-center gap-3">
-          <div className="w-9 h-9 rounded-xl bg-[var(--brand-soft)] text-[var(--brand-text)] flex items-center justify-center font-bold shrink-0">
-            <HelpCircle size={18} />
-          </div>
-          <div>
-            <h3 className="text-sm sm:text-base font-black text-[var(--ink)]">
-              How It Works &amp; FAQ
-            </h3>
-            <p className="text-xs text-[var(--ink-muted)]">
-              Learn about onchain gifting, URL fragment secrets, and gas sponsorship.
-            </p>
-          </div>
-        </div>
-
-        <div
-          className={`p-2 rounded-xl text-[var(--ink-muted)] transition-transform duration-200 ${
-            isOpen ? "rotate-180" : ""
-          }`}
-        >
-          <ChevronDown size={18} />
-        </div>
-      </button>
-
-      {/* Collapsible Content */}
-      {isOpen && (
-        <div className="px-5 pb-6 pt-2 border-t border-[var(--border-subtle)] space-y-6 animate-in fade-in duration-200">
+    <FoldBox
+      icon={HelpCircle}
+      title="How it works and FAQ"
+      note="How gifts work on Base, how the secret link stays private, and who pays the fee."
+      open={isOpen}
+      onToggle={() => setIsOpen(!isOpen)}
+    >
+        <div className="space-y-6">
           {/* 3 Short Steps */}
           <div>
             <span className="text-[11px] font-black uppercase tracking-wider text-[var(--brand-text)] block mb-3">
@@ -149,7 +121,6 @@ export default function VoucherHowItWorks() {
             })}
           </div>
         </div>
-      )}
-    </div>
+    </FoldBox>
   );
 }

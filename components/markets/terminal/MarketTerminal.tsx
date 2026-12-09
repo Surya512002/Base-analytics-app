@@ -92,7 +92,7 @@ function PriceChart({ item, reference }: { item: MarketItem; reference: Referenc
     return () => wide.removeEventListener("change", fit);
   }, []);
   return (
-    <section aria-label={`${item.symbol} price chart`} className={`${frame} min-w-0 p-3`}>
+    <section aria-label={`${item.symbol} price chart`} className="min-w-0 p-3 sm:p-5">
       <div className="flex flex-wrap items-center gap-3">
         <Logo item={item} size={42} />
         <div className="min-w-0 flex-1">
@@ -186,8 +186,10 @@ export default function MarketTerminal({
   const ready = token && token.address === address ? token : null;
 
   return (
-    <div id="terminal" className="grid scroll-mt-24 grid-cols-1 gap-3 lg:grid-cols-[290px_minmax(0,1fr)] lg:items-start xl:grid-cols-[280px_minmax(0,1fr)_380px]">
-      <section aria-label="All markets list" className={`${frame} order-2 flex min-w-0 flex-col gap-2 p-3 lg:order-none lg:row-span-2 xl:row-span-1`}>
+    <div id="terminal" className="grid scroll-mt-24 grid-cols-1 gap-3 xl:grid-cols-[minmax(0,1fr)_380px] xl:items-start">
+      {/* The list and the chart are one box: pick on the left, read on the right. Buying sits apart, beside it. */}
+      <div className="pulse-surface grid min-w-0 grid-cols-1 lg:grid-cols-[280px_minmax(0,1fr)]">
+      <section aria-label="All markets list" className="order-2 flex min-w-0 flex-col gap-2 border-t border-[var(--border-subtle)] p-3 lg:order-none lg:border-r lg:border-t-0">
         <label className="relative block">
           <Search size={16} aria-hidden className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--ink-muted)]" />
           <input
@@ -252,14 +254,15 @@ export default function MarketTerminal({
         {selected ? (
           <PriceChart item={selected} reference={references[selected.address.toLowerCase()]} />
         ) : (
-          <p role="status" className={`${frame} grid h-[460px] place-items-center text-[13px] text-[var(--ink-muted)]`}>
+          <p role="status" className="grid h-[460px] place-items-center text-[13px] text-[var(--ink-muted)]">
             {loading ? "Loading markets…" : "Markets are not available right now."}
           </p>
         )}
       </div>
+      </div>
 
       {selected && (
-        <section id="market-swap" aria-label="Swap" className="order-1 min-w-0 scroll-mt-24 space-y-2 lg:order-none lg:col-start-2 xl:col-start-3">
+        <section id="market-swap" aria-label="Swap" className="min-w-0 scroll-mt-24 space-y-2">
           <div role="group" aria-label="Buy or sell" className="grid grid-cols-2 gap-1.5">
             {(["buy", "sell"] as const).map((s) => (
               <button key={s} type="button" aria-pressed={side === s} onClick={() => setSide(s)} className={`${chip(side === s)} !min-h-11 text-sm`}>
