@@ -139,6 +139,8 @@ export function useLimitOrders(app: WalletAppState) {
 
   // 1. Fetch region check
   useEffect(() => {
+    // With the feature off the check answers 404; there is nothing to gate.
+    if (!isLimitOrdersFeatureEnabled()) return;
     let unmounted = false;
     async function checkRegion() {
       try {

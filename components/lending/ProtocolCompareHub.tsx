@@ -288,6 +288,15 @@ export default function ProtocolCompareHub({
             <p className="text-xs text-[var(--ink-muted)]">
               {selectedStock.name} — See real yield, borrow availability, and links across every protocol.
             </p>
+            {onSelectStock && (
+              <button
+                type="button"
+                onClick={() => onSelectStock(selectedStock.symbol)}
+                className="mt-2 inline-flex min-h-9 items-center rounded-full border border-[var(--border-subtle)] px-3 text-xs font-bold text-[var(--brand-text)] hover:bg-[var(--surface-2)]"
+              >
+                Borrow or lend {selectedStock.symbol}
+              </button>
+            )}
           </div>
 
           {/* Quick Stock Selector Chips */}
@@ -296,10 +305,9 @@ export default function ProtocolCompareHub({
               <button
                 key={sym}
                 type="button"
-                onClick={() => {
-                  setSelectedStockSymbol(sym);
-                  onSelectStock?.(sym);
-                }}
+                aria-pressed={selectedStockSymbol === sym}
+                // A chip only changes what is compared here; opening the stock's own markets is the button beside the title.
+                onClick={() => setSelectedStockSymbol(sym)}
                 className={`pop-pill px-3 py-1 rounded-lg text-xs font-mono font-bold transition cursor-pointer ${
                   selectedStockSymbol === sym
                     ? "bg-[var(--select)] text-[var(--on-select)] shadow-xs"
