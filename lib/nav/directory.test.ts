@@ -27,8 +27,8 @@ describe("directory", () => {
     expect(placeFor("/")).toBe("home");
     expect(placeFor("/", "basehub")).toBe("gifts");
     expect(placeFor("/explore")).toBe("markets");
-    expect(placeFor("/explore/token/0xabc")).toBe("swap");
-    expect(placeFor("/swap")).toBe("swap");
+    expect(placeFor("/explore/token/0xabc")).toBe("markets");
+    expect(placeFor("/swap")).toBe("markets");
     expect(placeFor("/trade")).toBe("markets");
     expect(placeFor("/trade", "trade")).toBe("markets");
     expect(placeFor("/lend")).toBe("earn");

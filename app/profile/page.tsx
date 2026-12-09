@@ -94,18 +94,8 @@ export default function ProfilePage() {
           ) : (
             <div className="mx-auto max-w-3xl space-y-3">
               <PageHero
-                eyebrow={totalUsersFormatted !== "0" ? `Creator profile · ${totalUsersFormatted} users on Base` : "Creator profile"}
-                title={
-                  <>
-                    Your creator profile —{" "}
-                    <span className="text-[var(--brand-text)]">one page, every launch.</span>
-                  </>
-                }
-                subtitle={
-                  <>
-                    B20 launches earn on every swap — paid instantly on each trade.
-                  </>
-                }
+                title="Your profile"
+                subtitle={`Your stocks, launches and invite earnings on one page.${totalUsersFormatted !== "0" ? ` ${totalUsersFormatted} people use the app on Base.` : ""}`}
                 actions={[{ label: "Connect wallet", onClick: () => setShowModal(true), primary: true }]}
               />
               <ol className="grid grid-cols-1 gap-3 sm:grid-cols-3">

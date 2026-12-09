@@ -197,7 +197,7 @@ export default function SwapTab({
         <section aria-labelledby="swap-title" className="pulse-surface pulse-solid w-full min-w-0 p-4 sm:p-7">
           <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
             <div className="min-w-0">
-              <h1 id="swap-title" className="text-2xl font-black leading-tight sm:text-3xl">Swap</h1>
+              <h1 id="swap-title" className="text-2xl font-black leading-tight sm:text-3xl">Swap any token</h1>
               <p className="pt-1 text-sm text-[var(--ink-soft)]">Trade any token or stock on Base. The best route is picked for you, and you approve in your own wallet.</p>
             </div>
             <div className="flex flex-wrap items-center gap-2">

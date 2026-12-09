@@ -74,8 +74,8 @@ export default function ExploreHub({
   syncing: _syncing = false,
   onTradeToken,
   onRequestCreateToken,
-  guestMode: _guestMode = false,
-  onRequestConnect: _onRequestConnect,
+  guestMode = false,
+  onRequestConnect,
   onRefreshData: _onRefreshData,
 }: ExploreHubProps) {
   const { wallet } = app;
@@ -384,14 +384,15 @@ export default function ExploreHub({
               <h1 id="markets-title" className="text-2xl font-black leading-tight sm:text-3xl">Markets</h1>
               <p className="pt-1 text-sm text-[var(--ink-soft)]">
                 {board.items.length > 0
-                  ? `${counts.stocks} stocks and ${counts.tokens} tokens${counts.launched > 0 ? `, plus ${counts.launched} launched here` : ""}, with live prices.`
-                  : "Live prices for every stock and token on Base."}
+                  ? `${counts.stocks} stocks and ${counts.tokens} tokens${counts.launched > 0 ? `, plus ${counts.launched} launched here` : ""}. Pick one to see its chart and buy or sell it right here.`
+                  : "Pick any stock or token on Base to see its chart and buy or sell it right here."}
               </p>
             </div>
             <div className="flex flex-wrap items-center gap-2">
               <Link href="/explore?list=watch" className={PILL}>Watchlist</Link>
               <Link href="/" className={PILL}>Heat map</Link>
-              <Link href="/swap" className={PILL_MAIN}>Swap</Link>
+              <Link href="/swap" className={PILL}>Swap any token</Link>
+              <a href="#terminal" className={PILL_MAIN}>Buy or sell</a>
             </div>
           </div>
         </section>
@@ -403,6 +404,9 @@ export default function ExploreHub({
           onSelect={pickMarket}
           watchlist={watchlist}
           onToggleWatch={handleToggleWatchByAddress}
+          app={app}
+          guestMode={guestMode}
+          onRequestConnect={onRequestConnect}
           list={listParam}
         />
         {/* Phones sort the list above by gainers, losers or most traded instead of three more cards. */}
