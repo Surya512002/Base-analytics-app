@@ -172,4 +172,17 @@ test.describe("Core App User Flows", () => {
     await expect(page.getByText(/Smarter Alerts/i).first()).toBeVisible({ timeout: 10_000 });
     await expect(page.getByRole("button", { name: /new alert/i }).first()).toBeVisible({ timeout: 10_000 });
   });
+
+  test("13. Compare protocols: picking a stock chip changes the comparison and stays in the Compare box", async ({ page }) => {
+    await page.goto("/lend?view=compare");
+    const compareBox = page.getByRole("button", { name: /compare every protocol/i }).first();
+    await expect(compareBox).toHaveAttribute("aria-expanded", "true", { timeout: 20_000 });
+    const chip = page.getByRole("button", { name: "AAPLc", exact: true }).first();
+    await chip.click();
+    await expect(chip).toHaveAttribute("aria-pressed", "true");
+    await expect(page.getByRole("heading", { name: /Compare Options for:/ }).first()).toContainText("AAPLc");
+    // Still in Compare: the stocks box did not take over.
+    await expect(compareBox).toHaveAttribute("aria-expanded", "true");
+    await expect(page.getByRole("button", { name: /borrow or earn with your stocks/i }).first()).toHaveAttribute("aria-expanded", "false");
+  });
 });
