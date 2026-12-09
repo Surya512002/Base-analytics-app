@@ -1,5 +1,6 @@
 import { withRiskPremium } from "@/lib/lending/aave-v4/math";
-import { createPublicClient, http, type PublicClient } from "viem";
+import { createPublicClient, type PublicClient } from "viem";
+import { createBaseHttpTransport } from "@/lib/utils/base-rpc";
 import { base } from "viem/chains";
 import type { DiscoveryAdapter, NormalizedMarket } from "../types";
 import { AAVE_V4_LINK, AAVE_V4_ORACLE, AAVE_V4_RESERVES, AAVE_V4_SPOKE } from "@/lib/lending/aave-v4/constants";
@@ -15,8 +16,7 @@ export const aaveV4Adapter: DiscoveryAdapter = {
   protocol: "aave_v4",
   protocolLabel: "Aave V4",
   async discoverMarkets(): Promise<NormalizedMarket[]> {
-    const rpcUrl = process.env.BASE_RPC_URL || "https://mainnet.base.org";
-    const client = createPublicClient({ chain: base, transport: http(rpcUrl) }) as PublicClient;
+    const client = createPublicClient({ chain: base, transport: createBaseHttpTransport() }) as PublicClient;
     const [{ stocks, usdc }, rewards] = await Promise.all([
       readAaveV4Overview(client),
       // A rewards outage must not take the borrow markets down with it.

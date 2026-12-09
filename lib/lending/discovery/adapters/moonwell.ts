@@ -1,4 +1,5 @@
-import { createPublicClient, http, getAddress, type Address } from "viem";
+import { createPublicClient, getAddress, type Address } from "viem";
+import { createBaseHttpTransport } from "@/lib/utils/base-rpc";
 import { base } from "viem/chains";
 import type { DiscoveryAdapter, NormalizedMarket } from "../types";
 import { MOONWELL_COMPTROLLER_BASE } from "@/lib/lending/constants";
@@ -62,11 +63,9 @@ export const moonwellAdapter: DiscoveryAdapter = {
   protocolLabel: "Moonwell",
   async discoverMarkets(chainId: number): Promise<NormalizedMarket[]> {
     const markets: NormalizedMarket[] = [];
-    const rpcUrl = process.env.BASE_RPC_URL || process.env.ANVIL_RPC_URL || "https://mainnet.base.org";
-
     const client = createPublicClient({
       chain: base,
-      transport: http(rpcUrl),
+      transport: createBaseHttpTransport(),
       batch: {
         multicall: true,
       },

@@ -28,7 +28,9 @@ export function getBaseRpcUrls(): string[] {
   const urls: string[] = [];
   const explicit =
     process.env.NEXT_PUBLIC_BASE_RPC_URL?.trim() ||
-    process.env.BASE_RPC_URL?.trim();
+    process.env.BASE_RPC_URL?.trim() ||
+    // Fork tests point the server at a local copy of Base.
+    process.env.ANVIL_RPC_URL?.trim();
   const key = getAlchemyKey();
   const alchemy = key ? alchemyRpcForKey(key) : null;
 

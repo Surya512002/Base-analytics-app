@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
-import { createPublicClient, http, isAddress, parseAbi } from "viem";
+import { createPublicClient, isAddress, parseAbi } from "viem";
+import { createBaseHttpTransport } from "@/lib/utils/base-rpc";
 import { base } from "viem/chains";
 import { limitByIp } from "@/lib/api/rate-limit";
 import { BUILDER_CODE } from "@/lib/constants/env";
@@ -16,7 +17,7 @@ import {
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
 
-const client = createPublicClient({ chain: base, transport: http(process.env.BASE_RPC_URL || "https://mainnet.base.org", { timeout: 10_000 }) });
+const client = createPublicClient({ chain: base, transport: createBaseHttpTransport() });
 const ASSET = parseAbi(["function asset() view returns (address)"]);
 
 // shortcut: per-instance memory, so each server instance reads Base once per 10 minutes; fine at this traffic.

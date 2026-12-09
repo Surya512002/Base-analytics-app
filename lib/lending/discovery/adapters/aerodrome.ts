@@ -1,5 +1,6 @@
 import { BASE_VERIFIED_STOCKS } from "@/lib/stocks/base-verified";
-import { createPublicClient, http, getAddress } from "viem";
+import { createPublicClient, getAddress } from "viem";
+import { createBaseHttpTransport } from "@/lib/utils/base-rpc";
 import { base } from "viem/chains";
 import type { DiscoveryAdapter, NormalizedMarket } from "../types";
 import { getActiveTokenizedStocks } from "@/lib/stocks/tokenized-stocks-registry";
@@ -155,11 +156,9 @@ export const aerodromeAdapter: DiscoveryAdapter = {
       // Fallback to onchain RPC reads if DefiLlama yields endpoint fails
     }
 
-    const rpcUrl = process.env.BASE_RPC_URL || process.env.ANVIL_RPC_URL || "https://mainnet.base.org";
-
     const client = createPublicClient({
       chain: base,
-      transport: http(rpcUrl),
+      transport: createBaseHttpTransport(),
       batch: {
         multicall: true,
       },
