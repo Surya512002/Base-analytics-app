@@ -912,7 +912,7 @@ export default function DexSwapCard({
                 title={`Auto-refreshing in ${countdown}s. Click to refresh now.`}
               >
                 <RotateCcw size={13} className={quoteLoading ? "animate-spin" : ""} />
-                <span className="absolute -bottom-1 -right-1 text-[8px] font-mono font-bold bg-white text-[#0041CC] px-1 rounded-full">
+                <span className="absolute -bottom-1 -right-1 text-[8px] font-mono font-bold bg-white text-[#132B66] px-1 rounded-full">
                   {countdown}s
                 </span>
               </button>
@@ -1000,13 +1000,10 @@ export default function DexSwapCard({
             </div>
           )}
 
-          <div className="mt-1 flex items-center justify-between text-xs text-[var(--ink-dim)] font-mono">
-            <span>{formatUsdSide(payUsd)}</span>
+          <div className="mt-1 flex flex-wrap items-center justify-between gap-x-3 text-xs text-[var(--ink-dim)]">
+            <span className="tabular-nums">{formatUsdSide(payUsd)}</span>
             {from.kind === "token" && from.symbol.endsWith("c") && (
-              <span className="text-[11px] text-blue-600 dark:text-blue-400 font-bold">
-                Coinbase B20 Equity
-                <ShareCount token={from.address as `0x${string}`} tokens={payAmountNum} className="before:content-['_·_']" />
-              </span>
+              <ShareCount token={from.address as `0x${string}`} tokens={payAmountNum} className="whitespace-nowrap text-[11px] font-semibold text-[var(--brand-text)]" />
             )}
           </div>
         </div>
@@ -1080,8 +1077,8 @@ export default function DexSwapCard({
             )}
           </div>
 
-          <div className="mt-1 flex items-center justify-between text-xs text-[var(--ink-dim)] font-mono">
-            <span>
+          <div className="mt-1 flex flex-wrap items-center justify-between gap-x-3 text-xs text-[var(--ink-dim)]">
+            <span className="tabular-nums">
               {quoteLoading ? (
                 <span className="flex items-center gap-1">
                   <Loader2 size={11} className="animate-spin text-[var(--brand-text)]" />
@@ -1093,10 +1090,7 @@ export default function DexSwapCard({
             </span>
             <div className="flex items-center gap-2">
               {to && to.kind === "token" && to.symbol.endsWith("c") && (
-                <span className="text-[11px] text-blue-600 dark:text-blue-400 font-bold">
-                  Coinbase B20 Equity{stockTradability?.status === "tradable" ? " · Tradable" : ""}
-                  <ShareCount token={to.address as `0x${string}`} tokens={quoteLoading ? 0 : (quoteOutNum ?? 0)} className="before:content-['_·_']" />
-                </span>
+                <ShareCount token={to.address as `0x${string}`} tokens={quoteLoading ? 0 : (quoteOutNum ?? 0)} className="whitespace-nowrap text-[11px] font-semibold text-[var(--brand-text)]" />
               )}
             </div>
           </div>
@@ -1164,7 +1158,7 @@ export default function DexSwapCard({
                           onClick={() => setSlippage(s)}
                           className={`pop-pill flex-1 py-1 rounded-xl text-xs font-bold transition-all cursor-pointer ${
                             slippage === s
-                              ? "bg-[var(--brand)] text-white shadow-xs"
+                              ? "bg-[var(--select)] text-[var(--on-select)] shadow-xs"
                               : "bg-[var(--surface-2)] text-[var(--ink-muted)] hover:text-[var(--ink)] border border-[var(--border-subtle)]"
                           }`}
                         >
@@ -1207,7 +1201,7 @@ export default function DexSwapCard({
                           onClick={() => setDex(opt.id)}
                           className={`pop-pill px-2.5 py-1 rounded-xl text-xs font-bold transition-all cursor-pointer ${
                             dex === opt.id
-                              ? "bg-[var(--brand)] text-white shadow-xs"
+                              ? "bg-[var(--select)] text-[var(--on-select)] shadow-xs"
                               : "bg-[var(--surface-2)] text-[var(--ink-muted)] hover:text-[var(--ink)] border border-[var(--border-subtle)]"
                           }`}
                         >

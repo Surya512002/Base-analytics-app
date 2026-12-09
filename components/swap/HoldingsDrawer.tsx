@@ -497,7 +497,7 @@ export default function HoldingsDrawer({
                       onClick={() => setFilter(tab.id as HoldingsFilter)}
                       className={`px-2.5 py-1 rounded-lg text-[11px] font-bold transition-all whitespace-nowrap cursor-pointer ${
                         filter === tab.id
-                          ? "bg-[var(--brand)] text-white shadow-xs"
+                          ? "bg-[var(--select)] text-[var(--on-select)] shadow-xs"
                           : "text-[var(--ink-muted)] hover:text-[var(--ink)] hover:bg-[var(--surface-2)]"
                       }`}
                     >

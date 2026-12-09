@@ -444,7 +444,7 @@ export default function PayLinkPage() {
                       app.handleDisconnect();
                       setShowModal(true);
                     }}
-                    className="font-bold text-[var(--brand-text)] dark:text-[#3D7BFF] hover:underline cursor-pointer"
+                    className="font-bold text-[var(--brand-text)] dark:text-[#14B8A6] hover:underline cursor-pointer"
                   >
                     Connect a different wallet
                   </button>

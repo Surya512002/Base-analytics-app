@@ -135,7 +135,7 @@ function MarketPicker({
               key={k}
               type="button"
               onClick={() => setKind(k)}
-              className={`rounded-lg px-3 py-1.5 text-xs font-semibold capitalize ${kind === k ? "bg-[var(--brand)] text-white" : "bg-[var(--surface-2)] text-[var(--ink-muted)] hover:text-[var(--ink)]"}`}
+              className={`rounded-lg px-3 py-1.5 text-xs font-semibold capitalize ${kind === k ? "bg-[var(--select)] text-[var(--on-select)]" : "bg-[var(--surface-2)] text-[var(--ink-muted)] hover:text-[var(--ink)]"}`}
             >
               {k}
             </button>
@@ -565,7 +565,7 @@ export default function TradeTab({
                 ))}
               </div>
               {([["ma", "MA"], ["ema", "EMA"], ["boll", "BOLL"], ["rsi", "RSI"]] as const).map(([k, label]) => (
-                <button key={k} type="button" aria-pressed={indicators[k]} onClick={() => setIndicators((v) => ({ ...v, [k]: !v[k] }))} className={`min-h-[28px] rounded-md px-2 text-[11px] font-semibold ${indicators[k] ? "bg-[var(--brand)] text-white" : "bg-[var(--surface-2)] text-[var(--ink-muted)] hover:text-[var(--ink)]"}`}>{label}</button>
+                <button key={k} type="button" aria-pressed={indicators[k]} onClick={() => setIndicators((v) => ({ ...v, [k]: !v[k] }))} className={`min-h-[28px] rounded-md px-2 text-[11px] font-semibold ${indicators[k] ? "bg-[var(--select)] text-[var(--on-select)]" : "bg-[var(--surface-2)] text-[var(--ink-muted)] hover:text-[var(--ink)]"}`}>{label}</button>
               ))}
               <button
                 type="button"

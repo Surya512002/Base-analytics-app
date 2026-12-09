@@ -212,7 +212,7 @@ export default function LiquidityStep({
                     onClick={() => onSeedLiquidityEthChange(preset)}
                     className={`pop-pill px-3 py-2 rounded-xl text-xs font-mono transition cursor-pointer min-h-[44px] flex items-center justify-center ${
                       seedLiquidityEth === preset
-                        ? "bg-[var(--brand)] text-white font-bold"
+                        ? "bg-[var(--select)] text-[var(--on-select)] font-bold"
                         : "bg-[var(--surface-2)] text-[var(--ink-muted)] hover:text-[var(--ink)] border border-[var(--border-subtle)]"
                     }`}
                   >

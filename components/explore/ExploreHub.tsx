@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect, useMemo, useCallback, useRef } from "react";
 import dynamic from "next/dynamic";
-import { Flame, List, Radar, TrendingDown, TrendingUp } from "lucide-react";
+import { ArrowLeftRight, CandlestickChart, Flame, List, ListChecks, LineChart, PieChart, Radar, Repeat, Target, TrendingDown, TrendingUp, Wallet, type LucideIcon } from "lucide-react";
 import FoldBox from "@/components/ui/FoldBox";
 import { useSearchParams } from "next/navigation";
 import type { WalletAppState } from "@/hooks/useWalletApp";
@@ -21,7 +21,7 @@ import DiscoveryHub from "./DiscoveryHub";
 import FilterBar from "./FilterBar";
 import PlaceTabs from "@/components/shell/PlaceTabs";
 import Link from "next/link";
-import ProfileBox, { CELL, CELLS, PILL, PILL_MAIN } from "@/components/profile/ProfileBox";
+import ProfileBox, { PILL, PILL_MAIN } from "@/components/profile/ProfileBox";
 import { ENTRIES } from "@/lib/nav/directory";
 import { STOCK_LIST_HREF } from "@/lib/constants/destinations";
 import TokenTable from "./TokenTable";
@@ -68,6 +68,16 @@ const ROWS_PER_PAGE = 20;
 
 /** Shortcuts in the Trade tools box (directory ids). */
 const TRADE_TOOLS = ["orders", "auto-invest", "holdings", "my-orders", "index", "chart", "swap", "stocks"];
+const TOOL_ICON: Record<string, LucideIcon> = {
+  orders: Target,
+  "auto-invest": Repeat,
+  holdings: Wallet,
+  "my-orders": ListChecks,
+  index: PieChart,
+  chart: CandlestickChart,
+  swap: ArrowLeftRight,
+  stocks: LineChart,
+};
 
 export default function ExploreHub({
   app,
@@ -409,15 +419,21 @@ export default function ExploreHub({
         </section>
         <ProfileBox title="Trade tools" note="Orders, plans and your holdings, all in Markets">
           <nav aria-label="Trade tools">
-            <ul className={`${CELLS} grid-cols-2 sm:grid-cols-4`}>
+            <ul className="grid grid-cols-2 gap-2 lg:grid-cols-4">
               {TRADE_TOOLS.map((id) => {
                 const e = ENTRIES.find((x) => x.id === id);
                 if (!e) return null;
+                const Icon = TOOL_ICON[id];
                 return (
                   <li key={id} className="flex">
-                    <Link href={e.href} className={`${CELL} w-full transition-colors hover:bg-[var(--surface-2)]`}>
-                      <span className="text-sm font-bold text-[var(--ink)]">{e.title}</span>
-                      <span className="text-xs text-[var(--ink-muted)]">{e.note}</span>
+                    <Link href={e.href} className="flex min-h-[56px] w-full items-center gap-2.5 rounded-2xl border border-[var(--border-subtle)] p-2.5 sm:min-h-[64px] sm:gap-3 sm:p-3 transition-colors hover:border-[var(--select)] hover:bg-[var(--surface-2)]">
+                      <span aria-hidden className="grid h-9 w-9 shrink-0 sm:h-10 sm:w-10 place-items-center rounded-xl bg-[image:var(--pulse-gradient)] text-[var(--select)]">
+                        {Icon && <Icon size={19} />}
+                      </span>
+                      <span className="min-w-0">
+                        <span className="block text-sm font-bold text-[var(--ink)]">{e.title}</span>
+                        <span className="hidden text-xs text-[var(--ink-muted)] sm:block">{e.note}</span>
+                      </span>
                     </Link>
                   </li>
                 );

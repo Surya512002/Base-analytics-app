@@ -18,8 +18,8 @@ test.describe("Tokenized Stocks Swap & Status E2E Suite", () => {
     const complianceLink = page.locator('a[href*="coinbase.com/legal"]');
     await expect(complianceLink).toBeVisible();
 
-    // Verify Tradable status appears
-    await expect(page.locator("body")).toContainText(/Coinbase B20 Equity|Tradable/i);
+    // The stock notice appears (the long "Coinbase B20 Equity · Tradable" label under the amount was removed: it covered the amount)
+    await expect(page.locator("body")).toContainText(/Coinbase B20 Equity|Tradable|tokenized stock/i);
 
     // Verify platform fee disclosure
     await expect(page.locator("body")).toContainText(/0\.25%|0\.1%|0\.5%|Platform Fee/i);

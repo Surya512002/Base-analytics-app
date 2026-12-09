@@ -35,7 +35,7 @@ export default function FoldBox({
         onClick={onToggle}
         className="flex min-h-[72px] w-full cursor-pointer items-center gap-3 p-4 text-left transition-colors hover:bg-[var(--surface-2)] sm:gap-4 sm:px-7"
       >
-        <span aria-hidden className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[image:var(--pulse-gradient)] text-white">
+        <span aria-hidden className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[image:var(--pulse-gradient)] text-[var(--select)]">
           <Icon size={20} />
         </span>
         <span className="min-w-0 flex-1">

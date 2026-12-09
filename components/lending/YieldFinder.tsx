@@ -414,7 +414,7 @@ export default function YieldFinder({
                   onClick={() => setAssetCategory(cat)}
                   className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all duration-150 cursor-pointer select-none active:scale-95 ${
                     active
-                      ? "bg-[var(--brand)] text-white shadow-xs border border-[var(--brand)]"
+                      ? "bg-[var(--select)] text-[var(--on-select)] shadow-xs border border-[var(--brand)]"
                       : "bg-[var(--surface-2)] border border-[var(--border-subtle)] text-[var(--ink-muted)] hover:text-[var(--ink)] hover:bg-[var(--surface-3)] hover:border-[var(--border-strong)]"
                   }`}
                 >
@@ -437,7 +437,7 @@ export default function YieldFinder({
                   onClick={() => setRiskTier(tier)}
                   className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all duration-150 cursor-pointer select-none active:scale-95 ${
                     active
-                      ? "bg-[var(--brand)] text-white shadow-xs border border-[var(--brand)]"
+                      ? "bg-[var(--select)] text-[var(--on-select)] shadow-xs border border-[var(--brand)]"
                       : "bg-[var(--surface-2)] border border-[var(--border-subtle)] text-[var(--ink-muted)] hover:text-[var(--ink)] hover:bg-[var(--surface-3)] hover:border-[var(--border-strong)]"
                   }`}
                 >
@@ -460,7 +460,7 @@ export default function YieldFinder({
                   onClick={() => setMinTvlUsd(tvl)}
                   className={`px-2.5 py-1 rounded-xl text-[11px] font-mono font-bold transition-all duration-150 cursor-pointer select-none active:scale-95 ${
                     active
-                      ? "bg-[var(--brand)] text-white shadow-xs border border-[var(--brand)]"
+                      ? "bg-[var(--select)] text-[var(--on-select)] shadow-xs border border-[var(--brand)]"
                       : "bg-[var(--surface-2)] border border-[var(--border-subtle)] text-[var(--ink-muted)] hover:text-[var(--ink)] hover:bg-[var(--surface-3)] hover:border-[var(--border-strong)]"
                   }`}
                 >

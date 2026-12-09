@@ -610,7 +610,7 @@ function ClaimSteps({ steps }: { steps: Array<{ label: string; done: boolean }> 
             >
               <span
                 className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[10px] font-black ${
-                  st.done ? "bg-emerald-500 text-white" : active ? "bg-[var(--brand)] text-white" : "bg-[var(--surface-2)]"
+                  st.done ? "bg-emerald-500 text-white" : active ? "bg-[var(--select)] text-[var(--on-select)]" : "bg-[var(--surface-2)]"
                 }`}
               >
                 {st.done ? "✓" : i + 1}

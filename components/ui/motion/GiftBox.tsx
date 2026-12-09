@@ -123,7 +123,7 @@ export default function GiftBox({
       <div
         aria-hidden
         className="absolute inset-0 -z-10 rounded-full blur-3xl"
-        style={{ background: "radial-gradient(circle at 50% 60%, rgba(0,82,255,0.45), rgba(61,123,255,0.18) 45%, transparent 70%)" }}
+        style={{ background: "radial-gradient(circle at 50% 60%, rgba(20, 184, 166,0.45), rgba(20, 184, 166,0.18) 45%, transparent 70%)" }}
       />
 
       {/* twinkling stars around the box */}
@@ -179,7 +179,7 @@ export default function GiftBox({
                   marginLeft: -px(64),
                   bottom: px(120),
                   padding: px(10),
-                  background: "linear-gradient(135deg, #0052FF 0%, #3D7BFF 100%)",
+                  background: "linear-gradient(135deg, #0B1F4D 0%, #14B8A6 100%)",
                 }}
                 initial={peek && !open ? false : { y: px(60), opacity: 0, rotate: 0 }}
                 animate={cardTarget}
@@ -201,12 +201,12 @@ export default function GiftBox({
 
         {/* box body */}
         <div
-          className="absolute left-1/2 -translate-x-1/2 overflow-hidden rounded-[18%] shadow-[0_30px_60px_-20px_rgba(0,82,255,0.6)]"
+          className="absolute left-1/2 -translate-x-1/2 overflow-hidden rounded-[18%] shadow-[0_30px_60px_-20px_rgba(20, 184, 166,0.6)]"
           style={{
             bottom: px(20),
             width: px(190),
             height: px(130),
-            background: "linear-gradient(160deg, #1A5CE0 0%, #0052FF 45%, #0A2A78 100%)",
+            background: "linear-gradient(160deg, #0F766E 0%, #0B1F4D 45%, #0B1F4D 100%)",
           }}
         >
           <div aria-hidden className="absolute inset-0" style={{ background: "linear-gradient(180deg, rgba(255,255,255,0.18), transparent 40%)" }} />
@@ -227,7 +227,7 @@ export default function GiftBox({
           {locked && (
             <div
               aria-hidden
-              className="absolute left-1/2 top-1/2 flex -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-white/95 text-[#0A2A78] shadow-lg"
+              className="absolute left-1/2 top-1/2 flex -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-white/95 text-[#0B1F4D] shadow-lg"
               style={{ width: px(46), height: px(46), fontSize: px(22) }}
             >
               🔒
@@ -250,7 +250,7 @@ export default function GiftBox({
         >
           <div
             className="absolute inset-0 overflow-hidden rounded-[14px] shadow-lg"
-            style={{ background: "linear-gradient(160deg, #1A5CE0 0%, #0B3190 100%)" }}
+            style={{ background: "linear-gradient(160deg, #0F766E 0%, #0B3190 100%)" }}
           >
             <div
               aria-hidden

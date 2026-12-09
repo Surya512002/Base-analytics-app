@@ -167,7 +167,7 @@ export default function VoucherAssetPickerModal({
                   onClick={() => setFilterTag(chip.id)}
                   className={`px-2.5 py-1 rounded-lg font-bold capitalize shrink-0 transition ${
                     filterTag === chip.id
-                      ? "bg-[var(--brand)] text-white"
+                      ? "bg-[var(--select)] text-[var(--on-select)]"
                       : "bg-[var(--surface-2)] text-[var(--ink-muted)] hover:text-[var(--ink)]"
                   }`}
                 >

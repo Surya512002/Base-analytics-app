@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Loader2, Search, Star } from "lucide-react";
 import CandleChart, { type Candle } from "@/components/trade/CandleChart";
 import DexSwapCard from "@/components/swap/DexSwapCard";
@@ -34,7 +34,7 @@ type Filter = (typeof FILTERS)[number][0];
 
 const chip = (on: boolean) =>
   `min-h-9 shrink-0 cursor-pointer whitespace-nowrap rounded-full px-3 text-[13px] font-bold transition ${
-    on ? "bg-[var(--brand)] text-white" : "bg-[var(--surface-2)] text-[var(--ink)] hover:text-[var(--brand-text)]"
+    on ? "bg-[var(--select)] text-[var(--on-select)]" : "bg-[var(--surface-2)] text-[var(--ink)] hover:text-[var(--brand-text)]"
   }`;
 
 /** The list the address asks for: ?list=stocks, ?list=watch, or everything. */
@@ -166,6 +166,25 @@ export default function MarketTerminal({
   // A menu link can arrive while this page is already open.
   useEffect(() => setFilter(filterForList(list)), [list]);
   const [query, setQuery] = useState("");
+  // A list link (?list=watch) opens the picker on that list.
+  const [open, setOpen] = useState(Boolean(list));
+  const pickerRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (list) setOpen(true);
+  }, [list]);
+  useEffect(() => {
+    if (!open) return;
+    const close = (e: PointerEvent) => {
+      if (!pickerRef.current?.contains(e.target as Node)) setOpen(false);
+    };
+    document.addEventListener("pointerdown", close);
+    return () => document.removeEventListener("pointerdown", close);
+  }, [open]);
+  const pick = (address: string) => {
+    onSelect(address);
+    setOpen(false);
+    setQuery("");
+  };
   const [side, setSide] = useState<"buy" | "sell">("buy");
   const rows = useMemo(() => filterItems(items, filter, query, watchlist), [items, filter, query, watchlist]);
   const references = useStockReferences();
@@ -187,70 +206,79 @@ export default function MarketTerminal({
 
   return (
     <div id="terminal" className="grid scroll-mt-24 grid-cols-1 gap-3 xl:grid-cols-[minmax(0,1fr)_380px] xl:items-start">
-      {/* The list and the chart are one box: pick on the left, read on the right. Buying sits apart, beside it. */}
-      <div className="pulse-surface grid min-w-0 grid-cols-1 lg:grid-cols-[280px_minmax(0,1fr)]">
-      <section aria-label="All markets list" className="order-2 flex min-w-0 flex-col gap-2 border-t border-[var(--border-subtle)] p-3 lg:order-none lg:border-r lg:border-t-0">
-        <label className="relative block">
-          <Search size={16} aria-hidden className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--ink-muted)]" />
-          <input
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search stocks and tokens"
-            aria-label="Search stocks and tokens"
-            className="min-h-11 w-full rounded-2xl border border-[var(--edge)] bg-[var(--surface-2)] pl-9 pr-3 text-sm text-[var(--ink)] outline-none focus:border-[var(--brand)]"
-          />
-        </label>
-        <div role="group" aria-label="Show" className="flex gap-1.5 overflow-x-auto pb-1 [scrollbar-width:none]">
-          {FILTERS.map(([id, label]) => (
-            <button key={id} type="button" aria-pressed={filter === id} onClick={() => setFilter(id)} className={chip(filter === id)}>
-              {label}
-            </button>
-          ))}
-        </div>
-        <ul className="max-h-[420px] min-h-40 overflow-y-auto lg:max-h-[640px] xl:max-h-[760px]">
-          {rows.length === 0 && (
-            <li role="status" className="px-2 py-6 text-center text-[13px] text-[var(--ink-muted)]">
-              {loading ? "Loading markets…" : filter === "watch" ? "Star a market to keep it here." : "Nothing matches."}
-            </li>
+      {/* One box: search sits in the chart's own top row, picking a market changes the chart. Buying sits apart, beside it. */}
+      <div className="pulse-surface min-w-0">
+        <div ref={pickerRef} className="relative border-b border-[var(--border-subtle)] p-3 sm:px-5" onKeyDown={(e) => e.key === "Escape" && setOpen(false)}>
+          <label className="relative block">
+            <Search size={16} aria-hidden className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--brand-text)]" />
+            <input
+              value={query}
+              onChange={(e) => {
+                setQuery(e.target.value);
+                setOpen(true);
+              }}
+              onFocus={() => setOpen(true)}
+              placeholder="Search stocks and tokens"
+              aria-label="Search stocks and tokens"
+              aria-expanded={open}
+              aria-controls="market-results"
+              role="combobox"
+              className="min-h-11 w-full rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-2)] pl-9 pr-3 text-sm text-[var(--ink)] outline-none focus:border-[var(--select)]"
+            />
+          </label>
+          {open && (
+            <div className="absolute inset-x-3 top-full z-30 mt-1 space-y-2 rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface)] p-2 shadow-lg sm:inset-x-5">
+              <div role="group" aria-label="Show" className="flex gap-1.5 overflow-x-auto pb-1 [scrollbar-width:none]">
+                {FILTERS.map(([id, label]) => (
+                  <button key={id} type="button" aria-pressed={filter === id} onClick={() => setFilter(id)} className={chip(filter === id)}>
+                    {label}
+                  </button>
+                ))}
+              </div>
+              <ul id="market-results" aria-label="Markets" className="max-h-[360px] overflow-y-auto">
+                {rows.length === 0 && (
+                  <li role="status" className="px-2 py-6 text-center text-[13px] text-[var(--ink-muted)]">
+                    {loading ? "Loading markets…" : filter === "watch" ? "Star a market to keep it here." : "Nothing matches."}
+                  </li>
+                )}
+                {rows.map((x) => {
+                  const on = selected?.address === x.address;
+                  const watched = watchlist.includes(x.address.toLowerCase());
+                  const gap = x.kind === "stock" ? referenceGap(x.priceUsd, references[x.address.toLowerCase()]) : null;
+                  return (
+                    <li key={x.address} className={`flex items-center rounded-2xl ${on ? "bg-[var(--brand-soft)]" : "hover:bg-[var(--surface-2)]"}`}>
+                      <button
+                        type="button"
+                        aria-pressed={watched}
+                        aria-label={watched ? `Remove ${x.symbol} from watchlist` : `Add ${x.symbol} to watchlist`}
+                        onClick={() => onToggleWatch(x.address)}
+                        className="grid h-11 w-8 shrink-0 cursor-pointer place-items-center"
+                      >
+                        <Star size={14} aria-hidden className={watched ? "fill-amber-400 text-amber-500" : "text-[var(--ink-dim)]"} />
+                      </button>
+                      <button type="button" aria-current={on ? "true" : undefined} onClick={() => pick(x.address)} className="flex min-h-12 min-w-0 flex-1 cursor-pointer items-center gap-2 py-1.5 pr-2 text-left">
+                        <Logo item={x} size={28} />
+                        <span className="min-w-0 flex-1">
+                          <span className="block truncate text-sm font-bold text-[var(--ink)]">{x.symbol}</span>
+                          <span className="block truncate text-[13px] text-[var(--ink-muted)]">{x.kind === "launched" ? "Launched here" : x.name}</span>
+                        </span>
+                        <span className="text-right tabular-nums">
+                          <span className="block text-sm font-bold text-[var(--ink)]">{priceText(x.priceUsd)}</span>
+                          <Change value={x.change24h} className="block text-[13px]" />
+                          {gap != null && (
+                            <span className={`block text-[11px] ${gapTone(gap)}`} title="This price against the Chainlink stock price">
+                              {Math.abs(gap) < 0.05 ? "at ref" : `${gap > 0 ? "+" : "−"}${Math.abs(gap).toFixed(1)}% vs ref`}
+                            </span>
+                          )}
+                        </span>
+                      </button>
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
           )}
-          {rows.map((x) => {
-            const on = selected?.address === x.address;
-            const watched = watchlist.includes(x.address.toLowerCase());
-            const gap = x.kind === "stock" ? referenceGap(x.priceUsd, references[x.address.toLowerCase()]) : null;
-            return (
-              <li key={x.address} className={`flex items-center rounded-2xl ${on ? "bg-[var(--brand-soft)]" : "hover:bg-[var(--surface-2)]"}`}>
-                <button
-                  type="button"
-                  aria-pressed={watched}
-                  aria-label={watched ? `Remove ${x.symbol} from watchlist` : `Add ${x.symbol} to watchlist`}
-                  onClick={() => onToggleWatch(x.address)}
-                  className="grid h-11 w-8 shrink-0 cursor-pointer place-items-center"
-                >
-                  <Star size={14} aria-hidden className={watched ? "fill-amber-400 text-amber-500" : "text-[var(--ink-dim)]"} />
-                </button>
-                <button type="button" aria-current={on ? "true" : undefined} onClick={() => onSelect(x.address)} className="flex min-h-12 min-w-0 flex-1 cursor-pointer items-center gap-2 py-1.5 pr-2 text-left">
-                  <Logo item={x} size={28} />
-                  <span className="min-w-0 flex-1">
-                    <span className="block truncate text-sm font-bold text-[var(--ink)]">{x.symbol}</span>
-                    <span className="block truncate text-[13px] text-[var(--ink-muted)]">{x.kind === "launched" ? "Launched here" : x.name}</span>
-                  </span>
-                  <span className="text-right tabular-nums">
-                    <span className="block text-sm font-bold text-[var(--ink)]">{priceText(x.priceUsd)}</span>
-                    <Change value={x.change24h} className="block text-[13px]" />
-                    {gap != null && (
-                      <span className={`block text-[11px] ${gapTone(gap)}`} title="This price against the Chainlink stock price">
-                        {Math.abs(gap) < 0.05 ? "at ref" : `${gap > 0 ? "+" : "−"}${Math.abs(gap).toFixed(1)}% vs ref`}
-                      </span>
-                    )}
-                  </span>
-                </button>
-              </li>
-            );
-          })}
-        </ul>
-      </section>
-
-      <div className="order-1 min-w-0 lg:order-none">
+        </div>
         {selected ? (
           <PriceChart item={selected} reference={references[selected.address.toLowerCase()]} />
         ) : (
@@ -258,7 +286,6 @@ export default function MarketTerminal({
             {loading ? "Loading markets…" : "Markets are not available right now."}
           </p>
         )}
-      </div>
       </div>
 
       {selected && (

@@ -25,4 +25,4 @@ export const CELL = "flex min-w-0 flex-col gap-1 bg-[var(--surface)] p-4";
 /** The box's buttons: the same pills as the banner. */
 export const PILL =
   "inline-flex min-h-11 items-center justify-center gap-1.5 rounded-full border border-[var(--border-subtle)] px-4 text-xs font-bold text-[var(--ink)] transition-colors hover:border-[var(--brand)]";
-export const PILL_MAIN = "inline-flex min-h-11 items-center justify-center gap-1.5 rounded-full bg-[var(--brand)] px-4 text-xs font-bold text-white transition-colors hover:bg-[var(--brand-hover)]";
+export const PILL_MAIN = "inline-flex min-h-11 items-center justify-center gap-1.5 rounded-full bg-[var(--select)] px-4 text-xs font-bold text-[var(--on-select)] transition-colors hover:brightness-110";

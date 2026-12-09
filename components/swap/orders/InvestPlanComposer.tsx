@@ -281,7 +281,7 @@ export default function InvestPlanComposer({
               onClick={() => applyPreset(p)}
               className={`flex items-start gap-3 rounded-2xl border p-3 text-left transition disabled:opacity-50 sm:flex-col sm:gap-2 ${activePreset?.id === p.id ? "border-[var(--brand)] bg-[var(--brand-soft)] shadow-xs" : "border-[var(--border-subtle)] bg-[var(--surface-2)] hover:border-[var(--brand)]/50"}`}
             >
-              <span aria-hidden className={`grid h-9 w-9 shrink-0 place-items-center rounded-xl ${activePreset?.id === p.id ? "bg-[var(--brand)] text-white" : "bg-[var(--surface)] text-[var(--brand-text)]"}`}>
+              <span aria-hidden className={`grid h-9 w-9 shrink-0 place-items-center rounded-xl ${activePreset?.id === p.id ? "bg-[var(--select)] text-[var(--on-select)]" : "bg-[var(--surface)] text-[var(--brand-text)]"}`}>
                 <Icon size={17} />
               </span>
               <span>

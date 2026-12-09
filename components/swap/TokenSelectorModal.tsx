@@ -406,7 +406,7 @@ export default function TokenSelectorModal({
                 onClick={() => setActiveTab("crypto")}
                 className={`pop-pill px-3 py-1.5 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer ${
                   activeTab === "crypto"
-                    ? "bg-[var(--brand)] text-white shadow-xs"
+                    ? "bg-[var(--select)] text-[var(--on-select)] shadow-xs"
                     : "text-[var(--ink-muted)] hover:text-[var(--ink)] hover:bg-[var(--surface-2)]"
                 }`}
               >
@@ -419,7 +419,7 @@ export default function TokenSelectorModal({
                 onClick={() => setActiveTab("stocks")}
                 className={`pop-pill px-3 py-1.5 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer ${
                   activeTab === "stocks"
-                    ? "bg-[var(--brand)] text-white shadow-xs"
+                    ? "bg-[var(--select)] text-[var(--on-select)] shadow-xs"
                     : "text-[var(--ink-muted)] hover:text-[var(--ink)] hover:bg-[var(--surface-2)]"
                 }`}
               >
@@ -433,7 +433,7 @@ export default function TokenSelectorModal({
                   onClick={() => setActiveTab("holdings")}
                   className={`pop-pill px-3 py-1.5 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer ml-auto ${
                     activeTab === "holdings"
-                      ? "bg-[var(--brand)] text-white shadow-xs"
+                      ? "bg-[var(--select)] text-[var(--on-select)] shadow-xs"
                       : "text-[var(--ink-muted)] hover:text-[var(--ink)] hover:bg-[var(--surface-2)]"
                   }`}
                 >
@@ -453,7 +453,7 @@ export default function TokenSelectorModal({
                     onClick={() => setStockCategory(cat)}
                     className={`pop-pill px-2.5 py-1 rounded-lg text-[11px] font-bold whitespace-nowrap transition-all cursor-pointer ${
                       stockCategory === cat
-                        ? "bg-[var(--brand)] text-white shadow-xs"
+                        ? "bg-[var(--select)] text-[var(--on-select)] shadow-xs"
                         : "bg-[var(--surface)] text-[var(--ink-muted)] hover:text-[var(--ink)] border border-[var(--border-subtle)]"
                     }`}
                   >

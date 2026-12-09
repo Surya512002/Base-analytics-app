@@ -141,7 +141,7 @@ export default function StockMarketsTable({
                 onClick={() => setSelectedCategory(cat)}
                 className={`text-xs capitalize px-2.5 py-1.5 rounded-xl transition font-medium whitespace-nowrap ${
                   selectedCategory === cat
-                    ? "bg-[var(--brand)] text-white shadow-xs"
+                    ? "bg-[var(--select)] text-[var(--on-select)] shadow-xs"
                     : "bg-[var(--surface-2)] text-[var(--ink-muted)] hover:text-[var(--ink)]"
                 }`}
               >

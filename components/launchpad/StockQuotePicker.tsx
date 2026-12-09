@@ -460,7 +460,7 @@ export default function StockQuotePicker({
                     onClick={() => setSelectedCategory(cat)}
                     className={`pop-pill px-3 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer whitespace-nowrap min-h-[36px] ${
                       selectedCategory === cat
-                        ? "bg-[var(--brand)] text-white shadow-xs"
+                        ? "bg-[var(--select)] text-[var(--on-select)] shadow-xs"
                         : "bg-[var(--surface-2)] text-[var(--ink-muted)] border border-[var(--border-subtle)]"
                     }`}
                   >
@@ -521,7 +521,7 @@ export default function StockQuotePicker({
                 onClick={() => setSelectedCategory(cat)}
                 className={`pop-pill px-3 py-1 rounded-lg text-xs font-bold transition cursor-pointer whitespace-nowrap ${
                   selectedCategory === cat
-                    ? "bg-[var(--brand)] text-white shadow-xs"
+                    ? "bg-[var(--select)] text-[var(--on-select)] shadow-xs"
                     : "bg-[var(--surface-2)] text-[var(--ink-muted)] hover:text-[var(--ink)] border border-[var(--border-subtle)]"
                 }`}
               >

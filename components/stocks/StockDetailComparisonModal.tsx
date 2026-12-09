@@ -765,7 +765,7 @@ export default function StockDetailComparisonModal({
                         onClick={() => setActiveAction("strategy_deposit")}
                         className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all ${
                           activeAction === "strategy_deposit"
-                            ? "bg-[var(--brand)] text-white shadow-xs"
+                            ? "bg-[var(--select)] text-[var(--on-select)] shadow-xs"
                             : "text-[var(--ink-muted)] hover:bg-[var(--surface-2)]"
                         }`}
                       >
@@ -776,7 +776,7 @@ export default function StockDetailComparisonModal({
                         onClick={() => setActiveAction("strategy_withdraw")}
                         className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all ${
                           activeAction === "strategy_withdraw"
-                            ? "bg-[var(--brand)] text-white shadow-xs"
+                            ? "bg-[var(--select)] text-[var(--on-select)] shadow-xs"
                             : "text-[var(--ink-muted)] hover:bg-[var(--surface-2)]"
                         }`}
                       >
@@ -790,7 +790,7 @@ export default function StockDetailComparisonModal({
                         onClick={() => setActiveAction("borrow")}
                         className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all ${
                           activeAction === "borrow"
-                            ? "bg-[var(--brand)] text-white shadow-xs"
+                            ? "bg-[var(--select)] text-[var(--on-select)] shadow-xs"
                             : "text-[var(--ink-muted)] hover:bg-[var(--surface-2)]"
                         }`}
                       >
@@ -801,7 +801,7 @@ export default function StockDetailComparisonModal({
                         onClick={() => setActiveAction("supply")}
                         className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all ${
                           activeAction === "supply"
-                            ? "bg-[var(--brand)] text-white shadow-xs"
+                            ? "bg-[var(--select)] text-[var(--on-select)] shadow-xs"
                             : "text-[var(--ink-muted)] hover:bg-[var(--surface-2)]"
                         }`}
                       >
@@ -812,7 +812,7 @@ export default function StockDetailComparisonModal({
                         onClick={() => setActiveAction("repay")}
                         className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all ${
                           activeAction === "repay"
-                            ? "bg-[var(--brand)] text-white shadow-xs"
+                            ? "bg-[var(--select)] text-[var(--on-select)] shadow-xs"
                             : "text-[var(--ink-muted)] hover:bg-[var(--surface-2)]"
                         }`}
                       >
@@ -823,7 +823,7 @@ export default function StockDetailComparisonModal({
                         onClick={() => setActiveAction("withdraw")}
                         className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all ${
                           activeAction === "withdraw"
-                            ? "bg-[var(--brand)] text-white shadow-xs"
+                            ? "bg-[var(--select)] text-[var(--on-select)] shadow-xs"
                             : "text-[var(--ink-muted)] hover:bg-[var(--surface-2)]"
                         }`}
                       >

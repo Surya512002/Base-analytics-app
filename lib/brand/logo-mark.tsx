@@ -2,7 +2,7 @@
 export function BrandLogoMark({ size }: { size: number }) {
   return (
     <svg width={size} height={size} viewBox="0 0 64 64" fill="none">
-      <rect width="64" height="64" rx="12" fill="#0052FF" />
+      <rect width="64" height="64" rx="12" fill="#0B1F4D" />
       <path
         d="M32 14 46 23.5V42.5L32 52 18 42.5V23.5L32 14Z"
         stroke="#FFFFFF"

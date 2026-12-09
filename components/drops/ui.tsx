@@ -185,7 +185,7 @@ export function OptionCard({
       >
         <span
           className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${
-            selected ? "bg-[var(--brand)] text-white" : "bg-[var(--surface)] text-[var(--brand-text)] shadow-sm"
+            selected ? "bg-[var(--select)] text-[var(--on-select)]" : "bg-[var(--surface)] text-[var(--brand-text)] shadow-sm"
           }`}
         >
           {icon}

@@ -302,7 +302,7 @@ export default function ProtocolCompareHub({
                 }}
                 className={`pop-pill px-3 py-1 rounded-lg text-xs font-mono font-bold transition cursor-pointer ${
                   selectedStockSymbol === sym
-                    ? "bg-[var(--brand)] text-white shadow-xs"
+                    ? "bg-[var(--select)] text-[var(--on-select)] shadow-xs"
                     : "bg-[var(--surface-2)] text-[var(--ink-muted)] hover:text-[var(--ink)] border border-[var(--border-subtle)]"
                 }`}
               >
