@@ -1236,9 +1236,7 @@ export default function DexSwapCard({
 
                     <div className="flex items-center justify-between">
                       <span>Network Fee (Base Gas)</span>
-                      <span className="text-emerald-600 dark:text-emerald-400 font-bold font-mono">
-                        ~ $0.001 (Sub-cent)
-                      </span>
+                      <span className="font-bold text-[var(--ink)]">Shown in your wallet</span>
                     </div>
 
                   </div>

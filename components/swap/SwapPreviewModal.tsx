@@ -127,7 +127,7 @@ export default function SwapPreviewModal({
               <Fuel size={13} className="text-emerald-500" />
               <span>Estimated Base Gas</span>
             </span>
-            <span className="font-mono font-bold text-emerald-600 dark:text-emerald-400">~ $0.001 (Sub-cent)</span>
+            <span className="font-bold text-[var(--ink)]">Shown in your wallet</span>
           </div>
 
           <div className="flex items-center justify-between">

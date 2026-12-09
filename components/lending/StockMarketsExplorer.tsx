@@ -39,6 +39,7 @@ import BodyPortal from "@/components/ui/BodyPortal";
 import ActivePill from "@/components/ui/motion/ActivePill";
 import TokenLogo from "@/components/ui/TokenLogo";
 import { CELL, CELLS } from "@/components/profile/ProfileBox";
+import { SmallPoolBadge, SmallPoolNote, isSmallPoolUsd } from "./SmallPool";
 
 type Mode = "all" | StockMarketKind;
 type Sort = "earn" | "borrow" | "ltv" | "depth" | "price" | "name";
@@ -575,6 +576,7 @@ function StockDetail({
   return (
     <div className="space-y-3 p-3 sm:p-4">
       {/* Markets */}
+      {shown.some((m) => m.kind !== "borrow" && isSmallPoolUsd(marketDepthUsd(m))) && <SmallPoolNote />}
       <ul className="space-y-2">
         {shown.map((m) => (
           <MarketRow key={`${m.protocol}-${m.marketId}`} m={m} onAction={onAction} onSmart={onSmart} pairVault={pairVault} />
@@ -681,16 +683,12 @@ function MarketRow({
           <span className="flex flex-wrap items-center gap-x-2 text-[11px] text-[var(--ink-muted)]">
             <span>{m.sharedDepth ?? `Depth ${usd(marketDepthUsd(m))}`}</span>
             {m.kind === "borrow" && <span>Available {usd(m.liquidityUsd)}</span>}
-            {small && (
+            {small && m.kind === "borrow" && (
               <span className="inline-flex items-center gap-0.5 text-amber-600 dark:text-amber-400">
                 <AlertTriangle size={10} /> small market
               </span>
             )}
-            {unreliable && (
-              <span className="inline-flex items-center gap-0.5 text-amber-600 dark:text-amber-400">
-                <AlertTriangle size={10} /> APY from a tiny pool
-              </span>
-            )}
+            {m.kind !== "borrow" && (small || unreliable || isSmallPoolUsd(marketDepthUsd(m))) && <SmallPoolBadge />}
           </span>
         </span>
       </div>

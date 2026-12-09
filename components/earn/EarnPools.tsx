@@ -149,7 +149,7 @@ export default function EarnPools({ walletAddress, connType, onRequestConnect }:
             <dd className="text-lg font-black tabular-nums">{vaults == null ? (failed ? "—" : "…") : best == null ? "—" : `${pct(best)} a year`}</dd>
           </div>
           <div className="col-span-2 sm:col-span-1">
-            <dt className="text-[var(--ink-soft)]">Pools</dt>
+            <dt className="text-[var(--ink-soft)]">Pools Base approved</dt>
             <dd className="text-lg font-black tabular-nums">{vaults == null ? (failed ? "—" : "…") : vaults.length}</dd>
           </div>
         </dl>

@@ -13,7 +13,6 @@ import { llamaAverage } from "../feeds";
  */
 const AERODROME_VOTER_BASE = getAddress("0x16613524e02ad97eDfeF371bC883F2F5d6C480A5");
 const AERODROME_POOL_FACTORY_BASE = getAddress("0x420DD381b31aEf6683db6B902084cB0FFECe40Da");
-const AERO_TOKEN_BASE = getAddress("0x940181a94A35A4569E4529A3CDfB74e38FD98631");
 
 const VOTER_ABI = [
   {
@@ -39,24 +38,6 @@ const POOL_FACTORY_ABI = [
   },
 ] as const;
 
-const GAUGE_ABI = [
-  {
-    name: "rewardRate",
-    type: "function",
-    stateMutability: "view",
-    inputs: [{ name: "token", type: "address" }],
-    outputs: [{ type: "uint256" }],
-  },
-  {
-    name: "totalSupply",
-    type: "function",
-    stateMutability: "view",
-    inputs: [],
-    outputs: [{ type: "uint256" }],
-  },
-] as const;
-
-const SECONDS_PER_YEAR = 31536000;
 
 export const AERODROME_STOCK_POOL_ADDRESSES: Record<string, `0x${string}`> = {
   NVDAc: "0xA282064541Bb45Caa046fB9f21a240671aBB7f46",
@@ -185,7 +166,6 @@ export const aerodromeAdapter: DiscoveryAdapter = {
     });
 
     const pairedQuotes = [USDC_BASE_ADDRESS];
-    const aeroPriceEstimatedUsd = 0.85;
 
     await Promise.all(
       targetStocks.map(async (stock) => {
@@ -216,29 +196,8 @@ export const aerodromeAdapter: DiscoveryAdapter = {
               continue;
             }
 
-            const gaugeAddress = getAddress(gaugeAddressRaw);
 
-            const [rateRaw, stakedLpRaw] = await Promise.all([
-              client.readContract({
-                address: gaugeAddress,
-                abi: GAUGE_ABI,
-                functionName: "rewardRate",
-                args: [AERO_TOKEN_BASE],
-              }).catch(() => BigInt(0)),
-              client.readContract({
-                address: gaugeAddress,
-                abi: GAUGE_ABI,
-                functionName: "totalSupply",
-              }).catch(() => BigInt(0)),
-            ]);
-
-            const annualAeroWei = Number(rateRaw) * SECONDS_PER_YEAR;
-            const annualRewardUsd = (annualAeroWei / 1e18) * aeroPriceEstimatedUsd;
-
-            // Approximate staked liquidity
-            const stakedLpNum = Number(stakedLpRaw) / 1e18;
-            const estimatedTvlUsd = Math.max(10000, Math.round(stakedLpNum * 100)); // Default min depth
-            const apr = estimatedTvlUsd > 0 ? (annualRewardUsd / estimatedTvlUsd) * 100 : 0;
+            // No live yield feed here: rate and size stay unknown (shown as a dash), never estimated.
             const quoteSymbol = quote === USDC_BASE_ADDRESS ? "USDC" : "WETH";
 
             markets.push({
@@ -260,11 +219,11 @@ export const aerodromeAdapter: DiscoveryAdapter = {
                 decimals: stock.decimals,
                 isStock: true,
               },
-              supplyApy: Number(apr.toFixed(2)),
-              stakingApr: Number(apr.toFixed(2)),
+              supplyApy: 0,
+              stakingApr: 0,
               maxLtv: 0,
-              liquidityUsd: estimatedTvlUsd,
-              tvlUsd: estimatedTvlUsd,
+              liquidityUsd: 0,
+              tvlUsd: 0,
               utilization: 100,
               oracle: {
                 name: "Aerodrome TWAP + Chainlink",
@@ -278,7 +237,7 @@ export const aerodromeAdapter: DiscoveryAdapter = {
               sourceLink: `https://aerodrome.finance/deposit?token0=${stock.address}&token1=${quote}`,
               lastUpdated: new Date().toISOString(),
               status: "active",
-              badgeText: `${apr > 0 ? `${apr.toFixed(1)}% Staking APR` : "Gauge Boosted"}`,
+              badgeText: "Rate not available",
             });
           } catch {
             // Pair not deployed on Aerodrome; continue
