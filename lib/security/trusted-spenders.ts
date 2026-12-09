@@ -10,6 +10,7 @@ import { BASE_LENDING_MARKETS } from "@/lib/lending/markets";
 import { BEEFY_TOKEN_MANAGER, BEEFY_ZAP_ROUTER } from "@/lib/lending/zap/zap-router";
 import { AAVE_V4_SPOKE } from "@/lib/lending/aave-v4/constants";
 import REVIEWED_LENDING from "@/lib/security/reviewed-lending-contracts.json";
+import { MORPHO_GENERAL_ADAPTER, REVIEWED_EARN_VAULTS } from "@/lib/earn/base-earn";
 
 /**
  * Every contract the app may ask a wallet to approve. A token approval is the one thing that
@@ -44,6 +45,9 @@ const FIXED: string[] = [
   BEEFY_ZAP_ROUTER,
   BEEFY_TOKEN_MANAGER,
   ...BASE_LENDING_MARKETS.map((m) => m.contractAddress),
+  // Base Earn vaults and Morpho's withdraw adapter (lib/earn/base-earn.ts)
+  ...Object.keys(REVIEWED_EARN_VAULTS),
+  MORPHO_GENERAL_ADAPTER,
 ];
 
 const TRUSTED = new Set(

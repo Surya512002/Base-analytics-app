@@ -24,7 +24,10 @@ import { useLimitOrders } from "@/src/lib/limitOrders/useLimitOrders";
 import { isLimitOrdersFeatureEnabled } from "@/src/lib/limitOrders/featureFlag";
 import { LIMIT_ORDERS_HREF } from "@/lib/constants/destinations";
 import RecurringHub from "@/components/swap/orders/RecurringHub";
-import { TradeTabs } from "@/components/shell/PlaceTabs";
+import { TradeTabs, tradeItems } from "@/components/shell/PlaceTabs";
+import Link from "next/link";
+import { PILL, PILL_MAIN } from "@/components/profile/ProfileBox";
+import { STOCK_LIST_HREF } from "@/lib/constants/destinations";
 
 export default function SwapTab({
   app,
@@ -190,7 +193,25 @@ export default function SwapTab({
         />
       )}
 
-      {/* MARKET TAB: Exact original swap functionality */}
+      {activeSubTab === "market" && (
+        <section aria-labelledby="swap-title" className="pulse-surface pulse-solid w-full min-w-0 p-4 sm:p-7">
+          <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+            <div className="min-w-0">
+              <h1 id="swap-title" className="text-2xl font-black leading-tight sm:text-3xl">Swap</h1>
+              <p className="pt-1 text-sm text-[var(--ink-soft)]">Trade any token or stock on Base. The best route is picked for you, and you approve in your own wallet.</p>
+            </div>
+            <div className="flex flex-wrap items-center gap-2">
+              {tradeItems()
+                .filter((t) => t.id !== "chart")
+                .map((t) => (
+                  <Link key={t.id} href={t.href} className={PILL}>{t.label}</Link>
+                ))}
+              <Link href={STOCK_LIST_HREF} className={PILL_MAIN}>Find a stock</Link>
+            </div>
+          </div>
+        </section>
+      )}
+
       {activeSubTab === "market" && (
         // Phones: swap, router, details, holdings. Computers: holdings | swap and details | router.
         <div className="grid grid-cols-1 gap-3 lg:grid-cols-[250px_minmax(0,1fr)_230px] lg:grid-rows-[auto_1fr] lg:items-start lg:gap-x-4 xl:grid-cols-[290px_minmax(0,1fr)_270px]">

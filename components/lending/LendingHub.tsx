@@ -16,7 +16,7 @@ import {
 } from "@/lib/lending/unified-comparison";
 import { deriveStockMarketOptions } from "@/lib/lending/market-classifier";
 import { getBaselineVerifiedMarkets } from "@/lib/lending/discovery/baseline";
-import LendingHeader from "./LendingHeader";
+import EarnPools from "@/components/earn/EarnPools";
 import LendingViewTabs, { type LendingViewTab } from "./LendingViewTabs";
 import StockMarketsExplorer from "@/components/lending/StockMarketsExplorer";
 import SmartVaultDrawer, { type SmartVaultTarget } from "@/components/lending/SmartVaultDrawer";
@@ -815,12 +815,17 @@ export default function LendingHub({
 
   return (
     <div className="space-y-6 pb-16 animate-meridian-rise">
-      {/* 1. COMPACT HEADER WITH LIVE STATS & DISCLAIMER */}
-      <LendingHeader
-        lastUpdatedSecondsAgo={secondsAgo}
-        onRefresh={handleManualRefresh}
-        isRefreshing={isRefreshing}
-      />
+      <EarnPools walletAddress={userAddress} connType={connType ?? null} onRequestConnect={onRequestConnect} />
+
+      <div className="flex flex-wrap items-end justify-between gap-3 pt-2">
+        <div>
+          <h2 className="text-lg font-black text-[var(--ink)]">Borrow and more pools</h2>
+          <p className="text-xs text-[var(--ink-muted)]">Borrow against your stocks, lend USDC, and stake in Aerodrome and Morpho pools.</p>
+        </div>
+        <button type="button" onClick={() => void handleManualRefresh()} disabled={isRefreshing} className="min-h-11 cursor-pointer rounded-full border border-[var(--border-subtle)] px-4 text-xs font-bold text-[var(--ink)] hover:border-[var(--brand)] disabled:opacity-50">
+          {isRefreshing ? "Refreshing…" : `Updated ${secondsAgo < 60 ? `${secondsAgo}s` : `${Math.floor(secondsAgo / 60)}m`} ago. Refresh`}
+        </button>
+      </div>
 
       {/* Positions go on top only when there is something to check; otherwise the markets come first. */}
       {positionsFirst && !accountView && positionsPanel}
