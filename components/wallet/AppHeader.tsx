@@ -115,7 +115,7 @@ export default function AppHeader({
                         href={id === "account" ? profileHref : PLACE_HREF[id]}
                         aria-current={place === id ? "page" : undefined}
                         className={`block whitespace-nowrap rounded-xl px-3 py-2 font-bold transition-colors ${
-                          place === id ? "bg-[var(--brand)] text-white" : "text-[var(--ink-muted)] hover:bg-[var(--surface-2)] hover:text-[var(--ink)]"
+                          place === id ? "bg-[var(--select)] text-[var(--on-select)]" : "text-[var(--ink-muted)] hover:bg-[var(--surface-2)] hover:text-[var(--ink)]"
                         }`}
                       >
                         {t.nav[id]}

@@ -47,7 +47,7 @@ export default function PopularChips({
               onClick={() => onSelectBuyToken(chip.counter)}
               className={`pop-pill h-7 px-2.5 rounded-lg text-xs font-bold transition flex items-center gap-1.5 select-none cursor-pointer ${
                 isSelected
-                  ? "bg-[var(--brand)] text-white shadow-xs"
+                  ? "bg-[var(--select)] text-[var(--on-select)] shadow-xs"
                   : "border border-[var(--border-subtle)] bg-[var(--surface-2)] text-[var(--ink-muted)] hover:text-[var(--ink)]"
               }`}
               title={`Buy ${chip.symbol} (${chip.name})`}

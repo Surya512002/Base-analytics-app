@@ -7,7 +7,6 @@ import {
   ChevronDown,
   ChevronUp,
   ExternalLink,
-  Sparkles,
 } from "lucide-react";
 
 import { HEADLINE_POOL_MIN_TVL_USD } from "@/lib/lending/constants";
@@ -84,18 +83,11 @@ export default function GaugesTable({
   };
 
   return (
-    <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface)] p-4 sm:p-5 shadow-xs space-y-4">
-      {/* Header & Filter Row */}
+    <div className="space-y-4">
+      {/* Header & Filter Row (the Earn box above already names it) */}
       <div className="space-y-3">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
-            <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 text-xs font-bold mb-1">
-              <Sparkles size={12} />
-              <span>Beefy Finance &amp; Aerodrome Gauges</span>
-            </div>
-            <h2 className="text-lg sm:text-xl font-black text-[var(--ink)]">
-              Tokenized Stock Staking &amp; Auto-Compounding Vaults
-            </h2>
             <p className="text-xs text-[var(--ink-muted)]">
               Auto-compound LP yield via <strong>Beefy Finance</strong> or stake directly in <strong>Aerodrome Slipstream gauges</strong> on Base.
             </p>

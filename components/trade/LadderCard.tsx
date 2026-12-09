@@ -170,7 +170,7 @@ export default function LadderCard({ limitOrders, stockAddress, onConnectWallet 
         <span className="text-xs font-semibold text-[var(--ink)]">Number of orders</span>
         <div className="flex gap-1">
           {COUNTS.map((n) => (
-            <button key={n} type="button" aria-pressed={count === n} onClick={() => setCount(n)} className={`min-h-[36px] flex-1 rounded-lg text-xs font-bold ${count === n ? "bg-[var(--brand)] text-white" : "bg-[var(--surface-2)] text-[var(--ink-muted)] hover:text-[var(--ink)]"}`}>{n}</button>
+            <button key={n} type="button" aria-pressed={count === n} onClick={() => setCount(n)} className={`min-h-[36px] flex-1 rounded-lg text-xs font-bold ${count === n ? "bg-[var(--select)] text-[var(--on-select)]" : "bg-[var(--surface-2)] text-[var(--ink-muted)] hover:text-[var(--ink)]"}`}>{n}</button>
           ))}
         </div>
       </div>

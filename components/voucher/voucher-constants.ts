@@ -34,9 +34,9 @@ export const CARD_THEME_OPTIONS: Array<{
   {
     id: "base-blue",
     label: "Base Blue",
-    gradient: "linear-gradient(135deg, #0052FF 0%, #0B3190 45%, #080c1d 100%)",
-    borderColor: "rgba(0, 82, 255, 0.45)",
-    accentColor: "#0052FF",
+    gradient: "linear-gradient(135deg, #0B1F4D 0%, #0B3190 45%, #080c1d 100%)",
+    borderColor: "rgba(20, 184, 166, 0.45)",
+    accentColor: "#0B1F4D",
   },
   {
     id: "midnight",
@@ -48,9 +48,9 @@ export const CARD_THEME_OPTIONS: Array<{
   {
     id: "stock",
     label: "Stock",
-    gradient: "linear-gradient(135deg, #0A2A78 0%, #0A2A78 45%, #09182b 100%)",
-    borderColor: "rgba(127, 166, 245, 0.4)",
-    accentColor: "#7FA6F5",
+    gradient: "linear-gradient(135deg, #0B1F4D 0%, #0B1F4D 45%, #09182b 100%)",
+    borderColor: "rgba(20, 184, 166, 0.4)",
+    accentColor: "#14B8A6",
   },
   {
     id: "mint",

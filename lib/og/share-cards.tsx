@@ -19,7 +19,7 @@ const W = {
   muted: "rgba(255,255,255,0.70)",
   glass: "rgba(255,255,255,0.14)",
   glassBorder: "rgba(255,255,255,0.28)",
-  ink: "#0052FF",
+  ink: "#0B1F4D",
   gold: "#FDE68A",
   up: "#86EFAC",
   down: "#FECACA",
@@ -37,7 +37,7 @@ export function Frame({ children }: { children: ReactElement | ReactElement[] })
         display: "flex",
         flexDirection: "column",
         position: "relative",
-        backgroundColor: "#0047DB",
+        backgroundColor: "#0F766E",
         padding: "46px 56px",
         color: W.strong,
         fontFamily: "Figtree",
@@ -140,9 +140,9 @@ function Sparkle({ x, y, size, color = "rgba(255,255,255,0.8)" }: { x: number; y
 export function OgGiftBox({ label = "GIFT", value = "For you", dim = false }: { label?: string; value?: string; dim?: boolean }) {
   const body = dim
     ? "linear-gradient(160deg, #6B7A99 0%, #4A5568 50%, #1F2937 100%)"
-    : "linear-gradient(160deg, #4C86FF 0%, #1D62F0 45%, #0A3FB0 100%)";
-  const lid = dim ? "linear-gradient(160deg, #94A0B8 0%, #4A5568 100%)" : "linear-gradient(160deg, #6F9BFF 0%, #0052FF 100%)";
-  const card = dim ? "linear-gradient(135deg, #4A5568 0%, #334155 100%)" : "linear-gradient(135deg, #0052FF 0%, #3D7BFF 100%)";
+    : "linear-gradient(160deg, #4C86FF 0%, #0F766E 45%, #0A3FB0 100%)";
+  const lid = dim ? "linear-gradient(160deg, #94A0B8 0%, #4A5568 100%)" : "linear-gradient(160deg, #2DD4BF 0%, #0B1F4D 100%)";
+  const card = dim ? "linear-gradient(135deg, #4A5568 0%, #334155 100%)" : "linear-gradient(135deg, #0B1F4D 0%, #14B8A6 100%)";
   const valueSize = value.length > 14 ? 28 : value.length > 9 ? 36 : 44;
   return (
     <div style={{ position: "relative", width: 440, height: 440, display: "flex" }}>

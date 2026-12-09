@@ -2,7 +2,8 @@
 
 import React, { useState, useEffect, useMemo, useCallback, useRef } from "react";
 import dynamic from "next/dynamic";
-import { ChevronDown, Flame, TrendingDown, TrendingUp } from "lucide-react";
+import { ArrowLeftRight, CandlestickChart, Flame, List, ListChecks, LineChart, PieChart, Radar, Repeat, Target, TrendingDown, TrendingUp, Wallet, type LucideIcon } from "lucide-react";
+import FoldBox from "@/components/ui/FoldBox";
 import { useSearchParams } from "next/navigation";
 import type { WalletAppState } from "@/hooks/useWalletApp";
 import type { LaunchedToken } from "@/lib/launchpad/types";
@@ -20,7 +21,7 @@ import DiscoveryHub from "./DiscoveryHub";
 import FilterBar from "./FilterBar";
 import PlaceTabs from "@/components/shell/PlaceTabs";
 import Link from "next/link";
-import ProfileBox, { CELL, CELLS, PILL, PILL_MAIN } from "@/components/profile/ProfileBox";
+import ProfileBox, { PILL, PILL_MAIN } from "@/components/profile/ProfileBox";
 import { ENTRIES } from "@/lib/nav/directory";
 import { STOCK_LIST_HREF } from "@/lib/constants/destinations";
 import TokenTable from "./TokenTable";
@@ -67,6 +68,16 @@ const ROWS_PER_PAGE = 20;
 
 /** Shortcuts in the Trade tools box (directory ids). */
 const TRADE_TOOLS = ["orders", "auto-invest", "holdings", "my-orders", "index", "chart", "swap", "stocks"];
+const TOOL_ICON: Record<string, LucideIcon> = {
+  orders: Target,
+  "auto-invest": Repeat,
+  holdings: Wallet,
+  "my-orders": ListChecks,
+  index: PieChart,
+  chart: CandlestickChart,
+  swap: ArrowLeftRight,
+  stocks: LineChart,
+};
 
 export default function ExploreHub({
   app,
@@ -189,6 +200,11 @@ export default function ExploreHub({
 
   // Extra market panels stay closed (and unloaded) until asked for.
   const [showMarketTools, setShowMarketTools] = useState(false);
+  // The full token lists open from a ?list= link, or when asked for.
+  const [showLists, setShowLists] = useState(Boolean(listParam));
+  useEffect(() => {
+    if (listParam) setShowLists(true);
+  }, [listParam]);
 
   // Top movers discovery row liquidity toggle
   const [moversHideLowLiquidity, setMoversHideLowLiquidity] = useState(true);
@@ -196,6 +212,7 @@ export default function ExploreHub({
   // Ref for scrolling to main explorer
   const explorerRef = useRef<HTMLDivElement>(null);
   const handleScrollToExplorer = () => {
+    setShowLists(true);
     explorerRef.current?.scrollIntoView({ behavior: "smooth" });
   };
 
@@ -402,15 +419,21 @@ export default function ExploreHub({
         </section>
         <ProfileBox title="Trade tools" note="Orders, plans and your holdings, all in Markets">
           <nav aria-label="Trade tools">
-            <ul className={`${CELLS} grid-cols-2 sm:grid-cols-4`}>
+            <ul className="grid grid-cols-2 gap-2 lg:grid-cols-4">
               {TRADE_TOOLS.map((id) => {
                 const e = ENTRIES.find((x) => x.id === id);
                 if (!e) return null;
+                const Icon = TOOL_ICON[id];
                 return (
                   <li key={id} className="flex">
-                    <Link href={e.href} className={`${CELL} w-full transition-colors hover:bg-[var(--surface-2)]`}>
-                      <span className="text-sm font-bold text-[var(--ink)]">{e.title}</span>
-                      <span className="text-xs text-[var(--ink-muted)]">{e.note}</span>
+                    <Link href={e.href} className="flex min-h-[56px] w-full items-center gap-2.5 rounded-2xl border border-[var(--border-subtle)] p-2.5 sm:min-h-[64px] sm:gap-3 sm:p-3 transition-colors hover:border-[var(--select)] hover:bg-[var(--surface-2)]">
+                      <span aria-hidden className="grid h-9 w-9 shrink-0 sm:h-10 sm:w-10 place-items-center rounded-xl bg-[image:var(--pulse-gradient)] text-[var(--select)]">
+                        {Icon && <Icon size={19} />}
+                      </span>
+                      <span className="min-w-0">
+                        <span className="block text-sm font-bold text-[var(--ink)]">{e.title}</span>
+                        <span className="hidden text-xs text-[var(--ink-muted)] sm:block">{e.note}</span>
+                      </span>
                     </Link>
                   </li>
                 );
@@ -432,18 +455,22 @@ export default function ExploreHub({
           list={listParam}
         />
         {/* Phones sort the list above by gainers, losers or most traded instead of three more cards. */}
-        <div className="hidden gap-3 md:grid md:grid-cols-3">
-          <MoverList title="Top gainers" icon={<TrendingUp size={18} />} items={topGainers(board.items, 5)} onPick={pickMarket} />
-          <MoverList title="Top losers" icon={<TrendingDown size={18} />} items={topLosers(board.items, 5)} onPick={pickMarket} />
-          <MoverList title="Most traded" icon={<Flame size={18} />} items={mostTradedItems(board.items, 5)} onPick={pickMarket} />
-        </div>
+        <section aria-label="Movers today" className="pulse-surface hidden md:grid md:grid-cols-3 md:divide-x md:divide-[var(--border-subtle)]">
+          <MoverList bare title="Top gainers" icon={<TrendingUp size={18} />} items={topGainers(board.items, 5)} onPick={pickMarket} />
+          <MoverList bare title="Top losers" icon={<TrendingDown size={18} />} items={topLosers(board.items, 5)} onPick={pickMarket} />
+          <MoverList bare title="Most traded" icon={<Flame size={18} />} items={mostTradedItems(board.items, 5)} onPick={pickMarket} />
+        </section>
       </div>
 
       {/* 4. MAIN EXPLORER SECTION */}
-      <div ref={explorerRef} className="scroll-mt-20">
-      <ProfileBox
+      <div ref={explorerRef} className="scroll-mt-20 space-y-3">
+      <FoldBox
+        icon={List}
         title="Full lists"
-        note={filteredTokens.length === 0 && (initialLoading || stockMarketsLoading) ? "Loading…" : `${filteredTokens.length} tokens`}
+        note="Every stock and token on Base in one table, with filters and your watchlist."
+        aside={filteredTokens.length === 0 && (initialLoading || stockMarketsLoading) ? undefined : `${filteredTokens.length} tokens`}
+        open={showLists}
+        onToggle={() => setShowLists((v) => !v)}
       >
       <div className="space-y-4">
 
@@ -565,25 +592,17 @@ export default function ExploreHub({
           Token data is informational. Always check liquidity and contract details before trading. Not financial advice.
         </p>
       </div>
-      </ProfileBox>
-      </div>
+      </FoldBox>
 
       {/* More market panels: trending rows, live map, signals and alerts */}
-      <div className="space-y-8">
-        <button
-          type="button"
-          aria-expanded={showMarketTools}
-          onClick={() => setShowMarketTools((v) => !v)}
-          className="flex min-h-[56px] w-full cursor-pointer items-center justify-between gap-3 rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface)] px-4 text-left transition hover:border-[var(--brand)]"
-        >
-          <span>
-            <span className="block text-lg font-black text-[var(--ink)]">Market tools</span>
-            <span className="block text-xs text-[var(--ink-muted)]">New launches, trending, live trades, stock signals, wallet watch and price alerts</span>
-          </span>
-          <ChevronDown size={18} aria-hidden className={`shrink-0 transition-transform ${showMarketTools ? "rotate-180" : ""}`} />
-        </button>
-
-        {showMarketTools && (
+      <FoldBox
+        icon={Radar}
+        title="Market tools"
+        note="New launches, trending, live trades, stock signals, wallet watch and price alerts."
+        open={showMarketTools}
+        onToggle={() => setShowMarketTools((v) => !v)}
+      >
+        <div className="space-y-8">
           <>
             {/* Tokens launched through Base Analytics, newest first */}
             <BlurFade>
@@ -653,7 +672,8 @@ export default function ExploreHub({
               stockMarkets={stockMarketsList}
             />
           </>
-        )}
+        </div>
+      </FoldBox>
       </div>
 
       {/* 5. TOKEN QUICK VIEW DRAWER (Slide-over desktop, bottom-sheet mobile) */}

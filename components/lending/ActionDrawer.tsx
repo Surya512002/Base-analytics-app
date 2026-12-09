@@ -664,7 +664,7 @@ function ActionDrawerContent({
                 }}
                 className={`py-1.5 rounded-full text-xs font-bold capitalize transition cursor-pointer ${
                   isSelected
-                    ? "bg-[var(--brand)] text-white shadow-xs"
+                    ? "bg-[var(--select)] text-[var(--on-select)] shadow-xs"
                     : "text-[var(--ink-muted)] hover:text-[var(--ink)] disabled:opacity-35 disabled:cursor-not-allowed"
                 }`}
               >

@@ -7,7 +7,7 @@ import type { PortfolioToken } from "@/lib/portfolio/types";
 import type { SwapCounter } from "@/components/launchpad/TokenPickerDialog";
 import TokenLogo from "@/components/ui/TokenLogo";
 
-const BAR_COLORS = ["#3D7BFF", "#82ACFF", "#1D62F0", "#d8b565", "#10B981", "#F59E0B"];
+const BAR_COLORS = ["#14B8A6", "#5EEAD4", "#0F766E", "#d8b565", "#10B981", "#F59E0B"];
 
 const usd = (n: number) =>
   `$${n.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;

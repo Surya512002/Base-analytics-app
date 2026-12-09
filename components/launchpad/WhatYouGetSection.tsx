@@ -1,36 +1,22 @@
 "use client";
 
 import React, { useState } from "react";
-import { ChevronDown, ChevronUp, ShieldCheck, Coins, Lock, Zap, ArrowRight } from "lucide-react";
+import { ShieldCheck, Coins, Lock, Zap, ArrowRight } from "lucide-react";
+import FoldBox from "@/components/ui/FoldBox";
 import Link from "next/link";
 
 export default function WhatYouGetSection() {
   const [isOpen, setIsOpen] = useState(false);
 
   return (
-    <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface)] overflow-hidden transition-all">
-      <button
-        type="button"
-        onClick={() => setIsOpen((prev) => !prev)}
-        className="w-full flex items-center justify-between p-4 sm:p-5 text-left hover:bg-[var(--surface-2)]/60 transition cursor-pointer"
-        aria-expanded={isOpen}
-      >
-        <div className="flex items-center gap-2.5">
-          <span className="p-1.5 rounded-lg bg-[var(--brand-soft)] text-[var(--brand-text)]">
-            <ShieldCheck size={18} />
-          </span>
-          <div>
-            <h3 className="text-sm font-black text-[var(--ink)]">What you get when launching on Base</h3>
-            <p className="text-xs text-[var(--ink-muted)]">Verified contracts, perpetual creator royalties &amp; safety features</p>
-          </div>
-        </div>
-        <span className="p-1 rounded-lg text-[var(--ink-muted)]">
-          {isOpen ? <ChevronUp size={18} /> : <ChevronDown size={18} />}
-        </span>
-      </button>
-
-      {isOpen && (
-        <div className="p-4 sm:p-5 pt-0 border-t border-[var(--border-subtle)]/60 grid sm:grid-cols-2 gap-4 text-xs">
+    <FoldBox
+      icon={ShieldCheck}
+      title="What you get when launching on Base"
+      note="Checked contracts, creator revenue on every trade, and locked liquidity."
+      open={isOpen}
+      onToggle={() => setIsOpen((prev) => !prev)}
+    >
+        <div className="grid sm:grid-cols-2 gap-4 text-xs">
           <div className="pop p-3.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-2)] space-y-1.5">
             <div className="flex items-center gap-2 text-[var(--ink)] font-bold">
               <Coins size={15} className="text-[var(--brand-text)]" />
@@ -78,7 +64,6 @@ export default function WhatYouGetSection() {
             </Link>
           </div>
         </div>
-      )}
-    </div>
+    </FoldBox>
   );
 }

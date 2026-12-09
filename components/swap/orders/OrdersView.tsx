@@ -958,7 +958,7 @@ export default function OrdersView({
                   }}
                   className={`flex-1 text-[11px] font-bold py-1.5 rounded-md border ${
                     slippagePercent === p && customSlippage === ""
-                      ? "bg-[var(--brand)] text-white border-[var(--brand)]"
+                      ? "bg-[var(--select)] text-[var(--on-select)] border-[var(--brand)]"
                       : "border-[var(--border-subtle)] bg-[var(--surface-2)] text-[var(--ink-muted)] hover:text-[var(--ink)]"
                   }`}
                 >
@@ -981,7 +981,7 @@ export default function OrdersView({
                   onClick={() => setExpirySec(p.seconds)}
                   className={`flex-1 text-[11px] font-bold py-1.5 rounded-md border ${
                     expirySec === p.seconds
-                      ? "bg-[var(--brand)] text-white border-[var(--brand)]"
+                      ? "bg-[var(--select)] text-[var(--on-select)] border-[var(--brand)]"
                       : "border-[var(--border-subtle)] bg-[var(--surface-2)] text-[var(--ink-muted)] hover:text-[var(--ink)]"
                   }`}
                 >

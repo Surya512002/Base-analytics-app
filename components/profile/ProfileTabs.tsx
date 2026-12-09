@@ -103,7 +103,7 @@ export default function ProfileTabs({
               onClick={() => setActiveTab(t.id)}
               className={`flex-1 min-w-[6.5rem] py-2.5 px-3 rounded-full font-bold text-xs sm:text-sm flex items-center justify-center gap-2 transition cursor-pointer ${
                 isSelected
-                  ? "bg-[var(--brand)] text-white shadow-xs"
+                  ? "bg-[var(--select)] text-[var(--on-select)] shadow-xs"
                   : "text-[var(--ink-muted)] hover:text-[var(--ink)] hover:bg-[var(--surface)]"
               }`}
             >
@@ -224,7 +224,7 @@ export default function ProfileTabs({
                       onClick={() => setRevenueRange(r)}
                       className={`pop-pill px-2.5 py-1 rounded-lg uppercase transition cursor-pointer ${
                         revenueRange === r
-                          ? "bg-[var(--brand)] text-white"
+                          ? "bg-[var(--select)] text-[var(--on-select)]"
                           : "text-[var(--ink-muted)] hover:text-[var(--ink)]"
                       }`}
                     >

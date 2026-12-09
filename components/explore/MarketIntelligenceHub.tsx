@@ -264,7 +264,7 @@ export default function MarketIntelligenceHub({
             onClick={() => setActiveTab("nav")}
             className={`pop-pill px-3 py-1.5 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer whitespace-nowrap ${
               activeTab === "nav"
-                ? "bg-[var(--brand)] text-white shadow-xs"
+                ? "bg-[var(--select)] text-[var(--on-select)] shadow-xs"
                 : "text-[var(--ink-muted)] hover:text-[var(--ink)]"
             }`}
           >
@@ -284,7 +284,7 @@ export default function MarketIntelligenceHub({
             onClick={() => setActiveTab("smart_money")}
             className={`pop-pill px-3 py-1.5 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer whitespace-nowrap ${
               activeTab === "smart_money"
-                ? "bg-[var(--brand)] text-white shadow-xs"
+                ? "bg-[var(--select)] text-[var(--on-select)] shadow-xs"
                 : "text-[var(--ink-muted)] hover:text-[var(--ink)]"
             }`}
           >
@@ -304,7 +304,7 @@ export default function MarketIntelligenceHub({
             onClick={() => setActiveTab("alerts")}
             className={`pop-pill px-3 py-1.5 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer whitespace-nowrap ${
               activeTab === "alerts"
-                ? "bg-[var(--brand)] text-white shadow-xs"
+                ? "bg-[var(--select)] text-[var(--on-select)] shadow-xs"
                 : "text-[var(--ink-muted)] hover:text-[var(--ink)]"
             }`}
           >
@@ -340,7 +340,7 @@ export default function MarketIntelligenceHub({
                     onClick={() => setSelectedNavSymbol(stk.symbol)}
                     className={`pop-pill shrink-0 px-2.5 py-1 rounded-xl text-xs font-bold transition cursor-pointer ${
                       isSelected
-                        ? "bg-[var(--brand)] text-white shadow-xs"
+                        ? "bg-[var(--select)] text-[var(--on-select)] shadow-xs"
                         : "bg-[var(--surface-2)] border border-[var(--border-subtle)] text-[var(--ink-muted)] hover:text-[var(--ink)]"
                     }`}
                   >
@@ -451,7 +451,7 @@ export default function MarketIntelligenceHub({
                     }}
                     className={`pop-pill shrink-0 px-3 py-1 rounded-xl text-xs font-bold transition flex items-center gap-1.5 cursor-pointer ${
                       isSelected
-                        ? "bg-[var(--brand)] text-white shadow-xs"
+                        ? "bg-[var(--select)] text-[var(--on-select)] shadow-xs"
                         : "bg-[var(--surface-2)] border border-[var(--border-subtle)] text-[var(--ink-muted)] hover:text-[var(--ink)]"
                     }`}
                   >

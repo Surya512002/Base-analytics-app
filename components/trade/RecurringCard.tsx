@@ -215,7 +215,7 @@ export default function RecurringCard({ limitOrders, stockAddress, onConnectWall
           <span className="text-xs font-semibold text-[var(--ink)]">How many times</span>
           <div className="flex gap-1">
             {RUN_PRESETS.map((n) => (
-              <button key={n} type="button" aria-pressed={customRuns === "" && runs === n} onClick={() => { setRuns(n); setCustomRuns(""); }} className={`min-h-[36px] flex-1 rounded-lg text-xs font-bold ${customRuns === "" && runs === n ? "bg-[var(--brand)] text-white" : "bg-[var(--surface-2)] text-[var(--ink-muted)] hover:text-[var(--ink)]"}`}>
+              <button key={n} type="button" aria-pressed={customRuns === "" && runs === n} onClick={() => { setRuns(n); setCustomRuns(""); }} className={`min-h-[36px] flex-1 rounded-lg text-xs font-bold ${customRuns === "" && runs === n ? "bg-[var(--select)] text-[var(--on-select)]" : "bg-[var(--surface-2)] text-[var(--ink-muted)] hover:text-[var(--ink)]"}`}>
                 {n}
               </button>
             ))}
@@ -242,7 +242,7 @@ export default function RecurringCard({ limitOrders, stockAddress, onConnectWall
           </div>
           <div className="flex gap-1">
             {presets.map((p) => (
-              <button key={p} type="button" aria-pressed={exactPrice === "" && guardPct === p} onClick={() => { setGuardPct(p); setExactPrice(""); }} className={`min-h-[34px] flex-1 rounded-lg text-xs font-bold ${exactPrice === "" && guardPct === p ? "bg-[var(--brand)] text-white" : "bg-[var(--surface-2)] text-[var(--ink-muted)] hover:text-[var(--ink)]"}`}>
+              <button key={p} type="button" aria-pressed={exactPrice === "" && guardPct === p} onClick={() => { setGuardPct(p); setExactPrice(""); }} className={`min-h-[34px] flex-1 rounded-lg text-xs font-bold ${exactPrice === "" && guardPct === p ? "bg-[var(--select)] text-[var(--on-select)]" : "bg-[var(--surface-2)] text-[var(--ink-muted)] hover:text-[var(--ink)]"}`}>
                 {p === 0 ? "Any price" : `${p > 0 ? "+" : ""}${p}%`}
               </button>
             ))}

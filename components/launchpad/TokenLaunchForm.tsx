@@ -572,7 +572,7 @@ export default function TokenLaunchForm({
                       <span
                         className={`w-7 h-7 rounded-xl flex items-center justify-center text-xs font-bold transition shrink-0 ${
                           isCurrent
-                            ? "bg-[var(--brand)] text-white shadow-xs"
+                            ? "bg-[var(--select)] text-[var(--on-select)] shadow-xs"
                             : isPast
                               ? "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/25"
                               : "bg-[var(--surface-2)] text-[var(--ink-muted)] border border-[var(--border-subtle)]"

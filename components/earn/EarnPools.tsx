@@ -135,8 +135,7 @@ export default function EarnPools({ walletAddress, connType, onRequestConnect }:
             <p className="pt-1 text-sm text-[var(--ink-soft)]">Put your tokens in pools Base has approved. You deposit and withdraw from your own wallet.</p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
-            <a href="#earn-compare" className={PILL}>Compare</a>
-            <a href="#lending-view-tabs" className={PILL}>Borrow</a>
+            <a href="#lending-view-tabs" className={PILL}>Borrow and more</a>
             <a href="#earn-pools" className={PILL_MAIN}>Deposit</a>
           </div>
         </div>
@@ -157,7 +156,7 @@ export default function EarnPools({ walletAddress, connType, onRequestConnect }:
       </section>
 
       <div id="earn-pools" className="scroll-mt-24">
-        <ProfileBox title="Pools" note="Live rates from Base. Rates change and are never promised.">
+        <ProfileBox title="Pools you can deposit in" note="Live rates from Base. Rates change and are never promised. Tap Compare on two pools to see them side by side.">
           {failed && (
             <p role="status" className="text-xs text-[var(--ink-muted)]">
               Base Earn isn&apos;t answering right now.{" "}
@@ -259,8 +258,9 @@ export default function EarnPools({ walletAddress, connType, onRequestConnect }:
         </ProfileBox>
       </div>
 
+      {picked.length > 0 && (
       <div id="earn-compare" className="scroll-mt-24">
-        <ProfileBox title="Compare" note={picked.length < 2 ? "Tap Compare on two or three pools to see them side by side." : `${picked.length} pools side by side`}>
+        <ProfileBox title="Compare" note={picked.length < 2 ? "Pick one more pool to compare." : `${picked.length} pools side by side`}>
           {picked.length >= 2 && (
             <dl className={`${CELLS} ${picked.length === 3 ? "grid-cols-3" : "grid-cols-2"}`}>
               {picked.map((v) => (
@@ -279,6 +279,7 @@ export default function EarnPools({ walletAddress, connType, onRequestConnect }:
           )}
         </ProfileBox>
       </div>
+      )}
     </div>
   );
 }

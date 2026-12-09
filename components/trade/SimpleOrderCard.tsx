@@ -322,7 +322,7 @@ export default function SimpleOrderCard({ limitOrders, stockAddress, liquidityUs
               type="button"
               aria-pressed={customPct === "" && pct === p}
               onClick={() => { setPct(p); setCustomPct(""); }}
-              className={`min-h-[36px] flex-1 rounded-lg text-xs font-bold ${customPct === "" && pct === p ? "bg-[var(--brand)] text-white" : "bg-[var(--surface-2)] text-[var(--ink-muted)] hover:text-[var(--ink)]"}`}
+              className={`min-h-[36px] flex-1 rounded-lg text-xs font-bold ${customPct === "" && pct === p ? "bg-[var(--select)] text-[var(--on-select)]" : "bg-[var(--surface-2)] text-[var(--ink-muted)] hover:text-[var(--ink)]"}`}
             >
               {p > 0 ? `+${p}%` : `${p}%`}
             </button>

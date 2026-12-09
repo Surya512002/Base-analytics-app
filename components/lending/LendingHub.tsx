@@ -17,7 +17,9 @@ import {
 import { deriveStockMarketOptions } from "@/lib/lending/market-classifier";
 import { getBaselineVerifiedMarkets } from "@/lib/lending/discovery/baseline";
 import PageHero from "@/components/ui/PageHero";
-import ProfileBox, { PILL } from "@/components/profile/ProfileBox";
+import FoldBox from "@/components/ui/FoldBox";
+import { ArrowLeftRight, HandCoins, Layers, PiggyBank, ShieldCheck } from "lucide-react";
+import ProfileBox, { PILL, PILL_MAIN } from "@/components/profile/ProfileBox";
 import EarnPools from "@/components/earn/EarnPools";
 import LendingViewTabs, { type LendingViewTab } from "./LendingViewTabs";
 import StockMarketsExplorer from "@/components/lending/StockMarketsExplorer";
@@ -60,6 +62,15 @@ interface LendingHubProps {
 
 const LINKABLE_VIEWS = ["vaults", "finder", "compare", "stocks", "portfolio", "orders", "markets"] as const;
 
+type EarnFold = "idle" | "stocks" | "vaults" | "compare" | "positions";
+/** The Earn box a tab (or a ?view= link) belongs to; the default list view opens nothing. */
+function foldForTab(tab: LendingViewTab, linkedStock: boolean): EarnFold | null {
+  if (tab === "stocks" || linkedStock) return "stocks";
+  if (tab === "vaults") return "vaults";
+  if (tab === "compare" || tab === "finder") return "compare";
+  return null;
+}
+
 export default function LendingHub({
   app,
   guestMode: _guestMode = false,
@@ -80,6 +91,19 @@ export default function LendingHub({
     () => LINKABLE_VIEWS.find((v) => v === viewParam) ?? (linkedStock ? "stocks" : "markets")
   );
   const [selectedStockSymbol, setSelectedStockSymbol] = useState<string | null>(linkedStock);
+  // Which Earn box is open. Pools stay in view; everything else waits in a fold until asked for.
+  const [openFold, setOpenFold] = useState<EarnFold | null>(() => foldForTab(activeTab, Boolean(linkedStock)));
+  useEffect(() => {
+    const f = foldForTab(activeTab, false);
+    if (f) setOpenFold(f);
+  }, [activeTab]);
+  const toggleFold = (f: EarnFold) => {
+    setOpenFold((cur) => (cur === f ? null : f));
+    if (f === "stocks" && activeTab !== "stocks") setActiveTab("markets");
+    if (f === "vaults") setActiveTab("vaults");
+    if (f === "compare" && activeTab !== "finder") setActiveTab("compare");
+    setSelectedStockSymbol(null);
+  };
 
   // A menu link such as "My Stocks" can arrive while this page is already open.
   const lastViewParam = useRef(viewParam);
@@ -733,7 +757,8 @@ export default function LendingHub({
         if (marketId === AAVE_USDC_POSITION_ID) {
           setActiveTab("markets");
           setSelectedStockSymbol(null);
-          setTimeout(() => document.getElementById("idle-usdc")?.scrollIntoView({ behavior: "smooth", block: "start" }), 50);
+          setOpenFold("idle");
+          setTimeout(() => document.getElementById("idle-usdc-box")?.scrollIntoView({ behavior: "smooth", block: "start" }), 50);
           return;
         }
         // Check if it's a gauge action
@@ -814,6 +839,140 @@ export default function LendingHub({
 
   const accountView = activeTab === "portfolio" || activeTab === "orders";
 
+  // The view for the current tab: account pages show it in one box, Earn shows it inside its fold-out box.
+  const showcase = (
+    activeTab === "orders" ? (
+      <AccountOrders app={app} onRequestConnect={onRequestConnect} />
+    ) : activeTab === "portfolio" ? (
+      /* MY STOCKS: holdings as one portfolio, target mix, rebalance, earn per stock */
+      <div className="space-y-4">
+        {userAddress && isLimitOrdersFeatureEnabled() && <AutomationStrip app={app} />}
+        <StockPortfolio
+          walletAddress={userAddress}
+          onRequestConnect={onRequestConnect}
+          rows={stockRows}
+          markets={hasLiveMarkets ? discoveredMarkets : []}
+          onSwap={app.handleTokenSwap}
+          connType={app.connType}
+          onOpenStock={(symbol) => {
+            setActiveTab("stocks");
+            setSelectedStockSymbol(symbol);
+          }}
+        />
+        <InviteEarnCard walletAddress={userAddress ?? null} />
+      </div>
+    ) : activeTab === "vaults" ? (
+      /* STAKE & GAUGES VIEW */
+      <GaugesTable
+        gauges={gaugeRows}
+        isConnected={isConnected}
+        onRequestConnect={onRequestConnect}
+        onOpenStake={(g) => {
+          const market = BASE_LENDING_MARKETS.find((m) => m.contractAddress === g.contractAddress) ?? {
+            id: g.id,
+            name: `Stake ${g.pairName} Gauge`,
+            protocol: "aerodrome",
+            protocolLabel: "Aerodrome Finance",
+            protocolBadge: "Slipstream Gauge",
+            protocolAddress: g.contractAddress,
+            protocolUrl: "https://aerodrome.finance",
+            category: "stocks_stake",
+            asset: { symbol: g.pairName, name: g.pairName, address: g.contractAddress, decimals: 18 },
+            supplyApy: g.gaugeApr,
+            stakingApr: g.gaugeApr,
+            tvlUsd: g.tvlUsd,
+            oracle: "Aerodrome TWAP",
+            contractAddress: g.contractAddress,
+            contractType: "aerodrome_gauge",
+            builderAttributed: true,
+            isStockFocus: true,
+          };
+          handleOpenMarketModal(market, "stake");
+        }}
+        onOpenUnstake={(g) => {
+          const market = BASE_LENDING_MARKETS.find((m) => m.contractAddress === g.contractAddress) ?? {
+            id: g.id,
+            name: `Unstake ${g.pairName} Gauge`,
+            protocol: "aerodrome",
+            protocolLabel: "Aerodrome Finance",
+            protocolBadge: "Slipstream Gauge",
+            protocolAddress: g.contractAddress,
+            protocolUrl: "https://aerodrome.finance",
+            category: "stocks_stake",
+            asset: { symbol: g.pairName, name: g.pairName, address: g.contractAddress, decimals: 18 },
+            supplyApy: g.gaugeApr,
+            stakingApr: g.gaugeApr,
+            tvlUsd: g.tvlUsd,
+            oracle: "Aerodrome TWAP",
+            contractAddress: g.contractAddress,
+            contractType: "aerodrome_gauge",
+            builderAttributed: true,
+            isStockFocus: true,
+          };
+          handleOpenMarketModal(market, "unstake");
+        }}
+      />
+    ) : activeTab === "finder" ? (
+      /* MULTI-PROTOCOL YIELD SCANNER */
+      <YieldFinder
+        markets={discoveredMarkets}
+        gaugeRows={gaugeRows}
+        stockRows={stockRows}
+        isConnected={isConnected}
+        onRequestConnect={onRequestConnect}
+        onSelectPool={(pool) => handleExploreYieldOption({ marketId: pool.id })}
+      />
+    ) : activeTab === "compare" ? (
+      /* REAL MULTI-PROTOCOL TOKENIZED STOCKS COMPARISON TOOL */
+      <ProtocolCompareHub
+        markets={hasLiveMarkets ? discoveredMarkets : []}
+        onSelectStock={(symbol) => {
+          setActiveTab("stocks");
+          setSelectedStockSymbol(symbol);
+        }}
+        onRequestConnect={onRequestConnect}
+      />
+    ) : activeTab === "stocks" && selectedStockSymbol && comparison ? (
+      /* LEVEL 2: ASSET DETAIL VIEW */
+      <AssetDetailView
+        comparison={comparison}
+        onBack={() => setSelectedStockSymbol(null)}
+        isConnected={isConnected}
+        onRequestConnect={onRequestConnect}
+        walletBalance={currentStockBalance}
+        walletBalanceUsd={currentStockBalanceUsd}
+        onOpenSupply={(opt) => handleOpenStockDrawer(opt, "supply")}
+        onOpenBorrow={(opt) => handleOpenStockDrawer(opt, "borrow")}
+        onOpenDetails={(opt) => handleOpenStockDrawer(opt, "supply")}
+        onRefresh={handleManualRefresh}
+        isRefreshing={isRefreshing || isLoadingComparison}
+      />
+    ) : (
+      /* STOCKS: one searchable list; a row opens its markets, or the full comparison */
+      <StockMarketsExplorer
+        markets={discoveredMarkets}
+        rows={allMarketsRows}
+        loading={isLoadingBalances || isLoadingDiscovered}
+        isConnected={isConnected}
+        showAllStocks={showAllStocks}
+        onToggleShowAllStocks={setShowAllStocks}
+        protocolErrors={protocolErrors}
+        onRetryProtocol={() => fetchDiscoveredMarkets(true)}
+        onOpenStock={(symbol) => {
+          setActiveTab("stocks");
+          setSelectedStockSymbol(symbol);
+        }}
+        onAction={handleExplorerAction}
+        onSmart={(t) => {
+          const next = t.mode === "get" ? t.onContinue : undefined;
+          // "Continue" closes this drawer, then opens the market's own drawer.
+          setSmartTarget(t.mode === "get" && next ? { ...t, onContinue: () => (setSmartTarget(null), next()) } : t);
+        }}
+      />
+    )
+  );
+
+
   return (
     <div className="space-y-5 pb-16 animate-meridian-rise">
       {accountView ? (
@@ -826,178 +985,105 @@ export default function LendingHub({
         <EarnPools walletAddress={userAddress} connType={connType ?? null} onRequestConnect={onRequestConnect} />
       )}
 
-      <ProfileBox
-        title={accountView ? (activeTab === "orders" ? "Open orders" : "Your stocks") : "Borrow, lend and stake"}
-        note={accountView ? undefined : "Borrow against your stocks, lend USDC, and stake in Aerodrome and Morpho pools."}
-        actions={
-          <button type="button" onClick={() => void handleManualRefresh()} disabled={isRefreshing} className={`${PILL} cursor-pointer disabled:opacity-50`}>
+      {accountView ? (
+        <ProfileBox title={activeTab === "orders" ? "Open orders" : "Your stocks"} actions={<button type="button" onClick={() => void handleManualRefresh()} disabled={isRefreshing} className={`${PILL} cursor-pointer disabled:opacity-50`}>
+            {isRefreshing ? "Refreshing…" : `Updated ${secondsAgo < 60 ? `${secondsAgo}s` : `${Math.floor(secondsAgo / 60)}m`} ago. Refresh`}
+          </button>}>
+          <div id="lending-view-tabs" className="scroll-mt-20 space-y-5">
+            <LendingViewTabs value={activeTab} onChange={(newTab) => { setActiveTab(newTab); setSelectedStockSymbol(null); }} vaultsCount={gaugeRows.length} />
+            {positionsFirst && activeTab === "portfolio" && positionsPanel}
+            {showcase}
+          </div>
+        </ProfileBox>
+      ) : (
+        <div id="lending-view-tabs" className="scroll-mt-20 space-y-3">
+          <div className="flex flex-wrap items-end justify-between gap-3 px-1 pt-2">
+            <div>
+              <h2 className="text-lg font-black text-[var(--ink)]">More ways to earn</h2>
+              <p className="text-xs text-[var(--ink-muted)]">Open a box to see its rates and act on it. Each one is a different way to use your money.</p>
+            </div>
+            <button type="button" onClick={() => void handleManualRefresh()} disabled={isRefreshing} className={`${PILL} cursor-pointer disabled:opacity-50`}>
             {isRefreshing ? "Refreshing…" : `Updated ${secondsAgo < 60 ? `${secondsAgo}s` : `${Math.floor(secondsAgo / 60)}m`} ago. Refresh`}
           </button>
-        }
-      >
-      <div className="space-y-5">
+          </div>
 
-      {/* Positions go on top only when there is something to check; otherwise the markets come first. */}
-      {positionsFirst && !accountView && positionsPanel}
+          {/* A loan that can be liquidated, or a problem reading positions, is never hidden in a fold. */}
+          {positionsFirst && positionsPanel}
 
-      {/* 4. UNIFIED WORKSPACE NAVIGATION (Directly controlling showcase view below) */}
-      <div id="lending-view-tabs" className="scroll-mt-20 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <LendingViewTabs
-          value={activeTab}
-          onChange={(newTab) => {
-            setActiveTab(newTab);
-            setSelectedStockSymbol(null);
-          }}
-          vaultsCount={gaugeRows.length}
-        />
-      </div>
+          <FoldBox
+            id="idle-usdc-box"
+            icon={PiggyBank}
+            title="Earn on idle USDC"
+            note="Lend spare USDC on Aave and earn interest. Take it back any time."
+            open={openFold === "idle"}
+            onToggle={() => toggleFold("idle")}
+          >
+            <IdleUsdc walletAddress={userAddress ?? null} connType={connType} onChanged={() => userAddress && void loadUserPositions(userAddress, true)} />
+          </FoldBox>
 
-      {/* Under the tabs on My Stocks, so a late-loading panel does not push the page away from them. */}
-      {positionsFirst && activeTab === "portfolio" && positionsPanel}
+          <FoldBox
+            icon={HandCoins}
+            title="Borrow or earn with your stocks"
+            note="Borrow USDC against a stock, lend it out, or put it in a trading pool."
+            aside={stockRows.length > 0 ? `${stockRows.length} stocks` : undefined}
+            open={openFold === "stocks"}
+            onToggle={() => toggleFold("stocks")}
+          >
+            <div className="space-y-4">
+              {isConnected && (
+                <button type="button" onClick={() => setActiveTab("portfolio")} className={`${PILL} cursor-pointer`}>
+                  What can my stocks earn?
+                </button>
+              )}
+              {(activeTab === "markets" || activeTab === "stocks") && showcase}
+            </div>
+          </FoldBox>
 
-      {activeTab === "markets" && isConnected && (
-        <button type="button" onClick={() => setActiveTab("portfolio")} className="flex min-h-11 w-full cursor-pointer items-center justify-between rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface)] px-4 text-xs font-bold text-[var(--brand-text)] hover:border-[var(--brand)]">
-          <span>What can my stocks earn?</span>
-          <span aria-hidden>&rarr;</span>
-        </button>
-      )}
-      {activeTab === "markets" && <IdleUsdc walletAddress={userAddress ?? null} connType={connType} onChanged={() => userAddress && void loadUserPositions(userAddress, true)} />}
+          <FoldBox
+            icon={Layers}
+            title="Vaults and staking"
+            note="Stake pool tokens in Aerodrome and other vaults for extra rewards."
+            aside={gaugeRows.length > 0 ? `${gaugeRows.length} vaults` : undefined}
+            open={openFold === "vaults"}
+            onToggle={() => toggleFold("vaults")}
+          >
+            {activeTab === "vaults" && showcase}
+          </FoldBox>
 
-      {/* 5. ACTIVE SHOWCASE VIEW */}
-      {activeTab === "orders" ? (
-        <AccountOrders app={app} onRequestConnect={onRequestConnect} />
-      ) : activeTab === "portfolio" ? (
-        /* MY STOCKS: holdings as one portfolio, target mix, rebalance, earn per stock */
-        <div className="space-y-4">
-          {userAddress && isLimitOrdersFeatureEnabled() && <AutomationStrip app={app} />}
-          <StockPortfolio
-            walletAddress={userAddress}
-            onRequestConnect={onRequestConnect}
-            rows={stockRows}
-            markets={hasLiveMarkets ? discoveredMarkets : []}
-            onSwap={app.handleTokenSwap}
-            connType={app.connType}
-            onOpenStock={(symbol) => {
-              setActiveTab("stocks");
-              setSelectedStockSymbol(symbol);
-            }}
-          />
-          <InviteEarnCard walletAddress={userAddress ?? null} />
+          <FoldBox
+            icon={ArrowLeftRight}
+            title="Compare every protocol"
+            note="See lending and borrowing rates side by side, or scan for the best yield."
+            open={openFold === "compare"}
+            onToggle={() => toggleFold("compare")}
+          >
+            <div className="space-y-4">
+              <div role="tablist" aria-label="Ways to compare" className="flex gap-2">
+                {([["compare", "Side by side"], ["finder", "Yield scanner"]] as const).map(([id, label]) => (
+                  <button key={id} type="button" role="tab" aria-selected={activeTab === id} onClick={() => setActiveTab(id)} className={`${activeTab === id ? PILL_MAIN : PILL} cursor-pointer`}>
+                    {label}
+                  </button>
+                ))}
+              </div>
+              {(activeTab === "compare" || activeTab === "finder") && showcase}
+            </div>
+          </FoldBox>
+
+          {!positionsFirst && (
+            <FoldBox
+              icon={ShieldCheck}
+              title="Your loans and health"
+              note="What you have lent and borrowed, and how safe each loan is."
+              open={openFold === "positions"}
+              onToggle={() => toggleFold("positions")}
+            >
+              {positionsPanel}
+            </FoldBox>
+          )}
         </div>
-      ) : activeTab === "vaults" ? (
-        /* STAKE & GAUGES VIEW */
-        <GaugesTable
-          gauges={gaugeRows}
-          isConnected={isConnected}
-          onRequestConnect={onRequestConnect}
-          onOpenStake={(g) => {
-            const market = BASE_LENDING_MARKETS.find((m) => m.contractAddress === g.contractAddress) ?? {
-              id: g.id,
-              name: `Stake ${g.pairName} Gauge`,
-              protocol: "aerodrome",
-              protocolLabel: "Aerodrome Finance",
-              protocolBadge: "Slipstream Gauge",
-              protocolAddress: g.contractAddress,
-              protocolUrl: "https://aerodrome.finance",
-              category: "stocks_stake",
-              asset: { symbol: g.pairName, name: g.pairName, address: g.contractAddress, decimals: 18 },
-              supplyApy: g.gaugeApr,
-              stakingApr: g.gaugeApr,
-              tvlUsd: g.tvlUsd,
-              oracle: "Aerodrome TWAP",
-              contractAddress: g.contractAddress,
-              contractType: "aerodrome_gauge",
-              builderAttributed: true,
-              isStockFocus: true,
-            };
-            handleOpenMarketModal(market, "stake");
-          }}
-          onOpenUnstake={(g) => {
-            const market = BASE_LENDING_MARKETS.find((m) => m.contractAddress === g.contractAddress) ?? {
-              id: g.id,
-              name: `Unstake ${g.pairName} Gauge`,
-              protocol: "aerodrome",
-              protocolLabel: "Aerodrome Finance",
-              protocolBadge: "Slipstream Gauge",
-              protocolAddress: g.contractAddress,
-              protocolUrl: "https://aerodrome.finance",
-              category: "stocks_stake",
-              asset: { symbol: g.pairName, name: g.pairName, address: g.contractAddress, decimals: 18 },
-              supplyApy: g.gaugeApr,
-              stakingApr: g.gaugeApr,
-              tvlUsd: g.tvlUsd,
-              oracle: "Aerodrome TWAP",
-              contractAddress: g.contractAddress,
-              contractType: "aerodrome_gauge",
-              builderAttributed: true,
-              isStockFocus: true,
-            };
-            handleOpenMarketModal(market, "unstake");
-          }}
-        />
-      ) : activeTab === "finder" ? (
-        /* MULTI-PROTOCOL YIELD SCANNER */
-        <YieldFinder
-          markets={discoveredMarkets}
-          gaugeRows={gaugeRows}
-          stockRows={stockRows}
-          isConnected={isConnected}
-          onRequestConnect={onRequestConnect}
-          onSelectPool={(pool) => handleExploreYieldOption({ marketId: pool.id })}
-        />
-      ) : activeTab === "compare" ? (
-        /* REAL MULTI-PROTOCOL TOKENIZED STOCKS COMPARISON TOOL */
-        <ProtocolCompareHub
-          markets={hasLiveMarkets ? discoveredMarkets : []}
-          onSelectStock={(symbol) => {
-            setActiveTab("stocks");
-            setSelectedStockSymbol(symbol);
-          }}
-          onRequestConnect={onRequestConnect}
-        />
-      ) : activeTab === "stocks" && selectedStockSymbol && comparison ? (
-        /* LEVEL 2: ASSET DETAIL VIEW */
-        <AssetDetailView
-          comparison={comparison}
-          onBack={() => setSelectedStockSymbol(null)}
-          isConnected={isConnected}
-          onRequestConnect={onRequestConnect}
-          walletBalance={currentStockBalance}
-          walletBalanceUsd={currentStockBalanceUsd}
-          onOpenSupply={(opt) => handleOpenStockDrawer(opt, "supply")}
-          onOpenBorrow={(opt) => handleOpenStockDrawer(opt, "borrow")}
-          onOpenDetails={(opt) => handleOpenStockDrawer(opt, "supply")}
-          onRefresh={handleManualRefresh}
-          isRefreshing={isRefreshing || isLoadingComparison}
-        />
-      ) : (
-        /* STOCKS: one searchable list; a row opens its markets, or the full comparison */
-        <StockMarketsExplorer
-          markets={discoveredMarkets}
-          rows={allMarketsRows}
-          loading={isLoadingBalances || isLoadingDiscovered}
-          isConnected={isConnected}
-          showAllStocks={showAllStocks}
-          onToggleShowAllStocks={setShowAllStocks}
-          protocolErrors={protocolErrors}
-          onRetryProtocol={() => fetchDiscoveredMarkets(true)}
-          onOpenStock={(symbol) => {
-            setActiveTab("stocks");
-            setSelectedStockSymbol(symbol);
-          }}
-          onAction={handleExplorerAction}
-          onSmart={(t) => {
-            const next = t.mode === "get" ? t.onContinue : undefined;
-            // "Continue" closes this drawer, then opens the market's own drawer.
-            setSmartTarget(t.mode === "get" && next ? { ...t, onContinue: () => (setSmartTarget(null), next()) } : t);
-          }}
-        />
       )}
 
-      </div>
-      </ProfileBox>
-
-      {!positionsFirst && activeTab !== "orders" && (isConnected || activeTab !== "portfolio") && positionsPanel}
+      {accountView && !positionsFirst && activeTab !== "orders" && isConnected && positionsPanel}
 
       {accountView && <AccountSettings />}
 

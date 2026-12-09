@@ -36,10 +36,10 @@ export default function MobileBottomNav({ tab, walletAddress }: { tab?: AppTab; 
                   href={id === "account" && walletAddress ? `/creator/${walletAddress.toLowerCase()}` : PLACE_HREF[id]}
                   aria-current={active ? "page" : undefined}
                   className={`relative isolate flex min-h-[52px] min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-[17px] px-0.5 py-1 font-bold transition-colors touch-manipulation select-none ${
-                    active ? "text-white" : "text-[var(--ink-muted)] hover:text-[var(--ink)]"
+                    active ? "text-[var(--on-select)]" : "text-[var(--ink-muted)] hover:text-[var(--ink)]"
                   }`}
                 >
-                  {active && <ActivePill layoutId="mobile-dock-pill" className="bg-[var(--brand)]" />}
+                  {active && <ActivePill layoutId="mobile-dock-pill" className="bg-[var(--select)]" />}
                   <Icon size={19} aria-hidden strokeWidth={active ? 2.3 : 1.8} />
                   <span className="dock-label max-w-full truncate text-[13px] leading-tight">{t.nav[id]}</span>
                 </Link>
