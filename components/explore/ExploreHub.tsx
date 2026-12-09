@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect, useMemo, useCallback, useRef } from "react";
 import dynamic from "next/dynamic";
-import { ArrowLeftRight, ChevronDown, Flame, TrendingDown, TrendingUp } from "lucide-react";
+import { ChevronDown, Flame, TrendingDown, TrendingUp } from "lucide-react";
 import { useSearchParams } from "next/navigation";
 import type { WalletAppState } from "@/hooks/useWalletApp";
 import type { LaunchedToken } from "@/lib/launchpad/types";
@@ -18,14 +18,15 @@ import LiveMarketMap from "./LiveMarketMap";
 import LatestTradeTicker from "./LatestTradeTicker";
 import DiscoveryHub from "./DiscoveryHub";
 import FilterBar from "./FilterBar";
-import PlaceTabs, { tradeItems, TradeShortcuts } from "@/components/shell/PlaceTabs";
+import PlaceTabs from "@/components/shell/PlaceTabs";
+import Link from "next/link";
+import { PILL, PILL_MAIN } from "@/components/profile/ProfileBox";
 import { STOCK_LIST_HREF } from "@/lib/constants/destinations";
 import TokenTable from "./TokenTable";
 import TokenQuickView from "./TokenQuickView";
 import MarketIntelligenceHub from "./MarketIntelligenceHub";
 import BlurFade from "@/components/ui/motion/BlurFade";
 import MarketHighlights from "@/components/markets/terminal/MarketHighlights";
-import StockHeatmap from "@/components/markets/terminal/StockHeatmap";
 import { MoverList } from "@/components/markets/terminal/MarketBits";
 import { useMarketBoard } from "@/hooks/useMarketBoard";
 import { mostTradedItems, topGainers, topLosers } from "@/lib/markets/board";
@@ -73,8 +74,8 @@ export default function ExploreHub({
   syncing: _syncing = false,
   onTradeToken,
   onRequestCreateToken,
-  guestMode = false,
-  onRequestConnect,
+  guestMode: _guestMode = false,
+  onRequestConnect: _onRequestConnect,
   onRefreshData: _onRefreshData,
 }: ExploreHubProps) {
   const { wallet } = app;
@@ -376,23 +377,25 @@ export default function ExploreHub({
 
   return (
     <div className="space-y-8 pb-16 animate-meridian-rise">
-      <div className="space-y-3">
-        <div className="flex flex-wrap items-baseline justify-between gap-x-4">
-          <h2 className="font-display text-3xl font-bold text-[var(--ink)]">Markets</h2>
-          {selected && (
-            <a href="#market-swap" className="inline-flex min-h-11 items-center gap-1.5 self-center rounded-full bg-[var(--brand)] px-5 text-sm font-bold text-white">
-              <ArrowLeftRight size={16} aria-hidden /> Swap
-            </a>
-          )}
-          {board.items.length > 0 && (
-            <p className="text-[13px] text-[var(--ink-muted)]">
-              {counts.stocks} stocks and {counts.tokens} tokens{counts.launched > 0 ? `, plus ${counts.launched} launched here` : ""}.
-            </p>
-          )}
-        </div>
-        <TradeShortcuts />
+      <div className="space-y-5">
+        <section aria-labelledby="markets-title" className="pulse-surface pulse-solid w-full min-w-0 p-4 sm:p-7">
+          <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+            <div className="min-w-0">
+              <h1 id="markets-title" className="text-2xl font-black leading-tight sm:text-3xl">Markets</h1>
+              <p className="pt-1 text-sm text-[var(--ink-soft)]">
+                {board.items.length > 0
+                  ? `${counts.stocks} stocks and ${counts.tokens} tokens${counts.launched > 0 ? `, plus ${counts.launched} launched here` : ""}, with live prices.`
+                  : "Live prices for every stock and token on Base."}
+              </p>
+            </div>
+            <div className="flex flex-wrap items-center gap-2">
+              <Link href="/explore?list=watch" className={PILL}>Watchlist</Link>
+              <Link href="/" className={PILL}>Heat map</Link>
+              <Link href="/swap" className={PILL_MAIN}>Swap</Link>
+            </div>
+          </div>
+        </section>
         <MarketHighlights items={board.items} loading={board.loading} onPick={pickMarket} />
-        <StockHeatmap items={board.items} loading={board.loading} onPick={pickMarket} />
         <MarketTerminal
           items={board.items}
           loading={board.loading}
@@ -400,9 +403,6 @@ export default function ExploreHub({
           onSelect={pickMarket}
           watchlist={watchlist}
           onToggleWatch={handleToggleWatchByAddress}
-          app={app}
-          guestMode={guestMode}
-          onRequestConnect={onRequestConnect}
           list={listParam}
         />
         {/* Phones sort the list above by gainers, losers or most traded instead of three more cards. */}
@@ -444,7 +444,6 @@ export default function ExploreHub({
               { id: "stocks", label: "Stocks", href: STOCK_LIST_HREF },
               { id: "all", label: "All tokens", href: "/explore" },
               { id: "watch", label: "Watchlist", href: "/explore?list=watch", badge: watchlist.length },
-              ...tradeItems(),
             ]}
           />
         </div>

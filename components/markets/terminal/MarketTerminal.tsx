@@ -3,13 +3,10 @@
 import { useEffect, useMemo, useState } from "react";
 import { Loader2, Search, Star } from "lucide-react";
 import CandleChart, { type Candle } from "@/components/trade/CandleChart";
-import DexSwapCard from "@/components/swap/DexSwapCard";
-import { buyPayWith } from "@/lib/swap/quick-trade";
+import Link from "next/link";
+import { buildSwapLink } from "@/lib/swap/swap-link";
 import ShareCount from "@/components/stocks/ShareCount";
-import type { SwapCounter } from "@/components/launchpad/TokenPickerDialog";
-import type { WalletAppState } from "@/hooks/useWalletApp";
 import { USDC_BASE } from "@/lib/launchpad/tokens-base";
-import { resolveSwapToken } from "@/lib/swap/token-metadata";
 import { mostTradedItems, topGainers, topLosers, type MarketItem } from "@/lib/markets/board";
 import { useStockReferences } from "@/hooks/useStockReferences";
 import { WIDE_GAP_PCT, referenceGap, type Reference } from "@/lib/markets/reference-gap";
@@ -18,7 +15,6 @@ import MarketPriceLegend, { marketPriceLines, useSessionPrices } from "@/compone
 import { getTokenizedStockByAddress } from "@/lib/stocks/tokenized-stocks-registry";
 import { Change, Logo, compactUsd, frame, priceText } from "./MarketBits";
 
-const USDC: SwapCounter = { kind: "token", address: USDC_BASE, symbol: "USDC", name: "USD Coin", decimals: 6, isVerified: true, isUnverified: false };
 const TIMEFRAMES = ["5m", "15m", "1h", "4h", "1d"] as const;
 const FILTERS = [
   ["all", "All"],
@@ -138,7 +134,7 @@ function PriceChart({ item, reference }: { item: MarketItem; reference: Referenc
   );
 }
 
-/** The trading terminal: every market in one list, the chart, and buy / sell beside it. */
+/** Every market in one list and the chart. Buying and selling happen on Swap, so there is one order form in the app. */
 export default function MarketTerminal({
   items,
   loading,
@@ -146,9 +142,6 @@ export default function MarketTerminal({
   onSelect,
   watchlist,
   onToggleWatch,
-  app,
-  guestMode,
-  onRequestConnect,
   list,
 }: {
   list?: string | null;
@@ -158,32 +151,13 @@ export default function MarketTerminal({
   onSelect: (address: string) => void;
   watchlist: string[];
   onToggleWatch: (address: string) => void;
-  app: WalletAppState;
-  guestMode: boolean;
-  onRequestConnect?: () => void;
 }) {
   const [filter, setFilter] = useState<Filter>(() => filterForList(list));
   // A menu link can arrive while this page is already open.
   useEffect(() => setFilter(filterForList(list)), [list]);
   const [query, setQuery] = useState("");
-  const [side, setSide] = useState<"buy" | "sell">("buy");
   const rows = useMemo(() => filterItems(items, filter, query, watchlist), [items, filter, query, watchlist]);
   const references = useStockReferences();
-
-  // Name and decimals come from the token itself, as on the Swap screen, never from a price feed.
-  const address = selected?.address ?? null;
-  const [token, setToken] = useState<{ address: string; counter: SwapCounter | null; error?: string } | null>(null);
-  useEffect(() => {
-    if (!address) return;
-    let alive = true;
-    void resolveSwapToken(address).then((r) => {
-      if (alive) setToken({ address, counter: r.counter, error: r.error });
-    });
-    return () => {
-      alive = false;
-    };
-  }, [address]);
-  const ready = token && token.address === address ? token : null;
 
   return (
     <div id="terminal" className="grid scroll-mt-24 grid-cols-1 gap-3 lg:grid-cols-[290px_minmax(0,1fr)] lg:items-start xl:grid-cols-[280px_minmax(0,1fr)_380px]">
@@ -259,30 +233,17 @@ export default function MarketTerminal({
       </div>
 
       {selected && (
-        <section id="market-swap" aria-label="Swap" className="order-1 min-w-0 scroll-mt-24 space-y-2 lg:order-none lg:col-start-2 xl:col-start-3">
-          <div role="group" aria-label="Buy or sell" className="grid grid-cols-2 gap-1.5">
-            {(["buy", "sell"] as const).map((s) => (
-              <button key={s} type="button" aria-pressed={side === s} onClick={() => setSide(s)} className={`${chip(side === s)} !min-h-11 text-sm`}>
-                {s === "buy" ? "Buy" : "Sell"} {selected.symbol}
-              </button>
-            ))}
+        <section id="market-swap" aria-label={`Trade ${selected.symbol}`} className={`${frame} order-1 min-w-0 scroll-mt-24 space-y-3 p-4 lg:order-none lg:col-start-2 xl:col-start-3`}>
+          <h2 className="text-lg font-black text-[var(--ink)]">Trade {selected.symbol}</h2>
+          <p className="text-xs text-[var(--ink-muted)]">Opens Swap with {selected.symbol} picked. You pay with USDC and approve in your own wallet.</p>
+          <div className="grid grid-cols-2 gap-2">
+            <Link href={buildSwapLink({ buy: selected.address, sell: USDC_BASE })} className="inline-flex min-h-11 items-center justify-center rounded-full bg-[var(--brand)] px-4 text-xs font-bold text-white hover:bg-[var(--brand-hover)]">
+              Buy {selected.symbol}
+            </Link>
+            <Link href={buildSwapLink({ buy: USDC_BASE, sell: selected.address })} className="inline-flex min-h-11 items-center justify-center rounded-full border border-[var(--border-subtle)] px-4 text-xs font-bold text-[var(--ink)] hover:border-[var(--brand)]">
+              Sell {selected.symbol}
+            </Link>
           </div>
-          {ready?.counter ? (
-            <DexSwapCard
-              key={`${side}-${selected.address}`}
-              app={app}
-              guestMode={guestMode}
-              compact
-              pagePricesShown
-              onRequestConnect={onRequestConnect}
-              prefillFromCounter={side === "sell" ? ready.counter : buyPayWith(ready.counter)}
-              currentBuyToken={side === "buy" ? ready.counter : USDC}
-            />
-          ) : (
-            <p role="status" className={`${frame} grid min-h-40 place-items-center px-4 text-center text-[13px] text-[var(--ink-muted)]`}>
-              {ready ? ready.error ?? "This token cannot be traded here." : "Loading the order form…"}
-            </p>
-          )}
         </section>
       )}
     </div>
