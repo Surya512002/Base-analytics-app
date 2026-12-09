@@ -16,6 +16,8 @@ import {
 } from "@/lib/lending/unified-comparison";
 import { deriveStockMarketOptions } from "@/lib/lending/market-classifier";
 import { getBaselineVerifiedMarkets } from "@/lib/lending/discovery/baseline";
+import PageHero from "@/components/ui/PageHero";
+import ProfileBox, { PILL } from "@/components/profile/ProfileBox";
 import EarnPools from "@/components/earn/EarnPools";
 import LendingViewTabs, { type LendingViewTab } from "./LendingViewTabs";
 import StockMarketsExplorer from "@/components/lending/StockMarketsExplorer";
@@ -35,7 +37,6 @@ import type { AssetMarketRow, ProtocolRateInfo } from "@/lib/lending/asset-row";
 import GaugesTable, { type GaugeRowData } from "./GaugesTable";
 import AssetDetailView from "./AssetDetailView";
 import ProtocolCompareHub from "./ProtocolCompareHub";
-import TopYieldSpotlight from "./TopYieldSpotlight";
 import YieldFinder from "./YieldFinder";
 import ActionDrawer, { type DrawerActionTab } from "./ActionDrawer";
 import LendingActionModal from "./LendingActionModal";
@@ -814,24 +815,33 @@ export default function LendingHub({
   const accountView = activeTab === "portfolio" || activeTab === "orders";
 
   return (
-    <div className="space-y-6 pb-16 animate-meridian-rise">
-      <EarnPools walletAddress={userAddress} connType={connType ?? null} onRequestConnect={onRequestConnect} />
+    <div className="space-y-5 pb-16 animate-meridian-rise">
+      {accountView ? (
+        <PageHero
+          title={activeTab === "orders" ? "Your orders" : "Your holdings"}
+          subtitle={activeTab === "orders" ? "Open limit and stop orders and auto-invest plans. Cancel any time." : "Your stocks on Base, what they are worth now, and what they could earn."}
+          actions={[{ label: "Buy or sell", href: "/explore#terminal", primary: true }]}
+        />
+      ) : (
+        <EarnPools walletAddress={userAddress} connType={connType ?? null} onRequestConnect={onRequestConnect} />
+      )}
 
-      <div className="flex flex-wrap items-end justify-between gap-3 pt-2">
-        <div>
-          <h2 className="text-lg font-black text-[var(--ink)]">Borrow and more pools</h2>
-          <p className="text-xs text-[var(--ink-muted)]">Borrow against your stocks, lend USDC, and stake in Aerodrome and Morpho pools.</p>
-        </div>
-        <button type="button" onClick={() => void handleManualRefresh()} disabled={isRefreshing} className="min-h-11 cursor-pointer rounded-full border border-[var(--border-subtle)] px-4 text-xs font-bold text-[var(--ink)] hover:border-[var(--brand)] disabled:opacity-50">
-          {isRefreshing ? "Refreshing…" : `Updated ${secondsAgo < 60 ? `${secondsAgo}s` : `${Math.floor(secondsAgo / 60)}m`} ago. Refresh`}
-        </button>
-      </div>
+      <ProfileBox
+        title={accountView ? (activeTab === "orders" ? "Orders and plans" : "Holdings") : "Borrow, lend and stake"}
+        note={accountView ? undefined : "Borrow against your stocks, lend USDC, and stake in Aerodrome and Morpho pools."}
+        actions={
+          <button type="button" onClick={() => void handleManualRefresh()} disabled={isRefreshing} className={`${PILL} cursor-pointer disabled:opacity-50`}>
+            {isRefreshing ? "Refreshing…" : `Updated ${secondsAgo < 60 ? `${secondsAgo}s` : `${Math.floor(secondsAgo / 60)}m`} ago. Refresh`}
+          </button>
+        }
+      >
+      <div className="space-y-5">
 
       {/* Positions go on top only when there is something to check; otherwise the markets come first. */}
       {positionsFirst && !accountView && positionsPanel}
 
       {/* 4. UNIFIED WORKSPACE NAVIGATION (Directly controlling showcase view below) */}
-      <div id="lending-view-tabs" className="scroll-mt-20 flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-2">
+      <div id="lending-view-tabs" className="scroll-mt-20 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <LendingViewTabs
           value={activeTab}
           onChange={(newTab) => {
@@ -984,15 +994,8 @@ export default function LendingHub({
         />
       )}
 
-      {/* Top Yield Spotlight: Highlights top verified yield opportunity with zero calculation clutter */}
-      {/* Live rates only: a headline rate from the built-in list would flash up and then vanish. */}
-      {hasLiveMarkets && activeTab !== "orders" && (
-        <TopYieldSpotlight
-          markets={discoveredMarkets}
-          stockRows={stockRows}
-          onExploreVault={handleExploreYieldOption}
-        />
-      )}
+      </div>
+      </ProfileBox>
 
       {!positionsFirst && activeTab !== "orders" && (isConnected || activeTab !== "portfolio") && positionsPanel}
 

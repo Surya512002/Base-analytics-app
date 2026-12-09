@@ -20,7 +20,8 @@ import DiscoveryHub from "./DiscoveryHub";
 import FilterBar from "./FilterBar";
 import PlaceTabs from "@/components/shell/PlaceTabs";
 import Link from "next/link";
-import { PILL, PILL_MAIN } from "@/components/profile/ProfileBox";
+import ProfileBox, { CELL, CELLS, PILL, PILL_MAIN } from "@/components/profile/ProfileBox";
+import { ENTRIES } from "@/lib/nav/directory";
 import { STOCK_LIST_HREF } from "@/lib/constants/destinations";
 import TokenTable from "./TokenTable";
 import TokenQuickView from "./TokenQuickView";
@@ -63,6 +64,9 @@ interface ExploreHubProps {
 }
 
 const ROWS_PER_PAGE = 20;
+
+/** Shortcuts in the Trade tools box (directory ids). */
+const TRADE_TOOLS = ["orders", "auto-invest", "holdings", "my-orders", "index", "chart", "swap", "stocks"];
 
 export default function ExploreHub({
   app,
@@ -396,6 +400,24 @@ export default function ExploreHub({
             </div>
           </div>
         </section>
+        <ProfileBox title="Trade tools" note="Orders, plans and your holdings, all in Markets">
+          <nav aria-label="Trade tools">
+            <ul className={`${CELLS} grid-cols-2 sm:grid-cols-4`}>
+              {TRADE_TOOLS.map((id) => {
+                const e = ENTRIES.find((x) => x.id === id);
+                if (!e) return null;
+                return (
+                  <li key={id} className="flex">
+                    <Link href={e.href} className={`${CELL} w-full transition-colors hover:bg-[var(--surface-2)]`}>
+                      <span className="text-sm font-bold text-[var(--ink)]">{e.title}</span>
+                      <span className="text-xs text-[var(--ink-muted)]">{e.note}</span>
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
+          </nav>
+        </ProfileBox>
         <MarketHighlights items={board.items} loading={board.loading} onPick={pickMarket} />
         <MarketTerminal
           items={board.items}
@@ -410,34 +432,20 @@ export default function ExploreHub({
           list={listParam}
         />
         {/* Phones sort the list above by gainers, losers or most traded instead of three more cards. */}
-        <div className="hidden gap-3 md:grid lg:grid-cols-3">
+        <div className="hidden gap-3 md:grid md:grid-cols-3">
           <MoverList title="Top gainers" icon={<TrendingUp size={18} />} items={topGainers(board.items, 5)} onPick={pickMarket} />
           <MoverList title="Top losers" icon={<TrendingDown size={18} />} items={topLosers(board.items, 5)} onPick={pickMarket} />
           <MoverList title="Most traded" icon={<Flame size={18} />} items={mostTradedItems(board.items, 5)} onPick={pickMarket} />
         </div>
       </div>
 
-      {/* Tokens launched through Base Analytics, newest first */}
-      <BlurFade>
-        <LaunchSpotlightStrip
-          tokens={tokens}
-          unifiedByAddress={unifiedByAddress}
-          onOpen={(t) => setSelectedQuickViewToken(t)}
-          onTrade={handleTrade}
-          onLaunch={onRequestCreateToken}
-        />
-      </BlurFade>
-
       {/* 4. MAIN EXPLORER SECTION */}
-      <div ref={explorerRef} className="space-y-4 pt-2 scroll-mt-20">
-        <div className="flex items-center justify-between">
-          <h2 className="text-xl font-black text-[var(--ink)] tracking-tight">
-            Full lists
-          </h2>
-          <span className="text-xs font-mono font-bold text-[var(--ink-muted)]">
-            {filteredTokens.length === 0 && (initialLoading || stockMarketsLoading) ? "Loading…" : `${filteredTokens.length} tokens`}
-          </span>
-        </div>
+      <div ref={explorerRef} className="scroll-mt-20">
+      <ProfileBox
+        title="Full lists"
+        note={filteredTokens.length === 0 && (initialLoading || stockMarketsLoading) ? "Loading…" : `${filteredTokens.length} tokens`}
+      >
+      <div className="space-y-4">
 
         <div className="w-full sm:max-w-[640px]">
           <PlaceTabs
@@ -557,6 +565,8 @@ export default function ExploreHub({
           Token data is informational. Always check liquidity and contract details before trading. Not financial advice.
         </p>
       </div>
+      </ProfileBox>
+      </div>
 
       {/* More market panels: trending rows, live map, signals and alerts */}
       <div className="space-y-8">
@@ -567,14 +577,26 @@ export default function ExploreHub({
           className="flex min-h-[56px] w-full cursor-pointer items-center justify-between gap-3 rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface)] px-4 text-left transition hover:border-[var(--brand)]"
         >
           <span>
-            <span className="block text-sm font-black text-[var(--ink)]">Market tools</span>
-            <span className="block text-xs text-[var(--ink-muted)]">Trending, live trades, stock signals, wallet watch and price alerts</span>
+            <span className="block text-lg font-black text-[var(--ink)]">More market panels</span>
+            <span className="block text-xs text-[var(--ink-muted)]">New launches, trending, live trades, stock signals, wallet watch and price alerts</span>
           </span>
           <ChevronDown size={18} aria-hidden className={`shrink-0 transition-transform ${showMarketTools ? "rotate-180" : ""}`} />
         </button>
 
         {showMarketTools && (
           <>
+            {/* Tokens launched through Base Analytics, newest first */}
+            <BlurFade>
+              <LaunchSpotlightStrip
+                tokens={tokens}
+                unifiedByAddress={unifiedByAddress}
+                onOpen={(t) => setSelectedQuickViewToken(t)}
+                onTrade={handleTrade}
+                onLaunch={onRequestCreateToken}
+              />
+            </BlurFade>
+
+
             {/* 1.2 LATEST TRADE: live pill cycling the newest buys / sells */}
             <LatestTradeTicker tokens={allUnifiedTokens} />
 
