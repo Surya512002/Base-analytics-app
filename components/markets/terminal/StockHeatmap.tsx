@@ -4,11 +4,11 @@ import { useEffect, useRef, useState } from "react";
 import { treemap, type MarketItem } from "@/lib/markets/board";
 import { Pick, frame } from "./MarketBits";
 
-/** Green rose, red fell; stronger colour for a bigger move. White text stays readable on all. */
+/** Blue rose, red fell (the app's gain colour); stronger colour for a bigger move. White text stays readable on all. */
 function tileColor(change: number | null): string {
-  if (change === null) return "rgb(71, 85, 105)";
+  if (change === null) return "rgb(64, 64, 64)";
   const strength = Math.min(1, Math.abs(change) / 6);
-  const [from, to] = change >= 0 ? [[40, 90, 72], [4, 120, 70]] : [[110, 62, 70], [185, 28, 40]];
+  const [from, to] = change >= 0 ? [[44, 62, 110], [26, 82, 220]] : [[110, 62, 70], [185, 28, 40]];
   return `rgb(${from!.map((v, i) => Math.round(v + (to![i]! - v) * strength)).join(", ")})`;
 }
 
@@ -37,7 +37,7 @@ export default function StockHeatmap({ items, loading, onPick }: { items: Market
     <section aria-labelledby="heatmap-title" className={`${frame} p-3 sm:p-4`}>
       <div className="flex flex-wrap items-baseline justify-between gap-x-3 pb-2">
         <h2 id="heatmap-title" className="text-[17px] font-bold text-[var(--ink)]">Stock heatmap</h2>
-        <p className="text-[13px] text-[var(--ink-muted)]">Bigger box, more trading. Green rose, red fell.</p>
+        <p className="text-[13px] text-[var(--ink-muted)]">Bigger box, more trading. Blue rose, red fell.</p>
       </div>
       <div ref={ref} className="relative h-[300px] overflow-hidden rounded-2xl sm:h-[380px]">
         {tiles.length === 0 ? (
