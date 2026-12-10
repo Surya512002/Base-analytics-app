@@ -97,7 +97,7 @@ In strict compliance with instructions:
 
 ### CI Pipeline (`.github/workflows/ci.yml`)
 - Node version requirement: Node 20 (`node-version: "20"`).
-- Added `"engines": { "node": ">=20.0.0" }` to [package.json](file:///d:/Base-analytics-app/package.json).
+- Added `"engines": { "node": ">=20.0.0" }` to [package.json](package.json).
 - Confirmed that CI executes:
   1. `npm ci`
   2. `npm run typecheck` (`tsc --noEmit`)

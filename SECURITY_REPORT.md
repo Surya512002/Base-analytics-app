@@ -25,7 +25,7 @@
 ## Detailed Findings & Remediation Log
 
 ### [HIGH-01] Mismatched Morpho Blue Singleton Address on Base Mainnet
-- **Location**: [`lib/lending/constants.ts`](file:///d:/Base-analytics-app/lib/lending/constants.ts)
+- **Location**: [`lib/lending/constants.ts`](lib/lending/constants.ts)
 - **Impact**: The repository contained a legacy address (`0xBBBBBbbBBb9cC5e90e3b3Af64bdAF66C77999402`) which has no deployed bytecode on Base mainnet. Any contract read or position query against this address would fail or revert.
 - **Fix Status**: **FIXED**. Corrected to the official Morpho Blue Base mainnet singleton address:
   `0xBBBBBbbBBb9cC5e90e3b3Af64bdAF62C37EEFFCb` (verified 31,248 bytes of deployed bytecode on Base).
@@ -33,21 +33,21 @@
 ---
 
 ### [MEDIUM-01] Unchecksummed Tokenized Stock Precompile Addresses
-- **Location**: [`lib/stocks/base-stocks.ts`](file:///d:/Base-analytics-app/lib/stocks/base-stocks.ts)
+- **Location**: [`lib/stocks/base-stocks.ts`](lib/stocks/base-stocks.ts)
 - **Impact**: All 32 tokenized stock addresses (`0xb200000000000000000000...`) were hardcoded in lowercase. Strict EIP-55 checksum validators (such as Viem/Wagmi and Basescan RPCs) reject unchecksummed addresses or cause map lookup failures.
 - **Fix Status**: **FIXED**. Wrapped all 32 stock addresses and 13 Chainlink oracle feed addresses with `viem.getAddress()`. Verified by automated test in `lib/contracts/registry.test.ts`.
 
 ---
 
 ### [MEDIUM-02] Missing Content Security Policy (CSP) & Security Headers
-- **Location**: [`next.config.ts`](file:///d:/Base-analytics-app/next.config.ts)
+- **Location**: [`next.config.ts`](next.config.ts)
 - **Impact**: Without strict CSP headers, the web app was exposed to potential cross-site scripting (XSS), malicious iframe embedding, or unauthorized script injection.
 - **Fix Status**: **FIXED**. Implemented strict CSP restricting script execution, style sources, connect-src to verified Base/Alchemy/Coinbase RPCs, and frame-ancestors to Farcaster/Warpcast miniapp domains.
 
 ---
 
 ### [LOW-01] Gitignore Cleanup & Build Artifact Safety
-- **Location**: [`.gitignore`](file:///d:/Base-analytics-app/.gitignore)
+- **Location**: [`.gitignore`](.gitignore)
 - **Impact**: Risk of staging local test keystores, `.anvil` state directories, or `/out/` build artifacts into git.
 - **Fix Status**: **FIXED**. Updated `.gitignore` to explicitly ignore `.anvil/`, `*.keystore`, `.playwright/`, and `/out/`. Added pre-push secrets scanner `scripts/scan-secrets.mjs`.
 
