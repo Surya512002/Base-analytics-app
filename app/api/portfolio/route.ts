@@ -42,12 +42,14 @@ export async function GET(req: Request) {
     : [];
 
   const includeDefi = searchParams.get("defi") !== "false";
+  // After a trade the page asks for a fresh read: skip the server's copy and never let the CDN keep it.
+  const fresh = searchParams.has("fresh");
 
   try {
-    const portfolio = await getWalletPortfolio(address, customTokenAddresses, includeDefi);
+    const portfolio = await getWalletPortfolio(address, customTokenAddresses, includeDefi, fresh);
     return NextResponse.json(portfolio, {
       headers: {
-        "Cache-Control": "public, s-maxage=15, stale-while-revalidate=30",
+        "Cache-Control": fresh ? "no-store" : "public, s-maxage=15, stale-while-revalidate=30",
       },
     });
   } catch (error) {

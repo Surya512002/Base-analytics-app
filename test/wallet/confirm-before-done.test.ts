@@ -65,6 +65,20 @@ beforeEach(() => {
 });
 
 describe("a send is done only when the chain says so", () => {
+  it("tells the page to read the wallet again once the chain confirms, and not before a failure", async () => {
+    const events: string[] = [];
+    vi.stubGlobal("window", { dispatchEvent: (e: Event) => events.push(e.type) });
+    try {
+      await send("metamask");
+      expect(events).toEqual(["base-tx-confirmed"]);
+      chain.outcome = { kind: "reverted" };
+      await expect(send("metamask")).rejects.toThrow();
+      expect(events).toEqual(["base-tx-confirmed"]);
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
   for (const conn of ["metamask", "coinbase"] as const) {
     it(`${conn}: waits for the receipt before returning the hash`, async () => {
       expect(await send(conn)).toBe(HASH);

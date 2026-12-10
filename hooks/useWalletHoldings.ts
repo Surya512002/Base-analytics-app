@@ -152,7 +152,7 @@ export function useWalletHoldings(
   }, [checkNetwork]);
 
   // Fetch portfolio data from server route
-  const fetchPortfolio = useCallback(async () => {
+  const fetchPortfolio = useCallback(async (fresh = false) => {
     if (!normalizedAddress) {
       setData(null);
       return;
@@ -169,7 +169,7 @@ export function useWalletHoldings(
         ])
       );
       const customParam = combinedTokens.length > 0 ? `&customTokens=${encodeURIComponent(combinedTokens.join(","))}` : "";
-      const res = await fetch(`/api/portfolio?address=${encodeURIComponent(normalizedAddress)}${customParam}&defi=true`);
+      const res = await fetch(`/api/portfolio?address=${encodeURIComponent(normalizedAddress)}${customParam}&defi=true${fresh ? `&fresh=${Date.now()}` : ""}`);
       if (!res.ok) throw new Error("Failed to load portfolio");
       const json = (await res.json()) as PortfolioResponse;
       setData(json);
@@ -225,11 +225,10 @@ export function useWalletHoldings(
   useEffect(() => {
     if (!normalizedAddress) return;
 
+    // Read fresh (past the caches) soon after a trade, and once more in case the balance indexer lagged a block.
+    const timers: ReturnType<typeof setTimeout>[] = [];
     const onTxConfirmed = () => {
-      // Delay slightly so RPC indexer has latest block state
-      setTimeout(() => {
-        void fetchPortfolio();
-      }, 1500);
+      timers.push(setTimeout(() => void fetchPortfolio(true), 1500), setTimeout(() => void fetchPortfolio(true), 8000));
     };
 
     window.addEventListener("base-tx-confirmed", onTxConfirmed);
@@ -237,6 +236,7 @@ export function useWalletHoldings(
     return () => {
       window.removeEventListener("base-tx-confirmed", onTxConfirmed);
       window.removeEventListener("swap-success", onTxConfirmed);
+      timers.forEach(clearTimeout);
     };
   }, [normalizedAddress, fetchPortfolio]);
 
@@ -401,7 +401,7 @@ export function useWalletHoldings(
     customTokens,
     addCustomToken,
     removeCustomToken,
-    refresh: fetchPortfolio,
+    refresh: () => fetchPortfolio(true),
     normalizedAddress,
   };
 }
