@@ -966,57 +966,66 @@ export function useAppTransactions({
           return false;
         }
         const buyer = wallet.address as `0x${string}`;
-        const legs = await Promise.all(
-          args.legs.map(async (leg) => ({
-            ...leg,
-            token: leg.token as `0x${string}`,
-            quote: await fetchBasketQuote({ token: leg.token, decimals: leg.decimals, usdc: leg.usdc, slippageBps: args.slippageBps, taker: buyer }),
-          }))
-        );
-        const moved = legs.find((l) => !l.quote.hasLiquidity || belowFloor(l.quote.amountOut, l.floorOut));
-        if (moved) {
-          showToast(`❌ ${moved.quote.hasLiquidity ? `${moved.symbol} moved more than your slippage allows` : moved.quote.error || `No route for ${moved.symbol}`}. Nothing was sent.`, "");
-          return false;
-        }
-
         const batches = await walletBatchesCalls(activeConn);
         const pub = createBasePublicClient();
-        const routers = [...new Set(legs.map((l) => l.quote.router?.toLowerCase()).filter(Boolean))] as `0x${string}`[];
-        // A browser wallet's order lists every approval itself, so existing allowances are ignored there.
-        const allowances = new Map<string, bigint>();
-        if (batches) {
-          for (const router of routers) {
-            allowances.set(router, await pub.readContract({ address: USDC_BASE as `0x${string}`, abi: ERC20_ABI, functionName: "allowance", args: [buyer, router] }) as bigint);
-          }
-        }
-        for (const router of routers) {
-          if (!(await routerHasCode(router))) {
-            showToast("❌ A swap router is unavailable on Base. Nothing was sent.", "");
-            return false;
-          }
-        }
         const basketInviter = await resolveInviter(buyer);
-        const plan = buildBasketCalls(buyer, legs, allowances, basketInviter);
-        if (!plan.ok) {
-          showToast(`❌ ${plan.error}`, "");
-          return false;
-        }
-        const balance = await pub.readContract({ address: USDC_BASE as `0x${string}`, abi: ERC20_ABI, functionName: "balanceOf", args: [buyer] }) as bigint;
-        if (balance < plan.total) {
-          showToast("❌ Not enough USDC for this basket", "");
-          return false;
-        }
+        /** Quote every stock again and build what to send. A string is why nothing should be sent. */
+        const prepare = async () => {
+          const legs = await Promise.all(
+            args.legs.map(async (leg) => ({
+              ...leg,
+              token: leg.token as `0x${string}`,
+              quote: await fetchBasketQuote({ token: leg.token, decimals: leg.decimals, usdc: leg.usdc, slippageBps: args.slippageBps, taker: buyer }),
+            }))
+          );
+          const moved = legs.find((l) => !l.quote.hasLiquidity || belowFloor(l.quote.amountOut, l.floorOut));
+          if (moved) {
+            return `${moved.quote.hasLiquidity ? `${moved.symbol} moved more than your slippage allows` : moved.quote.error || `No route for ${moved.symbol}`}. Nothing was sent.`;
+          }
+          const routers = [...new Set(legs.map((l) => l.quote.router?.toLowerCase()).filter(Boolean))] as `0x${string}`[];
+          // A browser wallet's order lists every approval itself, so existing allowances are ignored there.
+          const allowances = new Map<string, bigint>();
+          if (batches) {
+            for (const router of routers) {
+              allowances.set(router, await pub.readContract({ address: USDC_BASE as `0x${string}`, abi: ERC20_ABI, functionName: "allowance", args: [buyer, router] }) as bigint);
+            }
+          }
+          for (const router of routers) {
+            if (!(await routerHasCode(router))) return "A swap router is unavailable on Base. Nothing was sent.";
+          }
+          const plan = buildBasketCalls(buyer, legs, allowances, basketInviter);
+          if (!plan.ok) return plan.error;
+          const balance = await pub.readContract({ address: USDC_BASE as `0x${string}`, abi: ERC20_ABI, functionName: "balanceOf", args: [buyer] }) as bigint;
+          if (balance < plan.total) return "Not enough USDC for this basket";
+          let toSend = plan.calls;
+          if (!batches && plan.calls.length > 1) {
+            // Never send a basket one stock at a time: it could stop half way.
+            const wrapped = await wrapSwapBatchForBrowserWallet(pub as never, buyer, plan.calls).catch(() => null);
+            if (!wrapped) return "Couldn't prepare a one-step order for this wallet. Nothing was sent.";
+            toSend = wrapped.calls;
+          }
+          return { legs, toSend };
+        };
 
-        let toSend = plan.calls;
-        if (!batches && plan.calls.length > 1) {
-          // Never send a basket one stock at a time: it could stop half way.
-          const wrapped = await wrapSwapBatchForBrowserWallet(createBasePublicClient() as never, buyer, plan.calls).catch(() => null);
-          if (!wrapped) {
-            showToast("❌ Couldn't prepare a one-step order for this wallet. Nothing was sent.", "");
+        let ready = await prepare();
+        if (typeof ready === "string") {
+          showToast(`❌ ${ready}`, "");
+          return false;
+        }
+        if (!batches && ready.toSend.length > 1) {
+          // A browser wallet signs the USDC approval first. Prices move while it's mined, and the wallet's own node
+          // can lag a block behind it (MetaMask then warns "likely to fail"): so send the approval, wait a block,
+          // and quote again, so the order is built on fresh prices.
+          await sendAppTransactions(activeConn, wallet.address, ready.toSend.slice(0, -1));
+          await new Promise((r) => setTimeout(r, 3_000));
+          ready = await prepare();
+          if (typeof ready === "string") {
+            showToast(`❌ ${ready.replace("Nothing was sent.", "")} Nothing was bought; your USDC approval stays, so trying again needs one step.`.replace("  ", " "), "");
             return false;
           }
-          toSend = wrapped.calls;
         }
+        const { legs, toSend } = ready;
+
         const hash = await sendAppTransactions(activeConn, wallet.address, toSend, { atomicBatch: true });
         if (basketInviter) reportInvitePaid(hash, basketInviter);
         if (setSponsored) setSponsored((s) => s + 1);

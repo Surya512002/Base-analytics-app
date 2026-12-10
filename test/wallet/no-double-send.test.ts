@@ -7,11 +7,13 @@ import type { ConnectionType } from "@/lib/types/wallet";
 const chain = vi.hoisted(() => ({
   receipt: "success" as "success" | "reverted",
   visible: true,
+  idOnChain: true,
 }));
 vi.mock("@/lib/utils/base-rpc", () => ({
   createPublicOnlyBaseClient: () => ({
     waitForTransactionReceipt: async () => ({ status: chain.receipt }),
     getTransaction: async () => (chain.visible ? {} : null),
+    getTransactionReceipt: async () => (chain.idOnChain ? {} : null),
   }),
   withRpcRetry: (fn: () => unknown) => fn(),
 }));
@@ -60,6 +62,7 @@ beforeEach(() => {
   vi.useFakeTimers();
   chain.receipt = "success";
   chain.visible = true;
+  chain.idOnChain = true;
 });
 afterEach(() => vi.useRealTimers());
 
@@ -87,6 +90,14 @@ describe("once the wallet has the request, it is never sent again", () => {
 
   it("a batch id that is not hex is still followed, not resent", async () => {
     const r = await send("coinbase", two, { wallet_sendCalls: () => "batch-7" });
+    expect(r).toMatchObject({ hash: HASH, batches: 1, txs: 0 });
+  });
+
+  it("a batch id shaped like a transaction hash is followed through the wallet, not waited on as a transaction", async () => {
+    // Coinbase Wallet answers with a 32-byte id that isn't on Base: treating it as a hash failed index buys.
+    chain.idOnChain = false;
+    const id = `0x${"c".repeat(64)}`;
+    const r = await send("coinbase", two, { wallet_sendCalls: () => id });
     expect(r).toMatchObject({ hash: HASH, batches: 1, txs: 0 });
   });
 

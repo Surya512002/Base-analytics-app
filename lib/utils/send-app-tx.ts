@@ -288,8 +288,11 @@ async function waitForOnchainHash(hash: string, from: string, net: Net = MAINNET
   return receipt.transactionHash ?? hash;
 }
 
-async function pollCallsStatus(provider: Eip1193, id: string): Promise<string> {
+async function pollCallsStatus(provider: Eip1193, id: string, net: Net = MAINNET): Promise<string> {
   const deadline = Date.now() + CALLS_POLL_MS;
+  // A batch id can look exactly like a transaction hash (Coinbase Wallet's does), so the shape proves nothing:
+  // only a receipt on Base shows the wallet answered with the transaction itself.
+  const pub = isTxHash(id) ? net.client() : null;
   while (Date.now() < deadline) {
     // A failed lookup says nothing about the batch: keep asking until the deadline.
     const raw = (await provider
@@ -307,6 +310,13 @@ async function pollCallsStatus(provider: Eip1193, id: string): Promise<string> {
     }
     if (state === "failed") {
       throw new Error("Your wallet reports this transaction failed. Check your wallet activity before trying again.");
+    }
+    if (pub) {
+      try {
+        if (await pub.getTransactionReceipt({ hash: id as `0x${string}` })) return id;
+      } catch {
+        /* not mined yet, or not a transaction at all */
+      }
     }
 
     await new Promise((r) => setTimeout(r, 1200));
@@ -391,7 +401,7 @@ async function sendViaWalletSendCalls(
   }
 
   // Some wallets return a tx hash directly instead of a batch id.
-  return isTxHash(id) ? id : pollCallsStatus(provider, id);
+  return pollCallsStatus(provider, id, net);
 }
 
 async function sendViaEthSendTransaction(

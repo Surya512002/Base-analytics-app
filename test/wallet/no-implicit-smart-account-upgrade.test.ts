@@ -9,6 +9,7 @@ import type { ContractCall } from "@/lib/utils/tx";
 // Mock public client so tests do not make real network calls
 vi.mock("@/lib/utils/base-rpc", () => ({
   createPublicOnlyBaseClient: () => ({
+    getTransactionReceipt: async () => ({}),
     waitForTransactionReceipt: vi.fn(async () => ({ status: "success" })),
     getTransaction: vi.fn(async () => ({ hash: "0xmocked" })),
   }),
