@@ -13,7 +13,7 @@
  * the caller sends the batch as before.
  */
 import { decodeFunctionData, erc20Abi, type Address } from "viem";
-import { encodeContractCall, stripBuilderSuffix, isPreservedCalldataCall, type ContractCall } from "@/lib/utils/tx";
+import { encodeContractCall, stripBuilderSuffix, isPreservedCalldataCall, withStockGasHint, STOCK_SWAP_GAS, type ContractCall } from "@/lib/utils/tx";
 import { BEEFY_TOKEN_MANAGER, BEEFY_ZAP_ROUTER, ZAP_ROUTER_ABI, zapRouterAvailable, type ZapStep } from "@/lib/lending/zap/zap-router";
 import type { ZapClient } from "@/lib/lending/zap/clm-zap";
 
@@ -45,7 +45,7 @@ function decode(call: ContractCall): Decoded {
 export type ZapWrapResult = { calls: ContractCall[]; inputs: Array<{ token: Address; amount: bigint }> };
 
 /** Build the router order for a batch, or null when it can't (or shouldn't) be wrapped. */
-export function buildSwapZapOrder(user: Address, batch: ContractCall[]): { route: ZapStep[]; inputs: Array<{ token: Address; amount: bigint }> } | null {
+export function buildSwapZapOrder(user: Address, batch: ContractCall[]): { route: ZapStep[]; inputs: Array<{ token: Address; amount: bigint }>; swaps: number } | null {
   if (batch.length < 2 || batch.some(isPreservedCalldataCall)) return null;
   const decoded = batch.map(decode);
   const approvals = new Map<string, { token: Address; amount: bigint }>(); // spender → approval
@@ -86,7 +86,7 @@ export function buildSwapZapOrder(user: Address, batch: ContractCall[]): { route
   // Route steps carry no builder suffix (the user's own call to the router does).
   for (const s of route) s.data = stripBuilderSuffix(s.data);
   void user;
-  return { route, inputs: [...inputs.values()] };
+  return { route, inputs: [...inputs.values()], swaps: calls };
 }
 
 /**
@@ -124,5 +124,15 @@ export async function wrapSwapBatchForBrowserWallet(client: ZapClient, user: Add
       nativeValue > BigInt(0) ? nativeValue : undefined
     )
   );
+  // A stock trade gets a fixed gas limit (wallets can't estimate stock tokens), sized for one swap. A basket runs
+  // several swaps in this one order: seven stocks used about 2.5M gas, so the single-swap 1.5M made it revert.
+  const order = calls[calls.length - 1]!;
+  if (withStockGasHint(order).gas) order.gas = orderGas(built.swaps);
   return { calls, inputs: built.inputs };
+}
+
+/** Gas limit for an order that runs `swaps` stock swaps: about 350K each was measured, so 450K leaves room. */
+export function orderGas(swaps: number): bigint {
+  const sized = BigInt(600_000 + 450_000 * swaps);
+  return sized > STOCK_SWAP_GAS ? sized : STOCK_SWAP_GAS;
 }

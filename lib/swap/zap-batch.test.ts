@@ -2,7 +2,8 @@ import { describe, expect, it } from "vitest";
 import { decodeFunctionData, encodeFunctionData, erc20Abi, type Address } from "viem";
 import { buildContractCall, buildNativeTransferCall, hasBuilderSuffix } from "@/lib/utils/tx";
 import { BEEFY_TOKEN_MANAGER, BEEFY_ZAP_ROUTER, ZAP_ROUTER_ABI } from "@/lib/lending/zap/zap-router";
-import { buildSwapZapOrder, wrapSwapBatchForBrowserWallet } from "./zap-batch";
+import { buildSwapZapOrder, orderGas, wrapSwapBatchForBrowserWallet } from "./zap-batch";
+import { STOCK_SWAP_GAS } from "@/lib/utils/tx";
 
 const USER = "0x00000000000000000000000000000000000000e1" as Address;
 const USDC = "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913" as Address;
@@ -75,6 +76,19 @@ describe("wrapSwapBatchForBrowserWallet", () => {
   it("skips the approval when the allowance already covers it", async () => {
     const w = await wrapSwapBatchForBrowserWallet(client(BigInt(1000)), USER, batch);
     expect(w!.calls).toHaveLength(1);
+  });
+
+  it("gives a stock basket's order a gas limit that grows with the number of swaps", async () => {
+    // Swap data that names a stock token (a 0xb2000… address), as every stock buy does.
+    const STOCK_SWAP = "0x414bf389000000000000000000000000b200000000000000000000d9192b6b456483c2e8" as const;
+    const seven = [approve(USDC, ROUTER, BigInt(7000)), ...Array.from({ length: 7 }, () => buildContractCall(ROUTER, STOCK_SWAP)), transfer(USDC, TREASURY, BigInt(7))];
+    const w = await wrapSwapBatchForBrowserWallet(client(BigInt(0)), USER, seven);
+    // Seven stocks measured ~2.48M gas on Base; the old flat 1.5M reverted.
+    expect(w!.calls[1].gas).toBe(orderGas(7));
+    expect(orderGas(7) > BigInt(2_480_000) * BigInt(13) / BigInt(10)).toBe(true);
+    expect(orderGas(1)).toBe(STOCK_SWAP_GAS);
+    // No stock in the order: the wallet estimates gas itself, as before.
+    expect((await wrapSwapBatchForBrowserWallet(client(BigInt(0)), USER, batch))!.calls[1].gas).toBeUndefined();
   });
 
   it("falls back (null) when the router is paused", async () => {
