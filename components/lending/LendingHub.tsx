@@ -986,7 +986,8 @@ export default function LendingHub({
       ) : (
         <>
           <EarnPools walletAddress={userAddress} connType={connType ?? null} onRequestConnect={onRequestConnect} />
-          <SmartDepositSpotlight markets={discoveredMarkets} loading={isLoadingDiscovered} onOpen={setSmartTarget} />
+          {/* The starter list has no rates: wait for live ones rather than show dashes. */}
+          <SmartDepositSpotlight markets={hasLiveMarkets ? discoveredMarkets : []} loading={!hasLiveMarkets && isLoadingDiscovered} onOpen={setSmartTarget} />
         </>
       )}
 
