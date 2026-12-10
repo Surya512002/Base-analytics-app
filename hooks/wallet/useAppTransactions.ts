@@ -87,7 +87,8 @@ import { B20_FACTORY_ADDRESS } from "@/lib/b20/constants";
 import { parseUnits, parseEther } from "viem";
 import { belowFloor } from "@/lib/swap/price-guard";
 import { buildBasketCalls, encodeTokenBuy } from "@/lib/swap/basket-buy";
-import { fetchBasketQuote } from "@/lib/swap/basket-quote";
+import { fetchBasketQuote, fetchSellQuote } from "@/lib/swap/basket-quote";
+import { allowanceKey, buildBasketSellCalls } from "@/lib/swap/basket-sell";
 
 /** Below this the wallet can't pay a swap's network fee on Base (a smart-wallet sale costs ~0.000002-0.000007 ETH). */
 export const MIN_GAS_ETH_WEI = BigInt(5_000_000_000_000); // 0.000005 ETH, about 1-2 cents
@@ -1046,6 +1047,114 @@ export function useAppTransactions({
     [connType, setConnType, showToast, wallet, setPointsRevision, setTxKeys, setSponsored]
   );
 
+  /**
+   * Sells several stocks for USDC in one step (all of them, or the ones picked). Every stock is quoted again
+   * first; if any has no route or would pay less than the person saw, nothing is sent.
+   */
+  const handleBasketSell = useCallback(
+    async (args: {
+      legs: Array<{ symbol: string; token: string; decimals: number; amount: string; floorOut: bigint }>;
+      slippageBps: number;
+    }): Promise<boolean> => {
+      if (!wallet || args.legs.length === 0) return false;
+      setSwapLoading(true);
+      try {
+        const activeConn = await resolveActiveConnType(connType, wallet.address);
+        if (activeConn && activeConn !== connType) {
+          setConnType(activeConn);
+          persistConnType(activeConn);
+        }
+        if (!activeConn) {
+          showToast("❌ Reconnect wallet to sell", "");
+          return false;
+        }
+        const seller = wallet.address as `0x${string}`;
+        const pub = createBasePublicClient();
+        const ethWei = await pub.getBalance({ address: seller }).catch(() => null);
+        if (ethWei !== null && lacksGasEth(ethWei)) {
+          showToast("❌ You need a little ETH on Base for the network fee (usually under 1 cent). Add about $0.50 of ETH, then try again.", "");
+          return false;
+        }
+        const batches = await walletBatchesCalls(activeConn);
+        const inviter = await resolveInviter(seller);
+        /** Quote every stock again and build what to send. A string is why nothing should be sent. */
+        const prepare = async () => {
+          const legs = await Promise.all(
+            args.legs.map(async (leg) => ({
+              ...leg,
+              token: leg.token as `0x${string}`,
+              raw: parseUnits(leg.amount, leg.decimals),
+              quote: await fetchSellQuote({ token: leg.token, decimals: leg.decimals, amount: leg.amount, slippageBps: args.slippageBps, taker: seller }),
+            }))
+          );
+          const moved = legs.find((l) => !l.quote.hasLiquidity || belowFloor(l.quote.amountOut, l.floorOut));
+          if (moved) {
+            return `${moved.quote.hasLiquidity ? `${moved.symbol} moved more than your slippage allows` : moved.quote.error || `No route for ${moved.symbol}`}. Nothing was sent.`;
+          }
+          for (const l of legs) {
+            const held = (await pub.readContract({ address: l.token, abi: ERC20_ABI, functionName: "balanceOf", args: [seller] })) as bigint;
+            if (held < l.raw) return `You hold less ${l.symbol} than this sale. Refresh and try again.`;
+          }
+          const routers = [...new Set(legs.map((l) => l.quote.router?.toLowerCase()).filter(Boolean))] as `0x${string}`[];
+          for (const router of routers) {
+            if (!(await routerHasCode(router))) return "A swap router is unavailable on Base. Nothing was sent.";
+          }
+          // A browser wallet's order lists every approval itself, so existing allowances are ignored there.
+          const allowances = new Map<string, bigint>();
+          if (batches) {
+            for (const l of legs) {
+              const router = l.quote.router as `0x${string}`;
+              allowances.set(allowanceKey(l.token, router), (await pub.readContract({ address: l.token, abi: ERC20_ABI, functionName: "allowance", args: [seller, router] })) as bigint);
+            }
+          }
+          const plan = buildBasketSellCalls(seller, legs.map((l) => ({ symbol: l.symbol, token: l.token, amount: l.raw, quote: l.quote })), allowances, inviter);
+          if (!plan.ok) return plan.error;
+          let toSend = plan.calls;
+          if (!batches && plan.calls.length > 1) {
+            // Never sell one stock at a time: it could stop half way.
+            const wrapped = await wrapSwapBatchForBrowserWallet(pub as never, seller, plan.calls).catch(() => null);
+            if (!wrapped) return "Couldn't prepare a one-step sale for this wallet. Nothing was sent.";
+            toSend = wrapped.calls;
+          }
+          return { legs, toSend };
+        };
+
+        let ready = await prepare();
+        if (typeof ready === "string") {
+          showToast(`❌ ${ready}`, "");
+          return false;
+        }
+        if (!batches && ready.toSend.length > 1) {
+          // A browser wallet allows each stock first (one prompt per stock), then signs one sale. Prices move while
+          // the approvals are mined, so quote again before building the sale.
+          await sendAppTransactions(activeConn, wallet.address, ready.toSend.slice(0, -1));
+          await new Promise((r) => setTimeout(r, 3_000));
+          ready = await prepare();
+          if (typeof ready === "string") {
+            showToast(`❌ ${ready.replace("Nothing was sent.", "")} Nothing was sold; the approvals stay, so trying again needs one step.`.replace("  ", " "), "");
+            return false;
+          }
+        }
+        const { legs, toSend } = ready;
+        const hash = await sendAppTransactions(activeConn, wallet.address, toSend, { atomicBatch: true });
+        if (inviter) reportInvitePaid(hash, inviter);
+        const nextKeys = bumpWeeklyTxKey(wallet.address, "swap");
+        setTxKeys((k) => ({ ...k, ...nextKeys }));
+        recordConfirmedInAppAction(wallet.address, "swap", nextKeys.swap ?? 0);
+        setPointsRevision((n) => n + 1);
+        showToast(`✅ Sold ${legs.length} stock${legs.length === 1 ? "" : "s"} for USDC`, hash);
+        return true;
+      } catch (e) {
+        const msg = txErrorText(e, "Sale failed");
+        if (msg) showToast(`❌ ${msg}`, "");
+        return false;
+      } finally {
+        setSwapLoading(false);
+      }
+    },
+    [connType, setConnType, showToast, wallet, setPointsRevision, setTxKeys]
+  );
+
   const handleSeedLiquidity = useCallback(
     async (args: {
       token: string;
@@ -1159,6 +1268,7 @@ export function useAppTransactions({
     handleLaunchB20,
     handleTokenSwap,
     handleBasketBuy,
+    handleBasketSell,
     handleSeedLiquidity,
     handleUnwrapWeth,
     resetTransactionsState,

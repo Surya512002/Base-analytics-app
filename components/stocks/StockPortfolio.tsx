@@ -8,6 +8,7 @@ import ShareCount from "@/components/stocks/ShareCount";
 import { HoldingCost } from "@/components/stocks/CostNotes";
 import ShareGain, { SharePortfolio } from "@/components/stocks/ShareGain";
 import FirstBuy from "@/components/stocks/FirstBuy";
+import SellHoldings, { type BasketSellRunner, type SellableStock } from "@/components/stocks/SellHoldings";
 import { useCostBasis } from "@/hooks/useCostBasis";
 import WaitingRewards from "@/components/stocks/WaitingRewards";
 import TradeHistory from "@/components/stocks/TradeHistory";
@@ -94,6 +95,7 @@ export default function StockPortfolio({
   rows,
   onOpenStock,
   onSwap,
+  onBasketSell,
   connType = null,
   markets = [],
 }: {
@@ -107,6 +109,8 @@ export default function StockPortfolio({
   onOpenStock: (symbol: string) => void;
   /** The app's own swap (same quote, price-impact, region and wallet checks as the Swap page). */
   onSwap?: SwapRunner;
+  /** Sells several stocks for USDC in one go. */
+  onBasketSell?: BasketSellRunner;
 }) {
   const holdings = useWalletHoldings(walletAddress);
   const official = useMemo(() => new Map(BASE_OFFICIAL_STOCKS.map((s) => [s.symbol, s])), []);
@@ -132,6 +136,17 @@ export default function StockPortfolio({
       out.push({ symbol, address: t.address, balance: t.balanceNumber, valueUsd: t.usdValue, price: t.priceUsd, decimals: t.decimals });
     }
     return out;
+  }, [holdings.allTokens, byAddress]);
+
+  // What can be sold in one go: the exact wallet balance of each stock (loan security stays put).
+  const sellable: SellableStock[] = useMemo(() => {
+    const out: SellableStock[] = [];
+    for (const t of holdings.allTokens) {
+      const symbol = t.address ? byAddress.get(t.address.toLowerCase()) : undefined;
+      if (!symbol || t.isSpam || !t.balanceRaw || BigInt(t.balanceRaw) <= BigInt(0)) continue;
+      out.push({ symbol, address: t.address as `0x${string}`, decimals: t.decimals, balanceRaw: BigInt(t.balanceRaw), valueUsd: t.usdValue });
+    }
+    return out.sort((a, b) => b.valueUsd - a.valueUsd);
   }, [holdings.allTokens, byAddress]);
 
   // Stocks locked as loan security still count as held; only the wallet part can be sold.
@@ -373,6 +388,8 @@ export default function StockPortfolio({
           </ul>
         </div>
       )}
+
+      {onBasketSell && sellable.length > 0 && <SellHoldings stocks={sellable} wallet={walletAddress} onSell={onBasketSell} onDone={refreshAll} />}
 
       <div className="space-y-3 rounded-3xl border border-[var(--border-subtle)] bg-[var(--surface)] p-4 sm:p-5">
         <div className="flex flex-wrap items-center justify-between gap-2">

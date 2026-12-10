@@ -853,6 +853,7 @@ export default function LendingHub({
           rows={stockRows}
           markets={hasLiveMarkets ? discoveredMarkets : []}
           onSwap={app.handleTokenSwap}
+          onBasketSell={app.handleBasketSell}
           connType={app.connType}
           onOpenStock={(symbol) => {
             setActiveTab("stocks");
