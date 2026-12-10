@@ -7,7 +7,7 @@ const ids = (q: string) => searchEntries(q).map((e) => e.id);
 describe("directory", () => {
   it("only links to pages that exist", () => {
     for (const href of [...ENTRIES.map((e) => e.href), ...Object.values(PLACE_HREF)]) {
-      const path = href.split("?")[0];
+      const path = href.split(/[?#]/)[0];
       expect(existsSync(`app${path === "/" ? "" : path}/page.tsx`), href).toBe(true);
     }
   });
@@ -17,6 +17,10 @@ describe("directory", () => {
     expect(ids("gift")).toEqual(expect.arrayContaining(["send-gift", "receive-gift"]));
     expect(ids("borrow")).toContain("lend");
     expect(ids("recurring")).toContain("auto-invest");
+    expect(ids("sell all")).toContain("sell-many");
+    expect(ids("cash out")).toContain("sell-many");
+    expect(ids("zap")).toContain("smart-deposit");
+    expect(ids("borrow")).toContain("borrow");
     expect(ids("my stocks")).toContain("holdings");
     expect(ids("my orders")).toContain("my-orders");
     expect(ids("dark mode")).toEqual(["settings"]);

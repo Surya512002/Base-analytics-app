@@ -24,6 +24,7 @@ import EarnPools from "@/components/earn/EarnPools";
 import LendingViewTabs, { type LendingViewTab } from "./LendingViewTabs";
 import StockMarketsExplorer from "@/components/lending/StockMarketsExplorer";
 import SmartVaultDrawer, { type SmartVaultTarget } from "@/components/lending/SmartVaultDrawer";
+import SmartDepositSpotlight from "@/components/earn/SmartDepositSpotlight";
 import { resolvePairVault } from "@/lib/lending/zap/pair-route";
 import PositionsPanel from "./PositionsPanel";
 import {
@@ -983,7 +984,10 @@ export default function LendingHub({
           actions={[{ label: "Buy or sell", href: "/explore#terminal", primary: true }]}
         />
       ) : (
-        <EarnPools walletAddress={userAddress} connType={connType ?? null} onRequestConnect={onRequestConnect} />
+        <>
+          <EarnPools walletAddress={userAddress} connType={connType ?? null} onRequestConnect={onRequestConnect} />
+          <SmartDepositSpotlight markets={discoveredMarkets} loading={isLoadingDiscovered} onOpen={setSmartTarget} />
+        </>
       )}
 
       {accountView ? (

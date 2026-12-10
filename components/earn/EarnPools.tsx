@@ -132,9 +132,10 @@ export default function EarnPools({ walletAddress, connType, onRequestConnect }:
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div className="min-w-0">
             <h1 id="earn-title" className="text-2xl font-black leading-tight sm:text-3xl">Earn</h1>
-            <p className="pt-1 text-sm text-[var(--ink-soft)]">Put your tokens in pools Base has approved. You deposit and withdraw from your own wallet.</p>
+            <p className="pt-1 text-sm text-[var(--ink-soft)]">Put your tokens in pools Base has approved, or use Smart deposit to fill a stock pool with just USDC, ETH or the stock. You deposit and withdraw from your own wallet.</p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
+            <a href="#smart-deposit" className={PILL}>Smart deposit</a>
             <a href="#lending-view-tabs" className={PILL}>Borrow and more</a>
             <a href="#earn-pools" className={PILL_MAIN}>Deposit</a>
           </div>

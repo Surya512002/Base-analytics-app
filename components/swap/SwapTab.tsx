@@ -18,6 +18,7 @@ import type { LaunchDex } from "@/lib/api/launchpad-client";
 import type { SwapVenue } from "@/lib/launchpad/dex";
 import SwapTokenActivity from "@/components/swap/SwapTokenActivity";
 import SwapPortfolio from "@/components/swap/SwapPortfolio";
+import SellHoldings, { type SellableToken } from "@/components/stocks/SellHoldings";
 import SwapTokenInsight, { RecentSwapTokens } from "@/components/swap/SwapTokenInsight";
 import type { SwapCounter } from "@/components/launchpad/TokenPickerDialog";
 import { useLimitOrders } from "@/src/lib/limitOrders/useLimitOrders";
@@ -50,6 +51,15 @@ export default function SwapTab({
   const [loadingSellMetadata, setLoadingSellMetadata] = useState(false);
   const [urlAmount, setUrlAmount] = useState<string | null>(null);
   const [holdingsDrawerOpen, setHoldingsDrawerOpen] = useState(false);
+  const [sellManyOpen, setSellManyOpen] = useState(false);
+  const openSellMany = useCallback(() => {
+    setSellManyOpen(true);
+    requestAnimationFrame(() => document.getElementById("sell-many")?.scrollIntoView({ behavior: "smooth", block: "start" }));
+  }, []);
+  // Links to /swap#sell-many open the box straight away.
+  useEffect(() => {
+    if (window.location.hash === "#sell-many") openSellMany();
+  }, [openSellMany]);
   const [dex, setDex] = useState<LaunchDex>("auto");
   const [activeDex, setActiveDex] = useState<SwapVenue | null>(null);
 
@@ -116,6 +126,16 @@ export default function SwapTab({
     loading: holdingsLoading,
     refresh: refreshHoldings,
   } = holdingsState;
+
+  // Every token with a route and a real balance; native ETH is the payout, not something to sell here.
+  const sellable: SellableToken[] = useMemo(
+    () =>
+      allTokens
+        .filter((t) => t.address && !t.isSpam && t.hasTradeRoute && t.balanceRaw && BigInt(t.balanceRaw) > BigInt(0))
+        .map((t) => ({ symbol: t.symbol, address: t.address!, decimals: t.decimals, balanceRaw: BigInt(t.balanceRaw), valueUsd: t.usdValue, logo: t.logo }))
+        .sort((a, b) => b.valueUsd - a.valueUsd),
+    [allTokens]
+  );
 
   const showToastRef = useRef(app.showToast);
   useEffect(() => {
@@ -326,7 +346,13 @@ export default function SwapTab({
             }}
             onOpenAll={() => setHoldingsDrawerOpen(true)}
             onRefresh={() => void refreshHoldings()}
+            onSellMany={openSellMany}
           />
+          {app.wallet?.address && !guestMode && sellable.length > 0 && (
+            <div className="mt-3">
+              <SellHoldings id="sell-many" ethUsd={allTokens.find((t) => !t.address)?.priceUsd ?? null} tokens={sellable} wallet={app.wallet.address} onSell={app.handleBasketSell} onDone={() => void refreshHoldings()} open={sellManyOpen} onOpenChange={setSellManyOpen} />
+            </div>
+          )}
           </aside>
 
           {/* Holdings Drawer */}

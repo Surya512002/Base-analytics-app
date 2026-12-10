@@ -2,7 +2,7 @@
  * Every place in the app, listed once. The menu, the Home list, search and the footer all read
  * this file, so a thing has the same name everywhere.
  */
-import { AUTO_INVEST_HREF, INDEX_HREF, LIMIT_ORDERS_HREF, MY_ORDERS_HREF, MY_STOCKS_HREF, STOCK_LIST_HREF } from "@/lib/constants/destinations";
+import { AUTO_INVEST_HREF, BORROW_HREF, INDEX_HREF, LIMIT_ORDERS_HREF, MY_ORDERS_HREF, MY_STOCKS_HREF, SELL_MANY_HREF, SMART_DEPOSIT_HREF, STOCK_LIST_HREF } from "@/lib/constants/destinations";
 import { DROPS_CONTRACT } from "@/lib/drops/client";
 
 export type PlaceId = "home" | "swap" | "markets" | "earn" | "gifts" | "launch" | "account";
@@ -43,6 +43,7 @@ export const GROUPS: Group[] = [
     title: "Markets",
     entries: [
       { id: "swap", title: "Swap", note: "Exchange any token for another", href: "/swap", words: "exchange buy sell convert market order trade" },
+      { id: "sell-many", title: "Sell many at once", note: "Pick tokens, get USDC or ETH in one go", href: SELL_MANY_HREF, words: "sell all bulk multiple several cash out exit liquidate convert dump holdings portfolio usdc eth one click" },
       { id: "stocks", title: "Stocks", note: "Every tokenized stock, with live prices", href: STOCK_LIST_HREF, words: "shares equities nvda aapl tsla buy" },
       { id: "tokens", title: "All tokens", note: "Live tokens, market map and price alerts", href: "/explore", words: "coins explore prices alerts watchlist b20" },
       { id: "chart", title: "Chart", note: "Charts and order book", href: "/trade", words: "candles order book trades terminal trade" },
@@ -55,6 +56,8 @@ export const GROUPS: Group[] = [
     id: "earn",
     title: "Earn",
     entries: [
+      { id: "smart-deposit", title: "Smart deposit", note: "Fill a stock pool with just USDC, ETH or the stock", href: SMART_DEPOSIT_HREF, words: "zap pool liquidity lp pair deposit one step beefy aerodrome yield earn fees usdc eth" },
+      { id: "borrow", title: "Borrow against your stocks", note: "USDC from Aave, your stocks stay yours", href: BORROW_HREF, words: "loan borrow aave collateral cash credit index health" },
       { id: "lend", title: "Lend and borrow", note: "Borrow cash against your stocks", href: "/lend", words: "loan borrow interest usdc collateral morpho aave idle cash savings deposit" },
       { id: "vaults", title: "Vaults and staking", note: "Put assets to work", href: "/lend?view=vaults", words: "yield stake staking aerodrome beefy apy" },
       { id: "compare", title: "Compare rates", note: "Rates side by side", href: "/lend?view=compare", words: "apy protocols yield scanner finder" },

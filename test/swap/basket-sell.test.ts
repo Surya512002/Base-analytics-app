@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { decodeFunctionData, erc20Abi, parseAbi, type Address } from "viem";
 import { allowanceKey, buildBasketSellCalls, type SellLeg } from "@/lib/swap/basket-sell";
+import { WETH_BASE } from "@/lib/launchpad/uniswap";
 import { buildSwapZapOrder } from "@/lib/swap/zap-batch";
 import { SLIPSTREAM_V2_ROUTER } from "@/lib/launchpad/slipstream";
 import { LAUNCHPAD_TREASURY } from "@/lib/constants/launchpad";
@@ -24,12 +25,18 @@ const leg = (symbol: string, tail: string, amount: bigint, net: bigint, extra: P
 const legs = [leg("NVDAc", "01", BigInt(1_000_000), BigInt(999_000)), leg("AAPLc", "02", BigInt(500_000), BigInt(499_500))];
 const args = (c: { data: `0x${string}` }) => decodeFunctionData({ abi: erc20Abi, data: stripBuilderSuffix(c.data) }).args;
 
+const slipRouter = parseAbi([
+  "function multicall(bytes[] data) payable returns (bytes[])",
+  "function exactInputSingle((address tokenIn,address tokenOut,int24 tickSpacing,address recipient,uint256 deadline,uint256 amountIn,uint256 amountOutMinimum,uint160 sqrtPriceLimitX96) params) payable returns (uint256)",
+  "function unwrapWETH9(uint256 amountMinimum,address recipient) payable",
+]);
+
 describe("selling several stocks in one go", () => {
   it("per stock: approves its router, swaps it to USDC for the seller, and pays the fee in the stock", () => {
     const plan = buildBasketSellCalls(SELLER, legs);
     if (!plan.ok) throw new Error(plan.error);
     expect(plan.calls).toHaveLength(6);
-    expect(plan.minUsdc).toBe(BigInt(2_970_000));
+    expect(plan.minOut).toBe(BigInt(2_970_000));
     for (const [i, l] of legs.entries()) {
       const [approve, swap, fee] = plan.calls.slice(i * 3, i * 3 + 3);
       expect(approve!.to.toLowerCase()).toBe(l.token);
@@ -73,5 +80,30 @@ describe("selling several stocks in one go", () => {
     // A quote for a different amount, or with no minimum, is stale.
     expect(buildBasketSellCalls(SELLER, [leg("X", "03", BigInt(1000), BigInt(990))])).toMatchObject({ ok: false });
     expect(buildBasketSellCalls(SELLER, [leg("X", "03", BigInt(1000), BigInt(999), { amountOutMinimum: "0" })])).toMatchObject({ ok: false });
+  });
+
+  it("pays real ETH: each swap ends in WETH held by the router, unwrapped to the seller", () => {
+    const plan = buildBasketSellCalls(SELLER, legs, new Map(), null, "eth");
+    if (!plan.ok) throw new Error(plan.error);
+    for (const i of [1, 4]) {
+      const inner = decodeFunctionData({ abi: slipRouter, data: stripBuilderSuffix(plan.calls[i]!.data) });
+      expect(inner.functionName).toBe("multicall");
+      const [swap, unwrap] = (inner.args[0] as readonly `0x${string}`[]).map((d) => decodeFunctionData({ abi: slipRouter, data: d }));
+      const p = swap!.args[0] as { tokenOut: string; recipient: string; amountOutMinimum: bigint };
+      expect([p.tokenOut, p.recipient.toLowerCase() === SELLER.toLowerCase(), p.amountOutMinimum]).toEqual([WETH_BASE, false, BigInt(1_485_000)]);
+      expect(unwrap!.functionName).toBe("unwrapWETH9");
+      expect(unwrap!.args).toEqual([BigInt(1_485_000), SELLER]);
+    }
+    expect(plan.minOut).toBe(BigInt(2_970_000));
+    assertTrustedApprovals(plan.calls);
+    // A browser wallet's one-step order still pulls exactly what is sold.
+    expect(buildSwapZapOrder(SELLER, plan.calls)!.inputs.map((i) => i.amount)).toEqual(legs.map((l) => l.amount));
+  });
+
+  it("refuses to sell the payout token for itself, or the same token twice", () => {
+    const usdc = { ...leg("USDC", "aa", BigInt(1000), BigInt(999)), token: USDC_BASE as Address };
+    expect(buildBasketSellCalls(SELLER, [usdc])).toMatchObject({ ok: false });
+    expect(buildBasketSellCalls(SELLER, [{ ...usdc, token: WETH_BASE as Address }], new Map(), null, "eth")).toMatchObject({ ok: false });
+    expect(buildBasketSellCalls(SELLER, [legs[0]!, legs[0]!])).toMatchObject({ ok: false });
   });
 });

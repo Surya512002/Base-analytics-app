@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { formatUnits, parseUnits, type Address } from "viem";
 import { AlertTriangle, HandCoins, Loader2 } from "lucide-react";
@@ -41,6 +41,11 @@ export default function IndexBorrowCard({ walletAddress, connType, preferred, bo
   const [run, setRun] = useState<Run>({ kind: "idle" });
   const restricted = !compliance.status.features["stocks.lend"] || (compliance.isRestricted && !compliance.canEnter);
   const busy = run.kind === "working";
+  const loaded = Boolean(overview && account);
+  // The profile's Borrow button links here; the card fills in after the page, so scroll once it has.
+  useEffect(() => {
+    if (loaded && window.location.hash === "#borrow") document.getElementById("borrow")?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }, [loaded]);
 
   if (!overview || !account) {
     return (
@@ -141,7 +146,7 @@ export default function IndexBorrowCard({ walletAddress, connType, preferred, bo
   });
 
   return (
-    <section aria-label="Borrow against your index" className={card}>
+    <section id="borrow" aria-label="Borrow against your index" className={`${card} scroll-mt-24`}>
       <h3 className="flex items-center gap-2 text-sm font-black text-[var(--ink)]">
         <HandCoins size={15} aria-hidden /> Borrow against your index
       </h3>
