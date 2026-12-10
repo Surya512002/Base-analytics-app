@@ -9,7 +9,7 @@ import { HoldingCost } from "@/components/stocks/CostNotes";
 import ShareGain, { SharePortfolio } from "@/components/stocks/ShareGain";
 import FirstBuy from "@/components/stocks/FirstBuy";
 import { BASE_OFFICIAL_STOCKS } from "@/lib/stocks/base-verified";
-import { MY_STOCKS_HREF } from "@/lib/constants/destinations";
+import { MY_STOCKS_HREF, SELL_MANY_HREF } from "@/lib/constants/destinations";
 import ProfileBox, { CELL, CELLS, PILL } from "./ProfileBox";
 import TokenLogo from "@/components/ui/TokenLogo";
 
@@ -59,6 +59,7 @@ export default function ProfileStocks({ data }: { data: ProfileStocksData }) {
       actions={
         <>
           {count > 0 && <SharePortfolio wallet={wallet} cost={cost} holdings={stocks} />}
+          {count > 1 && <Link href={SELL_MANY_HREF} className={PILL}>Sell many</Link>}
           <Link href={MY_STOCKS_HREF} className={PILL}>
             {count > MAX_TILES ? `All ${count} stocks` : "All holdings"} <ChevronRight size={14} aria-hidden />
           </Link>

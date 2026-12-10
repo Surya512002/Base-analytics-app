@@ -9,7 +9,7 @@ import ShareCount from "@/components/stocks/ShareCount";
 import { HoldingCost } from "@/components/stocks/CostNotes";
 import ShareGain, { SharePortfolio } from "@/components/stocks/ShareGain";
 import FirstBuy from "@/components/stocks/FirstBuy";
-import SellHoldings, { type BasketSellRunner, type SellableStock } from "@/components/stocks/SellHoldings";
+import SellHoldings, { type BasketSellRunner, type SellableToken } from "@/components/stocks/SellHoldings";
 import { useCostBasis } from "@/hooks/useCostBasis";
 import WaitingRewards from "@/components/stocks/WaitingRewards";
 import TradeHistory from "@/components/stocks/TradeHistory";
@@ -140,12 +140,12 @@ export default function StockPortfolio({
   }, [holdings.allTokens, byAddress]);
 
   // What can be sold in one go: the exact wallet balance of each stock (loan security stays put).
-  const sellable: SellableStock[] = useMemo(() => {
-    const out: SellableStock[] = [];
+  const sellable: SellableToken[] = useMemo(() => {
+    const out: SellableToken[] = [];
     for (const t of holdings.allTokens) {
       const symbol = t.address ? byAddress.get(t.address.toLowerCase()) : undefined;
       if (!symbol || t.isSpam || !t.balanceRaw || BigInt(t.balanceRaw) <= BigInt(0)) continue;
-      out.push({ symbol, address: t.address as `0x${string}`, decimals: t.decimals, balanceRaw: BigInt(t.balanceRaw), valueUsd: t.usdValue });
+      out.push({ symbol, address: t.address as `0x${string}`, decimals: t.decimals, balanceRaw: BigInt(t.balanceRaw), valueUsd: t.usdValue, logo: t.logo });
     }
     return out.sort((a, b) => b.valueUsd - a.valueUsd);
   }, [holdings.allTokens, byAddress]);
@@ -391,7 +391,7 @@ export default function StockPortfolio({
         </div>
       )}
 
-      {onBasketSell && sellable.length > 0 && <SellHoldings stocks={sellable} wallet={walletAddress} onSell={onBasketSell} onDone={refreshAll} />}
+      {onBasketSell && sellable.length > 0 && <SellHoldings tokens={sellable} title="Sell stocks at once" note="Stocks locked as loan security aren't sold." wallet={walletAddress} onSell={onBasketSell} onDone={refreshAll} />}
 
       <div className="space-y-3 rounded-3xl border border-[var(--border-subtle)] bg-[var(--surface)] p-4 sm:p-5">
         <div className="flex flex-wrap items-center justify-between gap-2">

@@ -26,6 +26,9 @@ import {
   Target,
   TriangleAlert,
   type LucideIcon,
+  ArrowDownToLine,
+  HandCoins,
+  WandSparkles,
 } from "lucide-react";
 import TokenLogo from "@/components/ui/TokenLogo";
 import SafetyNote from "@/components/ui/SafetyNote";
@@ -43,6 +46,9 @@ const entry = (id: string) => ENTRIES.find((e) => e.id === id)!;
 
 const ICONS: Record<string, LucideIcon> = {
   swap: ArrowLeftRight,
+  "sell-many": ArrowDownToLine,
+  "smart-deposit": WandSparkles,
+  borrow: HandCoins,
   orders: Target,
   "auto-invest": CalendarClock,
   index: Layers,
@@ -67,7 +73,9 @@ const ICONS: Record<string, LucideIcon> = {
 };
 
 /** Every place to start, two even rows of six on a computer. */
-const START = ["swap", "orders", "auto-invest", "index", "chart", "tokens", "lend", "vaults", "compare", "send-gift", "receive-gift", "launch"];
+/** Newer one-step tools, tagged so people notice them. */
+const NEW = new Set(["sell-many", "smart-deposit", "borrow"]);
+const START = ["swap", "sell-many", "smart-deposit", "borrow", "orders", "auto-invest", "index", "chart", "tokens", "lend", "vaults", "compare", "send-gift", "receive-gift", "launch"];
 const YOURS = ["holdings", "my-orders", "creator", "drops"];
 
 const usd = (n: number) => `$${n.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
@@ -153,15 +161,18 @@ export default function SimpleStart() {
 
       <ProfileBox title="Start here" note="Everything you can do in the app">
         <nav aria-label="Start here">
-          <ul className={`${CELLS} grid-cols-2 sm:grid-cols-3 lg:grid-cols-6`}>
-            {START.map((id) => {
+          <ul className={`${CELLS} grid-cols-2 sm:grid-cols-3 lg:grid-cols-5`}>
+            {START.map((id, i) => {
               const e = entry(id);
               const Icon = ICONS[id]!;
               return (
-                <li key={id} className="flex">
+                <li key={id} className={`flex ${START.length % 2 && i === START.length - 1 ? "col-span-2 sm:col-span-1" : ""}`}>
                   <Link href={e.href} className={`${CELL} w-full transition-colors hover:bg-[var(--surface-2)]`}>
                     <Icon size={18} aria-hidden className="text-[var(--brand-text)]" />
-                    <span className="pt-1 text-sm font-bold text-[var(--ink)]">{e.title}</span>
+                    <span className="flex items-center gap-1.5 pt-1 text-sm font-bold text-[var(--ink)]">
+                      {e.title}
+                      {NEW.has(id) && <span className="rounded-full bg-[var(--brand)] px-1.5 py-0.5 text-[9px] font-black uppercase text-white">New</span>}
+                    </span>
                     <span className="text-xs text-[var(--ink-muted)]">{e.note}</span>
                   </Link>
                 </li>

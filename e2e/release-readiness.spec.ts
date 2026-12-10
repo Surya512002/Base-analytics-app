@@ -12,7 +12,7 @@ test.describe("Release Readiness E2E Suite", () => {
     await page.goto(`${BASE}/`);
     const start = page.getByRole("navigation", { name: "Start here" });
     await expect(page.getByRole("link", { name: /buy a stock/i }).first()).toBeVisible({ timeout: 15_000 });
-    await expect(start.getByRole("link")).toHaveCount(12);
+    await expect(start.getByRole("link")).toHaveCount(15);
     await expect(page.getByRole("link", { name: /see all stocks/i })).toBeVisible();
   });
 

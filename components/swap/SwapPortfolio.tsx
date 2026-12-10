@@ -2,7 +2,7 @@
 
 import React, { useMemo, useState } from "react";
 import { motion, useReducedMotion } from "motion/react";
-import { ArrowDownLeft, ArrowUpRight, ChevronDown, PieChart, RefreshCw, Wallet } from "lucide-react";
+import { ArrowDownLeft, ArrowDownToLine, ArrowUpRight, ChevronDown, PieChart, RefreshCw, Wallet } from "lucide-react";
 import type { PortfolioToken } from "@/lib/portfolio/types";
 import type { SwapCounter } from "@/components/launchpad/TokenPickerDialog";
 import TokenLogo from "@/components/ui/TokenLogo";
@@ -26,6 +26,7 @@ export default function SwapPortfolio({
   onBuy,
   onOpenAll,
   onRefresh,
+  onSellMany,
 }: {
   tokens: PortfolioToken[];
   totalUsd: number;
@@ -36,6 +37,8 @@ export default function SwapPortfolio({
   onBuy: (counter: SwapCounter) => void;
   onOpenAll: () => void;
   onRefresh?: () => void;
+  /** Opens the one-click sale of several tokens. */
+  onSellMany?: () => void;
 }) {
   const reduce = useReducedMotion();
   const [expanded, setExpanded] = useState(false);
@@ -111,6 +114,16 @@ export default function SwapPortfolio({
           </button>
         )}
       </div>
+
+      {onSellMany && held.filter((t) => t.hasTradeRoute && t.address && t.usdValue >= 0.01).length > 1 && (
+        <button
+          type="button"
+          onClick={onSellMany}
+          className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-[var(--brand)] py-2.5 text-xs font-black text-white transition hover:brightness-110"
+        >
+          <ArrowDownToLine size={14} aria-hidden /> Sell many at once, for USDC or ETH
+        </button>
+      )}
 
       {/* Allocation */}
       {totalUsd > 0 && top.length > 0 && (

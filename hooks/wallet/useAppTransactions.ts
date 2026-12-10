@@ -88,7 +88,7 @@ import { parseUnits, parseEther } from "viem";
 import { belowFloor } from "@/lib/swap/price-guard";
 import { buildBasketCalls, encodeTokenBuy } from "@/lib/swap/basket-buy";
 import { fetchBasketQuote, fetchSellQuote } from "@/lib/swap/basket-quote";
-import { allowanceKey, buildBasketSellCalls } from "@/lib/swap/basket-sell";
+import { allowanceKey, buildBasketSellCalls, type SellInto } from "@/lib/swap/basket-sell";
 
 /** Below this the wallet can't pay a swap's network fee on Base (a smart-wallet sale costs ~0.000002-0.000007 ETH). */
 export const MIN_GAS_ETH_WEI = BigInt(5_000_000_000_000); // 0.000005 ETH, about 1-2 cents
@@ -1055,8 +1055,11 @@ export function useAppTransactions({
     async (args: {
       legs: Array<{ symbol: string; token: string; decimals: number; amount: string; floorOut: bigint }>;
       slippageBps: number;
+      /** What the sale pays out; USDC unless asked for ETH. */
+      into?: SellInto;
     }): Promise<boolean> => {
       if (!wallet || args.legs.length === 0) return false;
+      const into: SellInto = args.into ?? "usdc";
       setSwapLoading(true);
       try {
         const activeConn = await resolveActiveConnType(connType, wallet.address);
@@ -1084,7 +1087,7 @@ export function useAppTransactions({
               ...leg,
               token: leg.token as `0x${string}`,
               raw: parseUnits(leg.amount, leg.decimals),
-              quote: await fetchSellQuote({ token: leg.token, decimals: leg.decimals, amount: leg.amount, slippageBps: args.slippageBps, taker: seller }),
+              quote: await fetchSellQuote({ token: leg.token, decimals: leg.decimals, amount: leg.amount, slippageBps: args.slippageBps, taker: seller, into }),
             }))
           );
           const moved = legs.find((l) => !l.quote.hasLiquidity || belowFloor(l.quote.amountOut, l.floorOut));
@@ -1107,11 +1110,11 @@ export function useAppTransactions({
               allowances.set(allowanceKey(l.token, router), (await pub.readContract({ address: l.token, abi: ERC20_ABI, functionName: "allowance", args: [seller, router] })) as bigint);
             }
           }
-          const plan = buildBasketSellCalls(seller, legs.map((l) => ({ symbol: l.symbol, token: l.token, amount: l.raw, quote: l.quote })), allowances, inviter);
+          const plan = buildBasketSellCalls(seller, legs.map((l) => ({ symbol: l.symbol, token: l.token, amount: l.raw, quote: l.quote })), allowances, inviter, into);
           if (!plan.ok) return plan.error;
           let toSend = plan.calls;
           if (!batches && plan.calls.length > 1) {
-            // Never sell one stock at a time: it could stop half way.
+            // Never sell one token at a time: it could stop half way.
             const wrapped = await wrapSwapBatchForBrowserWallet(pub as never, seller, plan.calls).catch(() => null);
             if (!wrapped) return "Couldn't prepare a one-step sale for this wallet. Nothing was sent.";
             toSend = wrapped.calls;
@@ -1142,7 +1145,7 @@ export function useAppTransactions({
         setTxKeys((k) => ({ ...k, ...nextKeys }));
         recordConfirmedInAppAction(wallet.address, "swap", nextKeys.swap ?? 0);
         setPointsRevision((n) => n + 1);
-        showToast(`✅ Sold ${legs.length} stock${legs.length === 1 ? "" : "s"} for USDC`, hash);
+        showToast(`✅ Sold ${legs.length} token${legs.length === 1 ? "" : "s"} for ${into === "eth" ? "ETH" : "USDC"}`, hash);
         return true;
       } catch (e) {
         const msg = txErrorText(e, "Sale failed");

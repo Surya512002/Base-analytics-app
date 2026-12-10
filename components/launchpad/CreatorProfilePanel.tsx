@@ -25,6 +25,7 @@ import { FEE_SHARE_CREATOR_BPS } from "@/lib/launchpad/fee-split";
 import LinkedAccounts from "@/components/drops/LinkedAccounts";
 import InviteEarnCard, { InviteStrip } from "@/components/stocks/InviteEarnCard";
 import ProfileStocks, { usd, useProfileStocks } from "@/components/profile/ProfileStocks";
+import ProfileBorrow from "@/components/profile/ProfileBorrow";
 
 function estimateCreatorEthFromVolume(volumeUsd: number, ethUsd: number): number {
   const feePct = LAUNCHPAD_PLATFORM_FEE_BPS / 10000;
@@ -260,6 +261,7 @@ function OwnerTop({ wallet, header }: { wallet: string; header: (sections: React
         true
       )}
       <ProfileStocks data={stocks} />
+      {count > 0 && <ProfileBorrow wallet={wallet} />}
     </>
   );
 }
