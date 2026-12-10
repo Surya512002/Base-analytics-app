@@ -14,6 +14,7 @@ import { AAVE_V4_RESERVES, AAVE_V4_SPOKE } from "@/lib/lending/aave-v4/constants
 
 vi.mock("@/lib/utils/base-rpc", () => ({
   createPublicOnlyBaseClient: () => ({
+    getTransactionReceipt: async () => ({}),
     waitForTransactionReceipt: vi.fn(async () => ({ status: "success" })),
   }),
   withRpcRetry: (fn: () => unknown) => fn(),

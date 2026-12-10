@@ -15,6 +15,7 @@ const chain = vi.hoisted(() => ({
 }));
 vi.mock("@/lib/utils/base-rpc", () => ({
   createPublicOnlyBaseClient: () => ({
+    getTransactionReceipt: async () => ({}),
     waitForTransactionReceipt: async (a: { onReplaced?: (r: Replace) => void }) => {
       chain.waits++;
       const o = chain.outcome;

@@ -5,7 +5,7 @@ import { encodeSlipstreamPathSwap, SLIPSTREAM_V2_ROUTER } from "@/lib/launchpad/
 import { USDC_BASE } from "@/lib/launchpad/tokens-base";
 
 vi.mock("@/lib/utils/base-rpc", () => ({
-  createPublicOnlyBaseClient: () => ({ waitForTransactionReceipt: async () => ({ status: "success" }) }),
+  createPublicOnlyBaseClient: () => ({ getTransactionReceipt: async () => ({}), waitForTransactionReceipt: async () => ({ status: "success" }) }),
   withRpcRetry: (fn: () => unknown) => fn(),
 }));
 
