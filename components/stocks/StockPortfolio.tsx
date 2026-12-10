@@ -4,6 +4,7 @@ import React, { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { Loader2, PieChart, Plus, RefreshCw, Scale, Trash2, TrendingUp, Wallet } from "lucide-react";
 import { useWalletHoldings } from "@/hooks/useWalletHoldings";
+import TokenLogo from "@/components/ui/TokenLogo";
 import ShareCount from "@/components/stocks/ShareCount";
 import { HoldingCost } from "@/components/stocks/CostNotes";
 import ShareGain, { SharePortfolio } from "@/components/stocks/ShareGain";
@@ -334,6 +335,7 @@ export default function StockPortfolio({
               const d = driftView?.rows.find((r) => r.symbol === a.symbol);
               return (
                 <li key={a.symbol} className="flex flex-wrap items-center gap-x-4 gap-y-2 p-3 sm:p-4">
+                  <TokenLogo address={h.address} symbol={a.symbol} size={32} alt="" />
                   <span className="min-w-[88px]">
                     <span className="block text-sm font-black text-[var(--ink)]">{a.symbol}</span>
                     <span className="block text-[11px] text-[var(--ink-muted)]">{usd(a.valueUsd)}</span>

@@ -11,6 +11,7 @@ import FirstBuy from "@/components/stocks/FirstBuy";
 import { BASE_OFFICIAL_STOCKS } from "@/lib/stocks/base-verified";
 import { MY_STOCKS_HREF } from "@/lib/constants/destinations";
 import ProfileBox, { CELL, CELLS, PILL } from "./ProfileBox";
+import TokenLogo from "@/components/ui/TokenLogo";
 
 const SYMBOLS = new Map(BASE_OFFICIAL_STOCKS.map((s) => [s.address.toLowerCase(), s.symbol]));
 export const usd = (n: number) => n.toLocaleString("en-US", { style: "currency", currency: "USD" });
@@ -69,8 +70,11 @@ export default function ProfileStocks({ data }: { data: ProfileStocksData }) {
           ? [0, 1, 2, 3].map((i) => <li key={i} aria-hidden className={`${CELL} h-24 animate-pulse`} />)
           : stocks.slice(0, MAX_TILES).map((h) => (
               <li key={h.address} className={CELL}>
-                <span className="flex items-baseline justify-between gap-2">
-                  <span className="text-base font-black text-[var(--ink)]">{h.symbol}</span>
+                <span className="flex items-center justify-between gap-2">
+                  <span className="flex items-center gap-2 text-base font-black text-[var(--ink)]">
+                    <TokenLogo address={h.address} symbol={h.symbol} size={28} alt="" />
+                    {h.symbol}
+                  </span>
                   <span className="text-sm font-bold tabular-nums text-[var(--ink)]">{h.price ? usd(h.valueUsd) : "—"}</span>
                 </span>
                 <HoldingCost cost={cost} token={h.address} qty={h.balance} priceUsd={h.price} />

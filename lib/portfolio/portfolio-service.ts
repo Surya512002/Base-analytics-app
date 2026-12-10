@@ -50,14 +50,16 @@ function buildSwapCounter(
 export async function getWalletPortfolio(
   rawAddress: string,
   customTokenAddresses: string[] = [],
-  includeDefi = true
+  includeDefi = true,
+  /** Skip the cached copy (right after the person's own trade); the fresh result still refills it. */
+  fresh = false
 ): Promise<PortfolioResponse> {
   // 1. Validate & checksum normalized address
   const address = getAddress(rawAddress.trim());
   const cacheKey = `${address.toLowerCase()}:${customTokenAddresses.sort().join(",")}`;
 
   const cached = cache.get(cacheKey);
-  if (cached && Date.now() - cached.timestamp < CACHE_TTL_MS) {
+  if (!fresh && cached && Date.now() - cached.timestamp < CACHE_TTL_MS) {
     return cached.data;
   }
 

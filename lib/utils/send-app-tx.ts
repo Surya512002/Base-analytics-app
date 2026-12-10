@@ -755,7 +755,10 @@ export async function sendAppTransactions(
   options?: SendAppTxOptions
 ): Promise<string> {
   const hash = await sendAppTransactionsUnconfirmed(connType, from, calls, options);
-  return waitForOnchainHash(hash, from, netFor(options?.targetChainId));
+  const mined = await waitForOnchainHash(hash, from, netFor(options?.targetChainId));
+  // Holdings and balances listen for this and read the wallet again, past their caches.
+  if (typeof window !== "undefined") window.dispatchEvent(new Event("base-tx-confirmed"));
+  return mined;
 }
 
 async function sendAppTransactionsUnconfirmed(
