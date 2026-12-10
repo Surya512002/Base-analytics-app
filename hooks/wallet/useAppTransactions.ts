@@ -92,7 +92,7 @@ import { parseUnits, parseEther } from "viem";
 import { belowFloor } from "@/lib/swap/price-guard";
 import { buildBasketCalls, encodeTokenBuy } from "@/lib/swap/basket-buy";
 import { fetchBasketQuote, fetchSellQuote } from "@/lib/swap/basket-quote";
-import { allowanceKey, buildBasketSellCalls, type SellInto } from "@/lib/swap/basket-sell";
+import { allowanceKey, buildBasketSellCalls, sellSteps, type SellInto } from "@/lib/swap/basket-sell";
 
 /** Below this the wallet can't pay a swap's network fee on Base (a smart-wallet sale costs ~0.000002-0.000007 ETH). */
 export const MIN_GAS_ETH_WEI = BigInt(5_000_000_000_000); // 0.000005 ETH, about 1-2 cents
@@ -1084,10 +1084,11 @@ export function useAppTransactions({
         }
         const batches = await walletBatchesCalls(activeConn);
         const inviter = await resolveInviter(seller);
-        /** Quote every stock again and build what to send. A string is why nothing should be sent. */
-        const prepare = async () => {
+        type Leg = (typeof args.legs)[number];
+        /** Quote these tokens again and build what to send. A string is why nothing should be sent. */
+        const prepare = async (subset: Leg[]) => {
           const legs = await Promise.all(
-            args.legs.map(async (leg) => ({
+            subset.map(async (leg) => ({
               ...leg,
               token: leg.token as `0x${string}`,
               raw: parseUnits(leg.amount, leg.decimals),
@@ -1127,17 +1128,55 @@ export function useAppTransactions({
           return { legs, toSend };
         };
 
-        let ready = await prepare();
+        const payoutName = into === "eth" ? "ETH" : "USDC";
+        const recordSale = (hash: string) => {
+          if (inviter) reportInvitePaid(hash, inviter);
+          const nextKeys = bumpWeeklyTxKey(wallet.address, "swap");
+          setTxKeys((k) => ({ ...k, ...nextKeys }));
+          recordConfirmedInAppAction(wallet.address, "swap", nextKeys.swap ?? 0);
+          setPointsRevision((n) => n + 1);
+        };
+
+        if (batches) {
+          // A wallet that signs a batch gets the sale in steps; each step sells all its tokens or none.
+          const steps = sellSteps(args.legs);
+          let sold = 0;
+          let lastHash = "";
+          const stopped = (why: string) => {
+            showToast(`⚠️ Sold ${sold} of ${args.legs.length} tokens for ${payoutName}. ${why} The rest weren't sold; select them and sell again.`, lastHash);
+            return true;
+          };
+          for (let i = 0; i < steps.length; i++) {
+            if (steps.length > 1) showToast(`Step ${i + 1} of ${steps.length}: confirm ${steps[i]!.length} tokens in your wallet`, "");
+            const ready = await prepare(steps[i]!);
+            if (typeof ready === "string") {
+              if (sold === 0) { showToast(`❌ ${ready}`, ""); return false; }
+              return stopped(ready.replace(" Nothing was sent.", ""));
+            }
+            try {
+              lastHash = await sendAppTransactions(activeConn, wallet.address, ready.toSend, { atomicBatch: true });
+            } catch (e) {
+              if (sold === 0) throw e;
+              return stopped(txErrorText(e, "The next step failed.") ?? "You cancelled the next step.");
+            }
+            recordSale(lastHash);
+            sold += ready.legs.length;
+          }
+          showToast(`✅ Sold ${sold} token${sold === 1 ? "" : "s"} for ${payoutName}${steps.length > 1 ? ` in ${steps.length} steps` : ""}`, lastHash);
+          return true;
+        }
+
+        let ready = await prepare(args.legs);
         if (typeof ready === "string") {
           showToast(`❌ ${ready}`, "");
           return false;
         }
-        if (!batches && ready.toSend.length > 1) {
+        if (ready.toSend.length > 1) {
           // A browser wallet allows each stock first (one prompt per stock), then signs one sale. Prices move while
           // the approvals are mined, so quote again before building the sale.
           await sendAppTransactions(activeConn, wallet.address, ready.toSend.slice(0, -1));
           await new Promise((r) => setTimeout(r, 3_000));
-          ready = await prepare();
+          ready = await prepare(args.legs);
           if (typeof ready === "string") {
             showToast(`❌ ${ready.replace("Nothing was sent.", "")} Nothing was sold; the approvals stay, so trying again needs one step.`.replace("  ", " "), "");
             return false;
@@ -1145,12 +1184,8 @@ export function useAppTransactions({
         }
         const { legs, toSend } = ready;
         const hash = await sendAppTransactions(activeConn, wallet.address, toSend, { atomicBatch: true });
-        if (inviter) reportInvitePaid(hash, inviter);
-        const nextKeys = bumpWeeklyTxKey(wallet.address, "swap");
-        setTxKeys((k) => ({ ...k, ...nextKeys }));
-        recordConfirmedInAppAction(wallet.address, "swap", nextKeys.swap ?? 0);
-        setPointsRevision((n) => n + 1);
-        showToast(`✅ Sold ${legs.length} token${legs.length === 1 ? "" : "s"} for ${into === "eth" ? "ETH" : "USDC"}`, hash);
+        recordSale(hash);
+        showToast(`✅ Sold ${legs.length} token${legs.length === 1 ? "" : "s"} for ${payoutName}`, hash);
         return true;
       } catch (e) {
         const msg = txErrorText(e, "Sale failed");

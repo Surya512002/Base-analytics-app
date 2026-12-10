@@ -5,7 +5,7 @@ import { formatUnits } from "viem";
 import { ArrowDownToLine, Loader2 } from "lucide-react";
 import TokenLogo from "@/components/ui/TokenLogo";
 import { fetchSellQuote } from "@/lib/swap/basket-quote";
-import { SELL_INTO_TOKEN, type SellInto } from "@/lib/swap/basket-sell";
+import { SELL_INTO_TOKEN, SELL_STEP_SIZE, sellSteps, type SellInto } from "@/lib/swap/basket-sell";
 import type { SwapQuoteResponse } from "@/lib/api/launchpad-client";
 
 export type SellableToken = { symbol: string; address: `0x${string}`; decimals: number; balanceRaw: bigint; valueUsd: number; logo?: string | null };
@@ -207,8 +207,9 @@ export default function SellHoldings({
 
         {quotes && chosen.length > 0 && (
           <p className="rounded-2xl bg-[var(--surface-2)] p-3 text-xs text-[var(--ink-soft)]">
-            You get about <b className="text-[var(--ink)]">{payout(total, into)}</b>, at least {payout(least, into)}, after the 0.1% fee. All of it sells, or nothing does.
-            {" "}Browser wallets like MetaMask ask once per token to allow the sale, then once to sell.
+            You get about <b className="text-[var(--ink)]">{payout(total, into)}</b>, at least {payout(least, into)}, after the 0.1% fee.
+            {" "}MetaMask and other browser wallets ask once per token to allow the sale, then sell everything in one go: all of it or nothing.
+            {chosen.length > SELL_STEP_SIZE && ` Coinbase Wallet and smart wallets confirm it in ${sellSteps(chosen).length} steps of up to ${SELL_STEP_SIZE} tokens; each step sells all its tokens or none.`}
           </p>
         )}
 
