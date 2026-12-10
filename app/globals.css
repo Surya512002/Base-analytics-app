@@ -4334,3 +4334,231 @@ body,
   --brand-text: #B9CEFF;
   --on-brand: #FFFFFF;
 }
+
+/* ══════════════════════════════════════════════════════════════
+   Mono (owner's pick 2026-12-10, option C): black, white and greys. Buttons and selection are
+   ink (white on dark, black on light). Base blue is the one colour, kept for yield and gains.
+   Red and amber stay only for losses, errors and warnings, so safety notes still stand out.
+   Written last so it wins over the earlier themes; dark is the default, light is in the toggle.
+   ══════════════════════════════════════════════════════════════ */
+:root,
+:root.dark,
+.dark,
+[data-theme="dark"] {
+  color-scheme: dark;
+  --background: #000000;
+  --foreground: #F5F5F5;
+  --surface: #0F0F0F;
+  --surface-1: #0F0F0F;
+  --surface-2: #171717;
+  --surface-3: #212121;
+  --surface-popover: #171717;
+  --surface-drawer: #0F0F0F;
+  --ink: #F5F5F5;
+  --text-primary: #F5F5F5;
+  --ink-soft: #D4D4D4;
+  --text-secondary: #D4D4D4;
+  --ink-muted: #A3A3A3;
+  --text-muted: #A3A3A3;
+  --ink-dim: #8F8F8F;
+  --text-dim: #8F8F8F;
+  --muted: #A3A3A3;
+  --primary: #F5F5F5;
+  --primary-foreground: #0A0A0A;
+  --primary-text: #F5F5F5;
+  --brand: #F5F5F5;
+  --on-brand: #0A0A0A;
+  --brand-text: #F5F5F5;
+  --brand-dark: #F5F5F5;
+  --brand-hover: #FFFFFF;
+  --brand-soft: rgba(255, 255, 255, 0.08);
+  --lane: linear-gradient(#F5F5F5, #F5F5F5);
+  --border: #262626;
+  --border-subtle: #262626;
+  --border-strong: #525252;
+  --border-focus: #F5F5F5;
+  --edge: #525252;
+  --ring: #F5F5F5;
+  --ring-offset: #000000;
+  --overlay: rgba(0, 0, 0, 0.8);
+  --shadow-card: 0 0 0 1px #262626;
+  --success: #4C82FF;
+  --success-text: #7FA6FF;
+  --success-soft: rgba(76, 130, 255, 0.12);
+  --success-border: rgba(76, 130, 255, 0.32);
+  --teal: #7FA6FF;
+  --teal-soft: rgba(76, 130, 255, 0.12);
+  --bg-hover: rgba(255, 255, 255, 0.05);
+  --bg-active: rgba(255, 255, 255, 0.09);
+  --pop-border-hover: rgba(255, 255, 255, 0.3);
+  --accent-ink: #0A0A0A;
+  --base-blue: #4C82FF;
+  --base-blue-soft: #7FA6FF;
+  --cyan: #D4D4D4;
+  --cyan-soft: rgba(255, 255, 255, 0.08);
+  --violet: #D4D4D4;
+  --violet-soft: rgba(255, 255, 255, 0.08);
+  --blue: #7FA6FF;
+  --chart-1: #F5F5F5;
+  --chart-2: #4C82FF;
+  --chart-3: #737373;
+  --chart-grid: rgba(255, 255, 255, 0.06);
+  --silver: #A3A3A3;
+  --select: #F5F5F5;
+  --on-select: #0A0A0A;
+  --tile-icon: #F5F5F5;
+  --pulse-gradient: linear-gradient(#141414, #141414);
+  --pulse-dot: #4C82FF;
+  --color-emerald-300: #A9C4FF;
+  --color-emerald-400: #7FA6FF;
+  --color-emerald-500: #4C82FF;
+  --color-emerald-600: #4C82FF;
+  --color-emerald-700: #4C82FF;
+  --color-green-400: #7FA6FF;
+  --color-green-500: #4C82FF;
+  --color-green-600: #4C82FF;
+  --color-green-700: #4C82FF;
+  --color-teal-400: #7FA6FF;
+  --color-teal-500: #4C82FF;
+  --color-teal-600: #4C82FF;
+  --color-blue-400: #7FA6FF;
+  --color-blue-500: #4C82FF;
+  --color-blue-600: #4C82FF;
+  --color-sky-400: #D4D4D4;
+  --color-sky-500: #A3A3A3;
+  --color-cyan-400: #D4D4D4;
+  --color-cyan-500: #A3A3A3;
+  --color-indigo-400: #D4D4D4;
+  --color-indigo-500: #A3A3A3;
+  --color-indigo-600: #A3A3A3;
+  --color-violet-400: #D4D4D4;
+  --color-violet-500: #A3A3A3;
+  --color-violet-600: #A3A3A3;
+  --color-purple-400: #D4D4D4;
+  --color-purple-500: #A3A3A3;
+  --color-purple-600: #A3A3A3;
+  --color-fuchsia-500: #A3A3A3;
+  --color-pink-500: #A3A3A3;
+}
+:root:not(.dark),
+[data-theme="light"] {
+  color-scheme: light;
+  --background: #FAFAFA;
+  --foreground: #0A0A0A;
+  --surface: #FFFFFF;
+  --surface-1: #FFFFFF;
+  --surface-2: #F4F4F4;
+  --surface-3: #EAEAEA;
+  --surface-popover: #FFFFFF;
+  --surface-drawer: #FFFFFF;
+  --ink: #0A0A0A;
+  --text-primary: #0A0A0A;
+  --ink-soft: #262626;
+  --text-secondary: #262626;
+  --ink-muted: #525252;
+  --text-muted: #525252;
+  --ink-dim: #616161;
+  --text-dim: #616161;
+  --muted: #525252;
+  --primary: #0A0A0A;
+  --primary-foreground: #FFFFFF;
+  --primary-text: #0A0A0A;
+  --brand: #0A0A0A;
+  --on-brand: #FFFFFF;
+  --brand-text: #0A0A0A;
+  --brand-dark: #0A0A0A;
+  --brand-hover: #262626;
+  --brand-soft: rgba(0, 0, 0, 0.05);
+  --lane: linear-gradient(#0A0A0A, #0A0A0A);
+  --border: #E5E5E5;
+  --border-subtle: #E5E5E5;
+  --border-strong: #A3A3A3;
+  --border-focus: #0A0A0A;
+  --edge: #A3A3A3;
+  --ring: #0A0A0A;
+  --ring-offset: #FFFFFF;
+  --overlay: rgba(0, 0, 0, 0.5);
+  --shadow-card: 0 0 0 1px #E5E5E5;
+  --success: #0052FF;
+  --success-text: #0040C8;
+  --success-soft: rgba(0, 82, 255, 0.08);
+  --success-border: rgba(0, 82, 255, 0.28);
+  --teal: #0040C8;
+  --teal-soft: rgba(0, 82, 255, 0.08);
+  --bg-hover: rgba(0, 0, 0, 0.04);
+  --bg-active: rgba(0, 0, 0, 0.07);
+  --pop-border-hover: rgba(0, 0, 0, 0.3);
+  --accent-ink: #FFFFFF;
+  --base-blue: #0052FF;
+  --base-blue-soft: #0040C8;
+  --cyan: #262626;
+  --cyan-soft: rgba(0, 0, 0, 0.05);
+  --violet: #262626;
+  --violet-soft: rgba(0, 0, 0, 0.05);
+  --blue: #0040C8;
+  --chart-1: #0A0A0A;
+  --chart-2: #0052FF;
+  --chart-3: #737373;
+  --chart-grid: rgba(0, 0, 0, 0.06);
+  --silver: #525252;
+  --select: #0A0A0A;
+  --on-select: #FFFFFF;
+  --tile-icon: #FFFFFF;
+  --pulse-gradient: linear-gradient(#0A0A0A, #0A0A0A);
+  --pulse-dot: #0052FF;
+  --color-emerald-300: #6E9BFF;
+  --color-emerald-400: #0052FF;
+  --color-emerald-500: #0040C8;
+  --color-emerald-600: #0040C8;
+  --color-emerald-700: #0036A8;
+  --color-green-400: #0052FF;
+  --color-green-500: #0040C8;
+  --color-green-600: #0040C8;
+  --color-green-700: #0036A8;
+  --color-teal-400: #0052FF;
+  --color-teal-500: #0040C8;
+  --color-teal-600: #0040C8;
+  --color-blue-400: #0052FF;
+  --color-blue-500: #0040C8;
+  --color-blue-600: #0040C8;
+  --color-sky-400: #525252;
+  --color-sky-500: #525252;
+  --color-cyan-400: #525252;
+  --color-cyan-500: #525252;
+  --color-indigo-400: #525252;
+  --color-indigo-500: #525252;
+  --color-indigo-600: #262626;
+  --color-violet-400: #525252;
+  --color-violet-500: #525252;
+  --color-violet-600: #262626;
+  --color-purple-400: #525252;
+  --color-purple-500: #525252;
+  --color-purple-600: #262626;
+  --color-fuchsia-500: #525252;
+  --color-pink-500: #525252;
+}
+/* Header boxes: a raised grey slab in dark, solid black in light; buttons inside are white. */
+.pulse-surface.pulse-solid,
+:root:not(.dark) .pulse-surface.pulse-solid {
+  border: 1px solid #262626;
+  --brand: #FFFFFF;
+  --on-brand: #0A0A0A;
+  --brand-text: #FFFFFF;
+  --primary-text: #FFFFFF;
+  --select: #FFFFFF;
+  --on-select: #0A0A0A;
+  --success: #7FA6FF;
+  --success-text: #A9C4FF;
+  --color-emerald-400: #A9C4FF;
+  --color-emerald-500: #A9C4FF;
+  --color-emerald-600: #A9C4FF;
+  --color-emerald-700: #A9C4FF;
+  --color-green-600: #A9C4FF;
+  --color-green-700: #A9C4FF;
+}
+/* Buy buttons follow the ink fill too. */
+[class~="bg-green-600"],
+[class~="bg-emerald-600"] {
+  background-color: var(--brand);
+  color: var(--on-brand);
+}

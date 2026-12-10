@@ -9,7 +9,7 @@ export type Candle = { t: number; o: number; h: number; l: number; c: number; v:
 export type PriceLine = { price: number; label: string; tone: "buy" | "sell" | "stop" | "info" | "close" | "extended" | "live" };
 
 export const PRICE_LINE_COLOR: Record<PriceLine["tone"], string> = {
-  buy: "#16a34a",
+  buy: "#3B74F5",
   sell: "#C7CDD6",
   stop: "#dc2626",
   info: "#a1a1aa",
@@ -19,7 +19,7 @@ export const PRICE_LINE_COLOR: Record<PriceLine["tone"], string> = {
 };
 const TONE_COLOR = PRICE_LINE_COLOR;
 
-const UP = "#16a34a";
+const UP = "#3B74F5";
 const DOWN = "#dc2626";
 const PAD = { top: 12, right: 64, bottom: 22, left: 8 };
 const VOL_FRAC = 0.18;

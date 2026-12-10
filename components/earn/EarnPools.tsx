@@ -147,7 +147,7 @@ export default function EarnPools({ walletAddress, connType, onRequestConnect }:
           </div>
           <div>
             <dt className="text-[var(--ink-soft)]">Best rate now</dt>
-            <dd className="text-lg font-black tabular-nums">{vaults == null ? (failed ? "—" : "…") : best == null ? "—" : `${pct(best)} a year`}</dd>
+            <dd className="text-lg font-black tabular-nums text-[var(--success-text)]">{vaults == null ? (failed ? "—" : "…") : best == null ? "—" : `${pct(best)} a year`}</dd>
           </div>
           <div className="col-span-2 sm:col-span-1">
             <dt className="text-[var(--ink-soft)]">Pools Base approved</dt>
@@ -186,7 +186,7 @@ export default function EarnPools({ walletAddress, connType, onRequestConnect }:
                           <p className="text-xs font-bold text-[var(--warning-text)]">Not checked by us yet, so it can&apos;t be used here</p>
                         )}
                       </div>
-                      <Figure label="Yearly rate (7 days)" value={pct(v.apy7dBps)} />
+                      <Figure label="Yearly rate (7 days)" value={pct(v.apy7dBps)} accent />
                       <Figure label="Total deposited" value={money(v.tvlUsd)} />
                       <Figure label="Withdraw" value={wait(v)} />
                       <div className="col-span-2 flex flex-wrap gap-2 sm:col-span-1 sm:justify-end">
@@ -285,11 +285,11 @@ export default function EarnPools({ walletAddress, connType, onRequestConnect }:
   );
 }
 
-function Figure({ label, value }: { label: string; value: string }) {
+function Figure({ label, value, accent }: { label: string; value: string; accent?: boolean }) {
   return (
     <div className="min-w-0">
       <p className="text-xs text-[var(--ink-muted)]">{label}</p>
-      <p className="text-sm font-black tabular-nums text-[var(--ink)]">{value}</p>
+      <p className={`text-sm font-black tabular-nums ${accent ? "text-[var(--success-text)]" : "text-[var(--ink)]"}`}>{value}</p>
     </div>
   );
 }

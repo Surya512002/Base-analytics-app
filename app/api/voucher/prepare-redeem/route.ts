@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { prepareRedeem, voucherContractReady } from "@/lib/voucher/agent-api";
+import { limitByIp } from "@/lib/api/rate-limit";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -20,6 +21,9 @@ export function GET() {
  * Returns unsigned redeem calldata for Base MCP send_calls.
  */
 export async function POST(req: Request) {
+  // Each try reads the chain; a limit also stops anyone guessing card codes in bulk.
+  const limited = await limitByIp(req, "voucher-prepare-redeem", 20);
+  if (limited) return limited;
   if (!voucherContractReady()) {
     return NextResponse.json(
       { error: "Voucher contract not configured on this deployment." },
