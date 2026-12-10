@@ -1,6 +1,7 @@
 import { describe, it, expect, vi } from "vitest";
 import { sendAppTransactions } from "@/lib/utils/send-app-tx";
-import { buildContractCall, bundleCallsViaMulticall3, MULTICALL3_ADDRESS, STOCK_SWAP_GAS, withStockGasHint, withStockGasPad } from "@/lib/utils/tx";
+import { BASE_TX_GAS_CAP, buildContractCall, bundleCallsViaMulticall3, fitStockGasToTxCap, MULTICALL3_ADDRESS, STOCK_SWAP_GAS, TOO_BIG_FOR_ONE_TX, withStockGasHint, withStockGasPad } from "@/lib/utils/tx";
+import { orderGas } from "@/lib/swap/zap-batch";
 import { encodeSlipstreamPathSwap, SLIPSTREAM_V2_ROUTER } from "@/lib/launchpad/slipstream";
 import { USDC_BASE } from "@/lib/launchpad/tokens-base";
 
@@ -98,5 +99,68 @@ describe("calls that move a tokenized stock", () => {
   it("adds the gas pad only to batches that carry a stock call", () => {
     expect(withStockGasPad([ethTransfer])).toHaveLength(1);
     expect(withStockGasPad([usdcApprove, withStockGasHint(stockSwap)])).toHaveLength(3);
+  });
+});
+
+describe("a batch of many stock sales fits in one Base transaction", () => {
+  // One sale leg as the sell box builds it: approve the router, pay the fee, swap. All three touch the stock token.
+  const stockCall = (data: `0x${string}`) => withStockGasHint(buildContractCall(AAPL as `0x${string}`, data));
+  const exactApprove = ("0x095ea7b3" + "0".repeat(24) + SLIPSTREAM_V2_ROUTER.slice(2).toLowerCase() + "0".repeat(60) + "ffff") as `0x${string}`;
+  const leg = () => [stockCall(exactApprove), stockCall(("0xa9059cbb" + "0".repeat(24) + "3".repeat(40) + "0".repeat(63) + "1") as `0x${string}`), withStockGasHint(stockSwap)];
+  const legs = (n: number) => Array.from({ length: n }, leg).flat();
+  const total = (calls: { gas?: bigint }[]) => calls.reduce((s, c) => s + (c.gas ?? BigInt(100_000)), BigInt(1_000_000));
+
+  it("leaves a small sale's limits as they were", () => {
+    expect(fitStockGasToTxCap(legs(3))).toEqual(legs(3));
+  });
+
+  it("lowers the swap limits of nine stocks under Base's cap, never below what a stock swap needs", () => {
+    expect(total(legs(9))).toBeGreaterThan(BASE_TX_GAS_CAP); // what Coinbase Wallet refused
+    const fitted = fitStockGasToTxCap(legs(9))!;
+    expect(total(fitted)).toBeLessThanOrEqual(BASE_TX_GAS_CAP);
+    // Measured needs: a stock swap up to ~876k, a stock approve or transfer ~50k.
+    expect(fitted.filter((c) => c.to === stockSwap.to).every((c) => c.gas! >= BigInt(1_000_000))).toBe(true);
+    expect(fitted.filter((c) => c.to !== stockSwap.to).every((c) => c.gas! >= BigInt(100_000))).toBe(true);
+    // Twelve stocks also trims the swaps themselves.
+    const twelve = fitStockGasToTxCap(legs(12))!;
+    expect(total(twelve)).toBeLessThanOrEqual(BASE_TX_GAS_CAP);
+    expect(twelve.filter((c) => c.to === stockSwap.to).every((c) => c.gas! >= BigInt(1_000_000) && c.gas! < STOCK_SWAP_GAS)).toBe(true);
+  });
+
+  it("refuses a batch that can't fit, before the wallet opens", async () => {
+    expect(fitStockGasToTxCap(legs(14))).toBeNull(); // 14 x (approve, fee, swap) can't fit even at the measured floors
+    const sent: string[] = [];
+    const provider = {
+      request: async ({ method }: { method: string }) => {
+        sent.push(method);
+        if (method === "eth_chainId") return "0x2105";
+        if (method === "eth_accounts") return [USER];
+        if (method === "wallet_getCapabilities") return { "0x0": { gasLimitOverride: { supported: true } }, "0x2105": { atomic: { status: "supported" } } };
+        return `0x${"b".repeat(64)}`;
+      },
+    };
+    await expect(sendAppTransactions("coinbase", USER, legs(14), { provider })).rejects.toThrow(TOO_BIG_FOR_ONE_TX);
+    expect(sent).not.toContain("wallet_sendCalls");
+  });
+
+  it("sends nine stocks with per-call limits that add up under the cap", async () => {
+    let calls: Array<{ capabilities?: { gasLimitOverride: { value: string } } }> = [];
+    const provider = {
+      request: async ({ method, params }: { method: string; params?: any }) => {
+        if (method === "eth_chainId") return "0x2105";
+        if (method === "eth_accounts") return [USER];
+        if (method === "wallet_getCapabilities") return { "0x0": { gasLimitOverride: { supported: true } }, "0x2105": { atomic: { status: "supported" } } };
+        if (method === "wallet_sendCalls") { calls = params[0].calls; return `0x${"b".repeat(64)}`; }
+        return null;
+      },
+    };
+    await sendAppTransactions("coinbase", USER, legs(9), { provider });
+    const limits = calls.map((c) => (c.capabilities ? BigInt(c.capabilities.gasLimitOverride.value) : BigInt(100_000)));
+    expect(limits.reduce((a, b) => a + b, BigInt(1_000_000))).toBeLessThanOrEqual(BASE_TX_GAS_CAP);
+  });
+
+  it("caps a browser wallet's one-step order at Base's limit", () => {
+    expect(orderGas(7)).toBe(BigInt(3_750_000));
+    expect(orderGas(50)).toBe(BASE_TX_GAS_CAP);
   });
 });

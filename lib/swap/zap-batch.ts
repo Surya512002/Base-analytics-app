@@ -13,7 +13,7 @@
  * the caller sends the batch as before.
  */
 import { decodeFunctionData, erc20Abi, type Address } from "viem";
-import { encodeContractCall, stripBuilderSuffix, isPreservedCalldataCall, withStockGasHint, STOCK_SWAP_GAS, type ContractCall } from "@/lib/utils/tx";
+import { encodeContractCall, stripBuilderSuffix, isPreservedCalldataCall, withStockGasHint, STOCK_SWAP_GAS, BASE_TX_GAS_CAP, type ContractCall } from "@/lib/utils/tx";
 import { BEEFY_TOKEN_MANAGER, BEEFY_ZAP_ROUTER, ZAP_ROUTER_ABI, zapRouterAvailable, type ZapStep } from "@/lib/lending/zap/zap-router";
 import type { ZapClient } from "@/lib/lending/zap/clm-zap";
 
@@ -136,5 +136,7 @@ export async function wrapSwapBatchForBrowserWallet(client: ZapClient, user: Add
 /** Gas limit for an order that runs `swaps` stock swaps: about 350K each was measured, so 450K leaves room. */
 export function orderGas(swaps: number): bigint {
   const sized = BigInt(600_000 + 450_000 * swaps);
+  // Base rejects a transaction above its cap; real use is ~350K a swap, so the cap still covers ~45 swaps.
+  if (sized > BASE_TX_GAS_CAP) return BASE_TX_GAS_CAP;
   return sized > STOCK_SWAP_GAS ? sized : STOCK_SWAP_GAS;
 }

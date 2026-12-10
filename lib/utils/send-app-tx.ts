@@ -13,6 +13,8 @@ import {
   finalizeAppTransactionBatch,
   withStockGasHint,
   withStockGasPad,
+  fitStockGasToTxCap,
+  TOO_BIG_FOR_ONE_TX,
   STOCK_SWAP_GAS,
   canBundleViaMulticall3,
   bundleCallsViaMulticall3,
@@ -347,7 +349,9 @@ async function sendViaWalletSendCalls(
 ): Promise<string> {
   const needsGas = calls.some((c) => c.gas === STOCK_SWAP_GAS);
   const override = needsGas && (await supportsGasOverride(provider, from));
-  const callPayload = prepareCallsForWalletSendCalls(override ? calls : withStockGasPad(calls)).map((call) => {
+  const fitted = fitStockGasToTxCap(override ? calls : withStockGasPad(calls));
+  if (!fitted) throw new Error(TOO_BIG_FOR_ONE_TX);
+  const callPayload = prepareCallsForWalletSendCalls(fitted).map((call) => {
     const valueHex =
       call.value && call.value > BigInt(0)
         ? `0x${call.value.toString(16)}`
