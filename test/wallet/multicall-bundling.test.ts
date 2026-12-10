@@ -31,7 +31,7 @@ const supplyAndLock = (needsApproval: boolean) =>
     collateralAlreadyOn: false,
   });
 
-async function send(connType: "metamask" | "injected" | "coinbase", calls: ContractCall[]) {
+async function send(connType: "metamask" | "injected" | "coinbase", calls: ContractCall[], atomic = true) {
   type Tx = { to: string; data: `0x${string}`; value: string };
   const sent: Array<{ method: string; params?: unknown[] }> = [];
   let n = 0;
@@ -40,6 +40,7 @@ async function send(connType: "metamask" | "injected" | "coinbase", calls: Contr
       sent.push({ method, params });
       if (method === "eth_chainId") return "0x2105";
       if (method === "eth_accounts") return [USER];
+      if (method === "wallet_getCapabilities") return atomic ? { "0x2105": { atomic: { status: "supported" } } } : { "0x2105": {} };
       if (method === "eth_sendTransaction") return `0x${(++n).toString(16).padStart(64, "0")}`;
       if (method === "wallet_sendCalls") return `0x${"a".repeat(64)}`;
       return null;
@@ -102,5 +103,11 @@ describe("browser wallet batches and Multicall3", () => {
     expect(txs).toHaveLength(0);
     expect(batches).toHaveLength(1);
     expect(batches[0]!.map((c) => c.to)).toEqual(calls.map((c) => c.to));
+  });
+
+  it("the Coinbase extension's plain account (no batches) gets the browser-wallet path, not wallet_sendCalls", async () => {
+    const { txs, batches } = await send("coinbase", supplyAndLock(true), false);
+    expect(batches).toHaveLength(0);
+    expect(txs.length).toBeGreaterThan(0);
   });
 });

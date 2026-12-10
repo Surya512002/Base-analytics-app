@@ -44,6 +44,7 @@ describe("calls that move a tokenized stock", () => {
           sent.push({ method, params });
           if (method === "eth_chainId") return "0x2105";
           if (method === "eth_accounts") return [USER];
+          if (method === "wallet_getCapabilities") return { "0x2105": { atomic: { status: "supported" } } }; // smart wallet
           if (method === "eth_sendTransaction") return `0x${"a".repeat(64)}`;
           if (method === "wallet_sendCalls") return `0x${"b".repeat(64)}`;
           return null;
@@ -71,7 +72,7 @@ describe("calls that move a tokenized stock", () => {
         sent.push({ method, params });
         if (method === "eth_chainId") return "0x2105";
         if (method === "eth_accounts") return [USER];
-        if (method === "wallet_getCapabilities") return { "0x0": { gasLimitOverride: { supported: true } } };
+        if (method === "wallet_getCapabilities") return { "0x0": { gasLimitOverride: { supported: true } }, "0x2105": { atomic: { status: "supported" } } };
         if (method === "wallet_sendCalls") return `0x${"b".repeat(64)}`;
         return null;
       },
