@@ -16,6 +16,22 @@ import { WETH_BASE } from "@/lib/launchpad/uniswap";
 
 /** What a sale pays out. ETH arrives as real ETH (the routers unwrap WETH in the same call). */
 export type SellInto = "usdc" | "eth";
+/**
+ * Tokens per wallet confirmation for wallets that sign a batch (Coinbase Wallet, smart wallets). Coinbase Wallet
+ * refused 5 tokens in one batch ("Error generating transaction") while 4 worked, and documents no limit.
+ */
+export const SELL_STEP_SIZE = 4;
+/** Splits a sale into steps of at most SELL_STEP_SIZE, as even as possible (14 tokens: 4, 4, 3, 3). */
+export function sellSteps<T>(legs: readonly T[], size = SELL_STEP_SIZE): T[][] {
+  const count = Math.ceil(legs.length / size);
+  const out: T[][] = [];
+  for (let k = 0, i = 0; k < count; k++) {
+    const len = Math.floor(legs.length / count) + (k < legs.length % count ? 1 : 0);
+    out.push(legs.slice(i, i + len));
+    i += len;
+  }
+  return out;
+}
 export const SELL_INTO_TOKEN: Record<SellInto, Address> = { usdc: USDC_BASE as Address, eth: WETH_BASE as Address };
 
 /** Swap calldata selling `tokenIn` on the venue the quote chose, paying `recipient` in USDC or real ETH. */

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { decodeFunctionData, erc20Abi, parseAbi, type Address } from "viem";
-import { allowanceKey, buildBasketSellCalls, type SellLeg } from "@/lib/swap/basket-sell";
+import { allowanceKey, buildBasketSellCalls, sellSteps, SELL_STEP_SIZE, type SellLeg } from "@/lib/swap/basket-sell";
 import { WETH_BASE } from "@/lib/launchpad/uniswap";
 import { buildSwapZapOrder } from "@/lib/swap/zap-batch";
 import { SLIPSTREAM_V2_ROUTER } from "@/lib/launchpad/slipstream";
@@ -105,5 +105,22 @@ describe("selling several stocks in one go", () => {
     expect(buildBasketSellCalls(SELLER, [usdc])).toMatchObject({ ok: false });
     expect(buildBasketSellCalls(SELLER, [{ ...usdc, token: WETH_BASE as Address }], new Map(), null, "eth")).toMatchObject({ ok: false });
     expect(buildBasketSellCalls(SELLER, [legs[0]!, legs[0]!])).toMatchObject({ ok: false });
+  });
+});
+
+describe("selling many tokens with a wallet that signs batches", () => {
+  const sizes = (n: number) => sellSteps(Array.from({ length: n }, (_, i) => i)).map((s) => s.length);
+  it("uses one step up to the size Coinbase Wallet accepted, then even steps", () => {
+    expect(SELL_STEP_SIZE).toBe(4);
+    expect(sizes(1)).toEqual([1]);
+    expect(sizes(4)).toEqual([4]);
+    expect(sizes(5)).toEqual([3, 2]);
+    expect(sizes(9)).toEqual([3, 3, 3]);
+    expect(sizes(14)).toEqual([4, 4, 3, 3]);
+  });
+  it("keeps every token exactly once, in order", () => {
+    const legs = Array.from({ length: 11 }, (_, i) => i);
+    expect(sellSteps(legs).flat()).toEqual(legs);
+    expect(sellSteps([])).toEqual([]);
   });
 });
