@@ -335,5 +335,34 @@ export function withStockGasPad(calls: ContractCall[]): ContractCall[] {
   return [...calls, pad];
 }
 
+/** Base rejects any transaction above 2^24 gas (EIP-7825, Azul upgrade). */
+export const BASE_TX_GAS_CAP = BigInt(16_777_216);
+/** Measured on Base: a stock sale's swap needs up to ~876k (two hops to ETH), so never less than this. */
+const STOCK_SWAP_GAS_FLOOR = BigInt(1_000_000);
+/** A stock approve or fee transfer needs ~50k; it normally gets 200k, trimmed to this only in a big batch. */
+const STOCK_DIRECT_GAS_FLOOR = BigInt(100_000);
+const BATCH_OVERHEAD_GAS = BigInt(1_000_000);
+/** What a wallet's own estimate of a call without a limit is counted as (approvals, transfers, plain swaps). */
+const UNHINTED_CALL_GAS = BigInt(100_000);
+export const TOO_BIG_FOR_ONE_TX = "That's more than Base allows in one transaction. Pick fewer tokens and do the rest in a second go. Nothing was sent.";
+
+/**
+ * A wallet that honours each call's limit adds them up into one transaction. Nine stock sales at 1.5M each went
+ * over Base's cap and Coinbase Wallet answered "Error generating transaction". Lowers the stock limits to fit,
+ * never under what each call was measured to need. Null when even that can't fit.
+ */
+export function fitStockGasToTxCap(calls: ContractCall[]): ContractCall[] | null {
+  const total = (list: ContractCall[]) => list.reduce((sum, c) => sum + (c.gas ?? UNHINTED_CALL_GAS), BATCH_OVERHEAD_GAS);
+  if (total(calls) <= BASE_TX_GAS_CAP) return calls;
+  const isSwap = (c: ContractCall) => c.gas === STOCK_SWAP_GAS;
+  const trimmed = calls.map((c) => (c.gas && c.gas > STOCK_DIRECT_GAS_FLOOR && B20_TOKEN_ADDRESS.test(c.to) && !isSwap(c) ? { ...c, gas: STOCK_DIRECT_GAS_FLOOR } : c));
+  const swaps = BigInt(trimmed.filter(isSwap).length);
+  const rest = total(trimmed.filter((c) => !isSwap(c)));
+  if (rest + STOCK_SWAP_GAS * swaps <= BASE_TX_GAS_CAP) return trimmed;
+  const perSwap = swaps > BigInt(0) ? (BASE_TX_GAS_CAP - rest) / swaps : BigInt(0);
+  if (perSwap < STOCK_SWAP_GAS_FLOOR) return null;
+  return trimmed.map((c) => (isSwap(c) ? { ...c, gas: perSwap } : c));
+}
+
 /** Active builder code — every app tx must include this attribution. */
 export { BUILDER_CODE };

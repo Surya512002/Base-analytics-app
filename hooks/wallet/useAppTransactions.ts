@@ -9,6 +9,10 @@ import {
   buildContractCall,
   buildExternalSwapCall,
   buildNativeTransferCall,
+  fitStockGasToTxCap,
+  withStockGasHint,
+  withStockGasPad,
+  TOO_BIG_FOR_ONE_TX,
 } from "@/lib/utils/tx";
 import {
   resolveActiveConnType,
@@ -1112,6 +1116,7 @@ export function useAppTransactions({
           }
           const plan = buildBasketSellCalls(seller, legs.map((l) => ({ symbol: l.symbol, token: l.token, amount: l.raw, quote: l.quote })), allowances, inviter, into);
           if (!plan.ok) return plan.error;
+          if (batches && !fitStockGasToTxCap(withStockGasPad(plan.calls.map(withStockGasHint)))) return TOO_BIG_FOR_ONE_TX;
           let toSend = plan.calls;
           if (!batches && plan.calls.length > 1) {
             // Never sell one token at a time: it could stop half way.
