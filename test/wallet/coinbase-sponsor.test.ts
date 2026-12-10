@@ -23,7 +23,7 @@ describe("gas sponsor in Coinbase Wallet (mini apps retired)", () => {
   });
 
   it("asks Coinbase Wallet and believes a yes for Base", async () => {
-    wallet.caps = { "0x2105": { paymasterService: { supported: true } } };
+    wallet.caps = { "0x2105": { paymasterService: { supported: true }, atomic: { status: "supported" } } };
     expect(await walletGetsSponsor("coinbase", "0x1111111111111111111111111111111111111111")).toBe(true);
   });
 
@@ -33,6 +33,9 @@ describe("gas sponsor in Coinbase Wallet (mini apps retired)", () => {
     wallet.caps = null;
     expect(await walletGetsSponsor("coinbase")).toBe(false);
     wallet.caps = new Error("unsupported");
+    expect(await walletGetsSponsor("coinbase")).toBe(false);
+    // The extension's plain account can't take a batch, so the sponsor never reaches it.
+    wallet.caps = { "0x2105": { paymasterService: { supported: true } } };
     expect(await walletGetsSponsor("coinbase")).toBe(false);
   });
 

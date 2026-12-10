@@ -37,6 +37,7 @@ async function send(connType: ConnectionType, calls: ContractCall[], handlers: H
     request: async ({ method, params }: { method: string; params?: unknown[] }) => {
       if (method === "eth_chainId") return "0x2105";
       if (method === "eth_accounts") return [USER];
+      if (method === "wallet_getCapabilities") return { "0x2105": { atomic: { status: "supported" } } }; // smart wallet
       const handler = { ...defaults, ...handlers }[method as keyof Handlers];
       if (!handler) return null;
       asked.push(method);

@@ -49,6 +49,7 @@ async function send(connType: "metamask" | "coinbase") {
     request: async ({ method }: { method: string }) => {
       if (method === "eth_chainId") return "0x2105";
       if (method === "eth_accounts") return [USER];
+      if (method === "wallet_getCapabilities") return { "0x2105": { atomic: { status: "supported" } } }; // smart wallet
       if (method === "eth_sendTransaction") return HASH;
       if (method === "wallet_sendCalls") return HASH; // a wallet may answer with a bare hash
       return null;
@@ -105,6 +106,7 @@ describe("a send is done only when the chain says so", () => {
       request: async ({ method }: { method: string }) => {
         if (method === "eth_chainId") return "0x2105";
         if (method === "eth_accounts") return [USER];
+        if (method === "wallet_getCapabilities") return { "0x2105": { atomic: { status: "supported" } } }; // smart wallet
         if (method === "wallet_sendCalls") return { id: "batch-1" };
         if (method === "wallet_getCallsStatus") return { status: 200, receipts: [{ transactionHash: HASH, status: "0x1" }, { transactionHash: SPEED_UP, status: "0x0" }] };
         return null;

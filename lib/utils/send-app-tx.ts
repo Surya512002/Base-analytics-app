@@ -633,7 +633,24 @@ async function sendGroupedAppCalls(
 /** True when this wallet signs a whole batch at once (smart wallets, mini apps); false for
  * browser wallets, which get one prompt per call. */
 export async function walletBatchesCalls(connType: ConnectionType): Promise<boolean> {
-  return prefersWalletSendCalls(connType, Boolean(await detectMiniAppConnType()));
+  const inMiniApp = Boolean(await detectMiniAppConnType());
+  if (connType === "coinbase" && !inMiniApp) return walletDoesAtomicBatch((await getEip1193Provider(connType)) as unknown as Eip1193);
+  return prefersWalletSendCalls(connType, inMiniApp);
+}
+
+/**
+ * The Coinbase connector covers the smart wallet (one all-or-nothing batch) and the browser extension's plain
+ * account (no batches: it failed index buys). Ask the wallet; no answer counts as no, the MetaMask path.
+ */
+export async function walletDoesAtomicBatch(provider: Eip1193): Promise<boolean> {
+  try {
+    const [account] = ((await provider.request({ method: "eth_accounts" })) as string[] | null) ?? [];
+    const caps = await getProviderCapabilities(provider, account);
+    return (caps?.atomic as { status?: string } | undefined)?.status === "supported" ||
+      (caps?.atomicBatch as { supported?: boolean } | undefined)?.supported === true;
+  } catch {
+    return false;
+  }
 }
 
 /** True when the app's gas sponsor can pay this wallet's network fee (smart wallets and Coinbase Wallet, on Base). */
@@ -643,8 +660,10 @@ export async function walletGetsSponsor(connType: ConnectionType, account?: stri
   // mini-app check above is false there. Ask the wallet itself whether it takes a gas sponsor on Base.
   if (connType !== "coinbase" || !PAYMASTER_URL) return false;
   try {
-    const caps = await getProviderCapabilities((await getEip1193Provider(connType)) as unknown as Eip1193, account);
-    return (caps?.paymasterService as { supported?: boolean } | undefined)?.supported === true;
+    const provider = (await getEip1193Provider(connType)) as unknown as Eip1193;
+    const caps = await getProviderCapabilities(provider, account);
+    // The sponsor is only used through a batch request, which the extension's plain account doesn't get.
+    return (caps?.paymasterService as { supported?: boolean } | undefined)?.supported === true && (await walletDoesAtomicBatch(provider));
   } catch {
     return false;
   }
@@ -754,7 +773,9 @@ async function sendAppTransactionsUnconfirmed(
   await ensureActiveAccount(provider, from);
 
   const inMiniApp = Boolean(await detectMiniAppConnType());
-  const preferSendCalls = prefersWalletSendCalls(connType, inMiniApp);
+  const preferSendCalls = connType === "coinbase" && !inMiniApp
+    ? await walletDoesAtomicBatch(provider)
+    : prefersWalletSendCalls(connType, inMiniApp);
   const atomicBatch = options?.atomicBatch !== false;
 
   const { preflight, main } = partitionB20PreflightCalls(batch);
