@@ -4,9 +4,9 @@
 
 The Base Analytics Platform utilizes a centralized, typed, single-source-of-truth registry for all verified tokenized stocks and equities deployed on Base mainnet (Chain ID `8453`):
 
-- **Master Registry**: [`lib/stocks/tokenized-stocks-registry.ts`](file:///d:/Base-analytics-app/lib/stocks/tokenized-stocks-registry.ts)
-- **Pending Review Queue**: [`lib/stocks/pending-review.json`](file:///d:/Base-analytics-app/lib/stocks/pending-review.json)
-- **Automatic Sync Script**: [`scripts/sync-stock-registry.mjs`](file:///d:/Base-analytics-app/scripts/sync-stock-registry.mjs) (`npm run registry:sync`)
+- **Master Registry**: [`lib/stocks/tokenized-stocks-registry.ts`](lib/stocks/tokenized-stocks-registry.ts)
+- **Pending Review Queue**: [`lib/stocks/pending-review.json`](lib/stocks/pending-review.json)
+- **Automatic Sync Script**: [`scripts/sync-stock-registry.mjs`](scripts/sync-stock-registry.mjs) (`npm run registry:sync`)
 
 Every stock entry in the registry satisfies the typed interface `TokenizedStockEntry`:
 ```typescript
@@ -90,7 +90,7 @@ To safeguard users against spoofed or unvetted tokens appearing in Lend & Stake:
 
 ## 5. Discovery Safety Gates & Configuration Thresholds
 
-The discovery engine enforces strict safety gates configured in [`lib/lending/discovery/types.ts`](file:///d:/Base-analytics-app/lib/lending/discovery/types.ts):
+The discovery engine enforces strict safety gates configured in [`lib/lending/discovery/types.ts`](lib/lending/discovery/types.ts):
 
 | Parameter | Default Value | Purpose |
 | :--- | :--- | :--- |
