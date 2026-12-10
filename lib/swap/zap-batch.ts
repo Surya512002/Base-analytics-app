@@ -48,7 +48,7 @@ export type ZapWrapResult = { calls: ContractCall[]; inputs: Array<{ token: Addr
 export function buildSwapZapOrder(user: Address, batch: ContractCall[]): { route: ZapStep[]; inputs: Array<{ token: Address; amount: bigint }>; swaps: number } | null {
   if (batch.length < 2 || batch.some(isPreservedCalldataCall)) return null;
   const decoded = batch.map(decode);
-  const approvals = new Map<string, { token: Address; amount: bigint }>(); // spender → approval
+  const approvals = new Map<string, { token: Address; spender: Address; amount: bigint }>(); // token:spender → approval
   const inputs = new Map<string, { token: Address; amount: bigint }>();
   const addInput = (token: Address, amount: bigint) => {
     const k = lc(token);
@@ -56,8 +56,9 @@ export function buildSwapZapOrder(user: Address, batch: ContractCall[]): { route
   };
   for (const d of decoded) {
     if (d.kind !== "approve") continue;
-    if (approvals.has(lc(d.spender))) return null; // one approval per spender keeps it unambiguous
-    approvals.set(lc(d.spender), { token: d.token, amount: d.amount });
+    const key = `${lc(d.token)}:${lc(d.spender)}`;
+    if (approvals.has(key)) return null; // one approval per token and spender keeps it unambiguous
+    approvals.set(key, { token: d.token, spender: d.spender, amount: d.amount });
   }
   const route: ZapStep[] = [];
   let calls = 0;
@@ -70,18 +71,19 @@ export function buildSwapZapOrder(user: Address, batch: ContractCall[]): { route
       route.push({ target: d.to, value: d.value, data: "0x", tokens: [] });
       addInput(NATIVE, d.value);
     } else {
-      // Only a contract the batch approved (a swap router), or a native-value swap.
-      const approved = approvals.get(lc(d.to));
-      if (!approved && d.value === BigInt(0)) return null;
+      // Only a contract the batch approved (a swap router), or a native-value swap. A sale of several stocks
+      // approves one router for each of them: the router is allowed every one, and each swap takes its own.
+      const approved = [...approvals.values()].filter((a) => lc(a.spender) === lc(d.to));
+      if (approved.length === 0 && d.value === BigInt(0)) return null;
       calls++;
-      route.push({ target: d.to, value: d.value, data: d.data, tokens: approved ? [{ token: approved.token, index: -1 }] : [] });
+      route.push({ target: d.to, value: d.value, data: d.data, tokens: approved.map((a) => ({ token: a.token, index: -1 })) });
       if (d.value > BigInt(0)) addInput(NATIVE, d.value);
     }
   }
   if (calls < 1) return null;
   // Each approval is pulled from the user once, however many swaps share that router.
-  for (const [spender, a] of approvals) {
-    if (decoded.some((d) => d.kind === "call" && lc(d.to) === spender)) addInput(a.token, a.amount);
+  for (const a of approvals.values()) {
+    if (decoded.some((d) => d.kind === "call" && lc(d.to) === lc(a.spender))) addInput(a.token, a.amount);
   }
   // Route steps carry no builder suffix (the user's own call to the router does).
   for (const s of route) s.data = stripBuilderSuffix(s.data);
@@ -97,8 +99,8 @@ export async function wrapSwapBatchForBrowserWallet(client: ZapClient, user: Add
   const built = buildSwapZapOrder(user, batch);
   if (!built) return null;
   if (!(await zapRouterAvailable(client))) return null;
+  // One approval per token the order pulls (a sale of several stocks has one per stock).
   const erc20Inputs = built.inputs.filter((i) => lc(i.token) !== lc(NATIVE));
-  if (erc20Inputs.length > 1) return null;
   const nativeValue = built.inputs.find((i) => lc(i.token) === lc(NATIVE))?.amount ?? BigInt(0);
   const calls: ContractCall[] = [];
   for (const i of erc20Inputs) {
