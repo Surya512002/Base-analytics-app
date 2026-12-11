@@ -7,7 +7,7 @@
   "frame": {
     "version": "1",
     "name": "Base Analytics",
-    "iconUrl": "https://baseanalytics.app/icon.png",
+    "iconUrl": "https://baseanalytics.app/logo-1024.png",
     "homeUrl": "https://baseanalytics.app",
     "imageUrl": "https://baseanalytics.app/opengraph-image?ogv=27",
     "buttonTitle": "Open Base Analytics",
@@ -31,7 +31,7 @@
   "miniapp": {
     "version": "1",
     "name": "Base Analytics",
-    "iconUrl": "https://baseanalytics.app/icon.png",
+    "iconUrl": "https://baseanalytics.app/logo-1024.png",
     "homeUrl": "https://baseanalytics.app",
     "imageUrl": "https://baseanalytics.app/opengraph-image?ogv=27",
     "buttonTitle": "Open Base Analytics",

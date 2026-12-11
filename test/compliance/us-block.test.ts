@@ -23,9 +23,13 @@ describe("blocking the United States", () => {
   });
 
   it("keeps the explanation, legal pages, health check and preview files reachable", () => {
-    for (const p of ["/not-available", "/terms", "/privacy", "/risk-disclosure", "/restricted-regions", "/docs", "/api/health", "/robots.txt", "/sitemap.xml", "/opengraph-image", "/twitter-image", "/.well-known/farcaster.json"]) {
+    for (const p of ["/not-available", "/terms", "/privacy", "/risk-disclosure", "/restricted-regions", "/docs", "/api/health", "/robots.txt", "/sitemap.xml", "/opengraph-image", "/twitter-image", "/.well-known/farcaster.json", "/icon.png", "/apple-icon.png", "/logo-1024.png", "/splash.png", "/favicon-32x32.png", "/manifest.json"]) {
       expect(block({ ...us, pathname: p }), p).toBeNull();
     }
+  });
+
+  it("opens only the exact picture files, not pages that start with their names", () => {
+    for (const p of ["/icon.png/x", "/splash.png.html", "/logo-1024.pngx", "/icons", "/swap?x=/icon.png"]) expect(block({ ...us, pathname: p }), p).toBe("page");
   });
 
   it("lets our own services through only with one of our server secrets", () => {

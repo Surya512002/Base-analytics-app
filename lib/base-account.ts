@@ -13,8 +13,8 @@ function getBaseAccountSdk(): BaseAccountSdk {
     appName: "Base Analytics",
     appLogoUrl:
       typeof window !== "undefined"
-        ? `${window.location.origin}/icon.png`
-        : "https://baseanalytics.app/icon.png",
+        ? `${window.location.origin}/logo-1024.png`
+        : "https://baseanalytics.app/logo-1024.png",
     appChainIds: [base.id],
     preference: {
       telemetry: false,

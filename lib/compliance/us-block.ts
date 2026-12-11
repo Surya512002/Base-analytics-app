@@ -17,7 +17,9 @@ export type UsBlock = "page" | "api" | null;
 // The United States and its territories, which have country codes of their own.
 const US_COUNTRIES = ["US", "PR", "GU", "VI", "AS", "MP", "UM"];
 const OPEN_PAGES = ["/not-available", "/terms", "/privacy", "/risk-disclosure", "/restricted-regions", "/docs"];
-const OPEN_FILES = /^\/(robots\.txt|sitemap\.xml|manifest\.webmanifest|favicon\.ico|opengraph-image|twitter-image|thumbnail-image|icon|apple-icon|\.well-known\/.*)$/;
+// App icons and the splash picture are included: Farcaster and Base fetch them from US servers to show the app.
+const OPEN_FILES =
+  /^\/(robots\.txt|sitemap\.xml|manifest\.webmanifest|manifest\.json|favicon\.ico|favicon-\d+x\d+\.png|opengraph-image|twitter-image|thumbnail-image|(icon|apple-icon)(\.png|\.svg)?|icon-\d+\.png|logo(-1024)?\.(png|svg)|splash\.png|app-thumbnail\.png|\.well-known\/.*)$/;
 const CRAWLERS = /googlebot|google-inspectiontool|bingbot|twitterbot|facebookexternalhit|slackbot|discordbot|telegrambot|whatsapp|linkedinbot/i;
 // shortcut: Farcaster clients are not listed. Their in-app browser shows the whole app, so a US visitor inside
 // Farcaster must be blocked like any other; the cost is that a US-hosted cast-embed fetcher sees the block page.
