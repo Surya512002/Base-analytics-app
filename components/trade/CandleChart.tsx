@@ -10,12 +10,12 @@ export type PriceLine = { price: number; label: string; tone: "buy" | "sell" | "
 
 export const PRICE_LINE_COLOR: Record<PriceLine["tone"], string> = {
   buy: "#6F9A7C",
-  sell: "#C7CDD6",
+  sell: "#8A8478",
   stop: "#B56558",
-  info: "#a1a1aa",
-  close: "#64718A",
-  extended: "#8FB2FF",
-  live: "#4C82FF",
+  info: "#8A857B",
+  close: "#6E7A8F",
+  extended: "#8C7BB8",
+  live: "#4F7FD0",
 };
 const TONE_COLOR = PRICE_LINE_COLOR;
 

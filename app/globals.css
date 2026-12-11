@@ -5372,3 +5372,16 @@ h3 {
 .ledger-movers b {
   font-weight: 500;
 }
+
+/* Header boxes also use faded white text and pale accent icons; on ivory they become muted ink. */
+:root:not(.dark) .pulse-solid :is([class*="text-white/"], [class*="text-amber-2"], [class*="text-emerald-2"]):not([class*="bg-[var(--brand)]"], [class*="bg-[var(--select)]"], [class*="bg-black"]) {
+  color: var(--ink-muted);
+}
+:root:not(.dark) .pulse-solid [class*="ring-white/"] {
+  --tw-ring-color: var(--border);
+}
+/* Red action fills (Sell) in espresso: a deep terracotta, so white text stays readable. */
+:root.dark :is([class~="bg-red-600"], [class~="bg-rose-600"], [class~="bg-red-500"]) {
+  background-color: #A35A4E;
+  color: #ffffff;
+}
