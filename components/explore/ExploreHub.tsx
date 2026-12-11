@@ -132,6 +132,8 @@ export default function ExploreHub({
   const selected = useMemo(
     () =>
       board.items.find((i) => i.address.toLowerCase() === picked) ??
+      // NVIDIA first, so the chart opens on a well-known stock; then the most traded one.
+      board.items.find((i) => i.kind === "stock" && i.symbol === "NVDAc") ??
       mostTradedItems(board.items.filter((i) => i.kind === "stock"), 1)[0] ??
       null,
     [board.items, picked]

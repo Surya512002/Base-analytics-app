@@ -3,6 +3,8 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import StockHeatmap from "@/components/markets/terminal/StockHeatmap";
+import MarketHighlights from "@/components/markets/terminal/MarketHighlights";
+import { Change, Logo, priceText } from "@/components/markets/terminal/MarketBits";
 import DexSwapCard from "@/components/swap/DexSwapCard";
 import type { SwapCounter } from "@/components/launchpad/TokenPickerDialog";
 import { useAaveV4 } from "@/components/lending/useAaveV4";
@@ -13,7 +15,7 @@ import type { AaveV4Overview, AaveV4Position } from "@/lib/lending/aave-v4/read"
 import { resolveSwapToken } from "@/lib/swap/token-metadata";
 import { buyPayWith } from "@/lib/swap/quick-trade";
 import { BORROW_HREF, SELL_MANY_HREF, STOCK_LIST_HREF } from "@/lib/constants/destinations";
-import { PLACE_HREF } from "@/lib/nav/directory";
+import { LIVE_STOCK_COUNT } from "@/lib/stocks/stock-count";
 
 const money = (n: number, digits = 0) => `$${n.toLocaleString("en-US", { minimumFractionDigits: digits, maximumFractionDigits: digits })}`;
 /** $148.2M style for big totals. */
@@ -67,25 +69,35 @@ function Hero({ items, aave }: { items: MarketItem[]; aave: AaveV4Overview | nul
     <div className="ledger-pad">
       <p className="ledger-kicker">Programmable stock markets</p>
       <h1 id="home-title" className="ledger-display">Tokenized US Equities on Base.</h1>
-      <p className="ledger-lede">
-        Own fractional US stocks in your own wallet. Borrow USDC against them on Aave and Morpho, and run indexes that rebalance on their own.
-      </p>
-      <ul className="ledger-tags" aria-label="What you can do">
-        <li>Fractional</li>
-        <li>Self-custody</li>
-        <li>Aave · Morpho</li>
-        <li>Auto-indexes</li>
-      </ul>
-      <p className="ledger-kicker">Market ledger · live on Base</p>
+      <p className="ledger-lede">Own US stocks in your own wallet. Borrow USDC against them.</p>
+      <p className="ledger-kicker pt-6">Market ledger · live on Base</p>
       <Ledger
         rows={[
-          ["Stocks on Base", stocks.length ? String(stocks.length) : "—"],
-          ["Up today", priced.length ? `${up} of ${priced.length}` : "—", "sage"],
+          // Every stock the app offers (the daily-synced Coinbase list), not just the ones priced on the board right now.
+          ["Stocks on Base", String(LIVE_STOCK_COUNT)],
+          ["Up today", priced.length ? `${up} of ${priced.length} trading` : "—", "sage"],
           ["24h stock volume", volume > 0 ? compactMoney(volume) : "—"],
           ["Stocks backing Aave loans", collateral != null ? compactMoney(collateral) : "—"],
           ["USDC lent on Aave", aave ? compactMoney(aave.usdc.totalBorrowedUsd) : "—"],
         ]}
       />
+      <p className="ledger-kicker pt-7">Most traded today</p>
+      {stocks.length === 0 ? (
+        <p role="status" className="pt-3 text-[13px] text-[var(--ink-muted)]">Loading prices…</p>
+      ) : (
+        <ul className="ledger-movers">
+          {mostTradedItems(stocks, 8).map((x) => (
+            <li key={x.address}>
+              <Link href={`/trade?token=${x.address}`}>
+                <Logo item={x} size={28} />
+                <b className="min-w-0 flex-1 truncate">{x.symbol}</b>
+                <span className="tabular-nums">{priceText(x.priceUsd)}</span>
+                <Change value={x.change24h} className="w-16 text-right tabular-nums" />
+              </Link>
+            </li>
+          ))}
+        </ul>
+      )}
     </div>
   );
 }
@@ -93,6 +105,8 @@ function Hero({ items, aave }: { items: MarketItem[]; aave: AaveV4Overview | nul
 function CreditLedger({ aave, position, loading }: { aave: AaveV4Overview | null; position: AaveV4Position | null; loading: boolean }) {
   const health = position?.healthFactor ?? null;
   const debt = position?.debtUsdc ?? 0;
+  // Liquidation price and health only exist with a loan; without one, show what every market has.
+  const hasLoan = debt > 0;
   return (
     <section aria-labelledby="credit-title" className="ledger-section">
       <div className="ledger-section-head">
@@ -102,37 +116,55 @@ function CreditLedger({ aave, position, loading }: { aave: AaveV4Overview | null
       {!aave ? (
         <p role="status" className="ledger-pad text-[13px] text-[var(--ink-muted)]">{loading ? "Loading lending markets…" : "Lending markets are not available right now."}</p>
       ) : (
-        <div className="overflow-x-auto">
+        <div>
           <table className="ledger-table">
             <thead>
               <tr>
                 <th>Asset</th>
                 <th>Max LTV</th>
                 <th>Borrow APR</th>
-                <th>Liquidation price</th>
-                <th>Health</th>
+                {hasLoan ? (
+                  <>
+                    <th>Liq. price</th>
+                    <th>Health</th>
+                  </>
+                ) : (
+                  <>
+                    <th>Supplied</th>
+                    <th>Cap used</th>
+                  </>
+                )}
               </tr>
             </thead>
             <tbody>
-              {aave.stocks.filter((s) => !s.paused).slice(0, 7).map((s) => {
+              {aave.stocks.filter((s) => !s.paused).map((s) => {
                 const held = position?.collateral.find((c) => c.symbol === s.symbol && c.collateralOn && c.usd > 0);
                 const liq = held ? liquidationPrice({ price: s.priceUsd, usd: held.usd, factorPct: held.collateralFactor, health, debt }) : null;
                 const h = held ? healthLabel(health) : null;
                 return (
                   <tr key={s.symbol}>
                     <td>
-                      <b>{s.symbol}</b> <span className="text-[var(--ink-muted)]">· Aave</span>
+                      <b>{s.symbol}</b>
                     </td>
                     <td className="tabular-nums">{s.collateralFactor.toFixed(0)}%</td>
                     <td className="tabular-nums">{aave.usdc.borrowApr.toFixed(2)}%</td>
-                    <td className="tabular-nums">{liq ? money(liq, 2) : "—"}</td>
-                    <td>{h ? <span className={`ledger-badge ledger-badge-${h.tone} tabular-nums`}>{h.text}</span> : <span className="text-[var(--ink-muted)]">—</span>}</td>
+                    {hasLoan ? (
+                      <>
+                        <td className="tabular-nums">{liq ? money(liq, 2) : "—"}</td>
+                        <td>{h ? <span className={`ledger-badge ledger-badge-${h.tone} tabular-nums`}>{h.text}</span> : <span className="text-[var(--ink-muted)]">—</span>}</td>
+                      </>
+                    ) : (
+                      <>
+                        <td className="tabular-nums">{compactMoney(s.suppliedUsd)}</td>
+                        <td className="tabular-nums">{s.capUsedPct.toFixed(0)}%</td>
+                      </>
+                    )}
                   </tr>
                 );
               })}
             </tbody>
           </table>
-          <p className="ledger-note">Health and liquidation price show for stocks you have borrowed against. Morpho markets are in Borrow &amp; Earn.</p>
+          <p className="ledger-note">Live from Aave V4 on Base. {hasLoan ? "Liquidation price is where one stock alone would take your loan to health 1.00." : "Borrow against a stock and its liquidation price and health show here."} Morpho markets are in Borrow &amp; Earn.</p>
         </div>
       )}
     </section>
@@ -221,9 +253,15 @@ export default function HomeTerminal({ app, guest = false, onRequestConnect }: {
       <div className="ledger-col min-w-0">
         <StockHeatmap items={board.items} loading={board.loading} />
         <CreditLedger aave={overview} position={position} loading={loading} />
-        <p className="ledger-note">
-          <Link href={STOCK_LIST_HREF} className="hover:underline">See every stock</Link> · <Link href={PLACE_HREF.earn} className="hover:underline">Pools that pay a yearly rate</Link>
-        </p>
+        <section aria-labelledby="highlights-title" className="ledger-section">
+          <div className="ledger-section-head">
+            <h2 id="highlights-title" className="ledger-h2">Market highlights</h2>
+            <Link href={STOCK_LIST_HREF} className="ledger-kicker hover:underline">See every stock</Link>
+          </div>
+          <div className="p-4">
+            <MarketHighlights items={board.items} loading={board.loading} />
+          </div>
+        </section>
       </div>
       <div className="ledger-col ledger-col-ticket">
         <Ticket app={app} guest={guest} onRequestConnect={onRequestConnect} stock={top} position={position} />
