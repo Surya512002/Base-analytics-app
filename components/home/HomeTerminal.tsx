@@ -5,6 +5,7 @@ import Link from "next/link";
 import StockHeatmap from "@/components/markets/terminal/StockHeatmap";
 import MarketHighlights from "@/components/markets/terminal/MarketHighlights";
 import { Change, Logo, priceText } from "@/components/markets/terminal/MarketBits";
+import TokenLogo from "@/components/ui/TokenLogo";
 import DexSwapCard from "@/components/swap/DexSwapCard";
 import type { SwapCounter } from "@/components/launchpad/TokenPickerDialog";
 import { useAaveV4 } from "@/components/lending/useAaveV4";
@@ -144,7 +145,10 @@ function CreditLedger({ aave, position, loading }: { aave: AaveV4Overview | null
                 return (
                   <tr key={s.symbol}>
                     <td>
-                      <b>{s.symbol}</b>
+                      <span className="inline-flex items-center gap-2 whitespace-nowrap">
+                        <TokenLogo address={s.address} symbol={s.symbol} size={20} alt="" />
+                        <b>{s.symbol}</b>
+                      </span>
                     </td>
                     <td className="tabular-nums">{s.collateralFactor.toFixed(0)}%</td>
                     <td className="tabular-nums">{aave.usdc.borrowApr.toFixed(2)}%</td>

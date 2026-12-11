@@ -101,7 +101,7 @@ export default function ProfileTabs({
               role="tab"
               aria-selected={isSelected}
               onClick={() => setActiveTab(t.id)}
-              className={`flex-1 min-w-[6.5rem] py-2.5 px-3 rounded-full font-bold text-xs sm:text-sm flex items-center justify-center gap-2 transition cursor-pointer ${
+              className={`flex-1 min-w-fit whitespace-nowrap py-2.5 px-3 rounded-full font-bold text-xs sm:text-sm flex items-center justify-center gap-1.5 transition cursor-pointer ${
                 isSelected
                   ? "bg-[var(--select)] text-[var(--on-select)] shadow-xs"
                   : "text-[var(--ink-muted)] hover:text-[var(--ink)] hover:bg-[var(--surface)]"

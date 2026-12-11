@@ -12,6 +12,9 @@ import {
 import { HEADLINE_POOL_MIN_TVL_USD } from "@/lib/lending/constants";
 import { SmallPoolBadge, SmallPoolNote, isSmallPoolUsd } from "./SmallPool";
 import { averageLabel } from "@/lib/lending/stock-market-groups";
+import TokenLogo from "@/components/ui/TokenLogo";
+import ProtocolLogo from "./ProtocolLogo";
+import { getTokenizedStockBySymbol } from "@/lib/stocks/tokenized-stocks-registry";
 
 const AERODROME_CLAIM_URL = "https://aerodrome.finance/dash";
 
@@ -188,12 +191,8 @@ export default function GaugesTable({
               return (
                 <tr key={gauge.id} className="pop-row transition">
                   <td className="py-3 px-3">
-                    <div className="flex items-center gap-2">
-                      <span
-                        className={`w-2 h-2 rounded-full shrink-0 ${
-                          isBeefy ? "bg-purple-500" : isPendle ? "bg-cyan-500" : "bg-[var(--brand)]"
-                        }`}
-                      />
+                    <div className="flex items-center gap-2.5">
+                      <TokenLogo address={getTokenizedStockBySymbol(gauge.stockSymbol)?.address} symbol={gauge.stockSymbol} size={28} alt="" className="shrink-0" />
                       <div>
                         <div className="flex items-center gap-1.5">
                           <span className="font-mono font-bold text-sm text-[var(--ink)]">
@@ -202,7 +201,7 @@ export default function GaugesTable({
                         </div>
                         <div className="flex items-center gap-1.5 mt-0.5">
                           <span
-                            className={`text-[11px] font-bold px-1.5 py-0.2 rounded font-mono ${
+                            className={`inline-flex items-center gap-1 whitespace-nowrap text-[11px] font-bold px-1.5 py-0.5 rounded font-mono ${
                               isBeefy
                                 ? "bg-purple-500/10 text-purple-700 dark:text-purple-300 border border-purple-500/20"
                                 : isPendle
@@ -210,6 +209,7 @@ export default function GaugesTable({
                                   : "bg-[var(--brand-soft)] text-[var(--brand-text)] border border-[var(--brand)]/20"
                             }`}
                           >
+                            <ProtocolLogo name={isBeefy ? "Beefy" : isPendle ? "Pendle" : "Aerodrome"} size={12} />
                             {isBeefy ? "Beefy Finance" : isPendle ? "Pendle Finance" : "Aerodrome Gauge"}
                           </span>
                           <a

@@ -908,11 +908,11 @@ export default function DexSwapCard({
                 onClick={() => executeQuoteFetch(false)}
                 disabled={quoteLoading}
                 aria-label="Refresh quote"
-                className="h-9 w-9 rounded-full border border-white/25 bg-white/15 text-white hover:bg-white/25 flex items-center justify-center transition-all cursor-pointer relative"
+                className="h-9 w-9 rounded-full border border-[var(--border-subtle)] bg-[var(--surface-2)] text-[var(--ink)] hover:border-[var(--ink-dim)] flex items-center justify-center transition-all cursor-pointer relative"
                 title={`Auto-refreshing in ${countdown}s. Click to refresh now.`}
               >
                 <RotateCcw size={13} className={quoteLoading ? "animate-spin" : ""} />
-                <span className="absolute -bottom-1 -right-1 text-[8px] font-mono font-bold bg-white text-[#2650C4] px-1 rounded-full">
+                <span className="absolute -bottom-1 -right-1 text-[8px] font-mono font-bold bg-[var(--brand)] text-[var(--on-brand)] px-1 rounded-full" data-fit-ignore>
                   {countdown}s
                 </span>
               </button>
@@ -922,8 +922,8 @@ export default function DexSwapCard({
 
         {/* 1. SELL BOX */}
         <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-2)] p-4 transition-all focus-within:border-[var(--brand)]/60 focus-within:ring-2 focus-within:ring-[var(--brand)]/10">
-          <div className="flex items-center justify-between text-xs font-bold text-[var(--ink-muted)] mb-2">
-            <span>You Pay (Sell)</span>
+          <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1 text-xs font-bold text-[var(--ink-muted)] mb-2">
+            <span className="whitespace-nowrap">You Pay (Sell)</span>
             {wallet && !guestMode && (
               <div className="flex items-center gap-1 font-mono text-[11px]">
                 <span>Bal: {formatTokenBalanceDisplay(fromBalance, fromDecimals)}</span>

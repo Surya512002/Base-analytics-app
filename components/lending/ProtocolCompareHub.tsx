@@ -10,6 +10,8 @@ import {
   ChevronUp,
 } from "lucide-react";
 import { BASE_STOCKS, areStockSymbolsEquivalent } from "@/lib/stocks/base-stocks";
+import TokenLogo from "@/components/ui/TokenLogo";
+import ProtocolLogo from "@/components/lending/ProtocolLogo";
 import type { NormalizedMarket } from "@/lib/lending/discovery/types";
 import { AAVE_V4_LINK, AAVE_V4_SPOKE } from "@/lib/lending/aave-v4/constants";
 
@@ -160,6 +162,16 @@ interface ProtocolCompareHubProps {
   onRequestConnect?: () => void;
 }
 
+function statusBadge(color: string | undefined) {
+  const tone =
+    color === "emerald"
+      ? "bg-emerald-500/20 text-emerald-700 dark:text-emerald-300"
+      : color === "amber"
+        ? "bg-amber-500/20 text-amber-700 dark:text-amber-300"
+        : "bg-[var(--surface-2)] text-[var(--ink-dim)]";
+  return `text-[11px] font-bold font-mono px-2 py-0.5 rounded-md ${tone}`;
+}
+
 export default function ProtocolCompareHub({
   markets,
   onSelectStock,
@@ -227,7 +239,7 @@ export default function ProtocolCompareHub({
         name: p.name,
         type: p.type,
         status: m ? "live" : "unsupported",
-        statusBadge: m ? "🟢 Live on Base" : "⚪ No market",
+        statusBadge: m ? "Live on Base" : "No market",
         badgeColor: m ? "emerald" : "slate",
         yieldRate: rate && rate > 0 ? `${rate.toFixed(2)}% ${p.unit === "borrow" ? "borrow APR" : p.unit}` : "—",
         yieldType: p.source,
@@ -283,6 +295,7 @@ export default function ProtocolCompareHub({
           <div>
             <h3 className="text-base font-black text-[var(--ink)] flex items-center gap-2">
               <span>Compare Options for:</span>
+              <TokenLogo address={selectedStock.address} symbol={selectedStock.symbol} size={22} alt="" />
               <span className="font-mono text-[var(--brand-text)]">${selectedStock.symbol}</span>
             </h3>
             <p className="text-xs text-[var(--ink-muted)]">
@@ -301,19 +314,21 @@ export default function ProtocolCompareHub({
 
           {/* Quick Stock Selector Chips */}
           <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-1">
-            {BASE_STOCKS.slice(0, 12).map((s) => s.symbol).map((sym) => (
+            {BASE_STOCKS.slice(0, 12).map(({ symbol: sym, address }) => (
               <button
                 key={sym}
                 type="button"
+                aria-label={sym}
                 aria-pressed={selectedStockSymbol === sym}
                 // A chip only changes what is compared here; opening the stock's own markets is the button beside the title.
                 onClick={() => setSelectedStockSymbol(sym)}
-                className={`pop-pill px-3 py-1 rounded-lg text-xs font-mono font-bold transition cursor-pointer ${
+                className={`pop-pill inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap px-2.5 py-1 rounded-lg text-xs font-mono font-bold transition cursor-pointer ${
                   selectedStockSymbol === sym
                     ? "bg-[var(--select)] text-[var(--on-select)] shadow-xs"
                     : "bg-[var(--surface-2)] text-[var(--ink-muted)] hover:text-[var(--ink)] border border-[var(--border-subtle)]"
                 }`}
               >
+                <TokenLogo address={address} symbol={sym} size={16} alt="" />
                 {sym}
               </button>
             ))}
@@ -335,9 +350,12 @@ export default function ProtocolCompareHub({
             >
               <div>
                 <div className="flex items-center justify-between gap-2">
-                  <h4 className="font-bold text-sm text-[var(--ink)]">{item.name}</h4>
+                  <h4 className="flex min-w-0 items-center gap-2 font-bold text-sm text-[var(--ink)]">
+                    <ProtocolLogo name={item.name} size={24} />
+                    <span className="truncate">{item.name}</span>
+                  </h4>
                   <span
-                    className={`text-[11px] font-bold px-2 py-0.5 rounded-md font-mono ${
+                    className={`shrink-0 whitespace-nowrap text-[11px] font-bold px-2 py-0.5 rounded-md font-mono ${
                       item.badgeColor === "emerald"
                         ? "bg-emerald-500/20 text-emerald-700 dark:text-emerald-300"
                         : item.badgeColor === "amber"
@@ -414,10 +432,10 @@ export default function ProtocolCompareHub({
           </div>
 
           {/* Filter Pills */}
-          <div className="flex items-center gap-1.5 bg-[var(--surface-2)] p-1 rounded-xl border border-[var(--border-subtle)]">
+          <div className="grid grid-cols-2 gap-1 bg-[var(--surface-2)] p-1 rounded-xl border border-[var(--border-subtle)] sm:flex sm:items-center">
             {[
               { id: "all", label: "All Protocols" },
-              { id: "live_stocks", label: "🟢 Live for Stocks" },
+              { id: "live_stocks", label: "Live for Stocks" },
               { id: "staking", label: "Staking & Vaults" },
               { id: "lending", label: "Lending Markets" },
             ].map((f) => (
@@ -425,7 +443,7 @@ export default function ProtocolCompareHub({
                 key={f.id}
                 type="button"
                 onClick={() => setProtocolFilter(f.id as "all" | "live_stocks" | "lending" | "staking")}
-                className={`pop-pill px-2.5 py-1 rounded-lg text-xs font-bold transition cursor-pointer ${
+                className={`pop-pill whitespace-nowrap px-2.5 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer ${
                   protocolFilter === f.id
                     ? "bg-[var(--surface)] text-[var(--ink)] shadow-xs"
                     : "text-[var(--ink-muted)] hover:text-[var(--ink)]"
@@ -437,11 +455,41 @@ export default function ProtocolCompareHub({
           </div>
         </div>
 
+        {/* Phones: one card per protocol, so nothing scrolls sideways. */}
+        <ul className="divide-y divide-[var(--border-subtle)] rounded-xl border border-[var(--border-subtle)] md:hidden">
+          {filteredProtocols.map((p) => (
+            <li key={p.id} className="space-y-2 p-3">
+              <div className="flex items-start justify-between gap-3">
+                <div className="flex min-w-0 items-start gap-2">
+                  <ProtocolLogo name={p.name} size={24} className="mt-0.5" />
+                  <div className="min-w-0">
+                    <span className="block text-sm font-bold text-[var(--ink)]">{p.name}</span>
+                    <span className="text-[11px] text-[var(--ink-dim)]">{p.tagline}</span>
+                  </div>
+                </div>
+                <a
+                  href={p.appUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded border border-[var(--border-subtle)] bg-[var(--surface-2)] px-2.5 py-1.5 text-[11px] font-bold text-[var(--brand-text)]"
+                >
+                  Open App <ExternalLink size={10} />
+                </a>
+              </div>
+              <div className="flex flex-wrap items-center gap-1.5">
+                <span className="rounded border border-[var(--border-subtle)] bg-[var(--surface-2)] px-2 py-0.5 font-mono text-[11px] text-[var(--ink-muted)]">{p.category}</span>
+                <span className={statusBadge(p.badgeColor)}>{p.statusLabel}</span>
+              </div>
+              <p className="text-xs text-[var(--ink)]">{p.stockInstruments}</p>
+            </li>
+          ))}
+        </ul>
+
         {/* Protocols Table */}
-        <div className="overflow-x-auto rounded-xl border border-[var(--border-subtle)]">
+        <div className="hidden overflow-x-auto rounded-xl border border-[var(--border-subtle)] md:block">
           <table className="w-full text-left text-xs border-collapse min-w-[700px]">
             <thead>
-              <tr className="border-b border-[var(--border-subtle)] bg-[var(--surface-2)] text-[11px] font-black uppercase tracking-wider text-[var(--ink-muted)]">
+              <tr className="border-b border-[var(--border-subtle)] bg-[var(--surface-2)] whitespace-nowrap text-[11px] font-black uppercase tracking-wider text-[var(--ink-muted)]">
                 <th className="py-2.5 px-3">Protocol</th>
                 <th className="py-2.5 px-3">Type</th>
                 <th className="py-2.5 px-3">Base Mainnet Status</th>
@@ -453,9 +501,12 @@ export default function ProtocolCompareHub({
               {filteredProtocols.map((p) => (
                 <tr key={p.id} className="pop-row group transition">
                   <td className="py-3 px-3">
-                    <div>
-                      <span className="font-bold text-sm text-[var(--ink)] block">{p.name}</span>
-                      <span className="text-[11px] text-[var(--ink-dim)]">{p.tagline}</span>
+                    <div className="flex items-start gap-2">
+                      <ProtocolLogo name={p.name} size={24} className="mt-0.5" />
+                      <div>
+                        <span className="font-bold text-sm text-[var(--ink)] block">{p.name}</span>
+                        <span className="text-[11px] text-[var(--ink-dim)]">{p.tagline}</span>
+                      </div>
                     </div>
                   </td>
                   <td className="py-3 px-3">
@@ -465,13 +516,7 @@ export default function ProtocolCompareHub({
                   </td>
                   <td className="py-3 px-3">
                     <span
-                      className={`text-[11px] font-bold font-mono px-2 py-0.5 rounded-md ${
-                        p.badgeColor === "emerald"
-                          ? "bg-emerald-500/20 text-emerald-700 dark:text-emerald-300"
-                          : p.badgeColor === "amber"
-                            ? "bg-amber-500/20 text-amber-700 dark:text-amber-300"
-                            : "bg-[var(--surface-2)] text-[var(--ink-dim)]"
-                      }`}
+                      className={statusBadge(p.badgeColor)}
                     >
                       {p.statusLabel}
                     </span>
@@ -487,7 +532,7 @@ export default function ProtocolCompareHub({
                         rel="noopener noreferrer"
                         className="px-2 py-1 rounded bg-[var(--surface-2)] hover:bg-[var(--surface)] text-[var(--brand-text)] font-bold text-[11px] inline-flex items-center gap-1 border border-[var(--border-subtle)]"
                       >
-                        <span>Open App</span>
+                        <span className="whitespace-nowrap">Open App</span>
                         <ExternalLink size={10} />
                       </a>
                     </div>
