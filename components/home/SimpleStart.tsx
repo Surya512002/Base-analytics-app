@@ -30,16 +30,11 @@ import {
   HandCoins,
   WandSparkles,
 } from "lucide-react";
-import TokenLogo from "@/components/ui/TokenLogo";
 import SafetyNote from "@/components/ui/SafetyNote";
-import ProfileBox, { CELL, CELLS, PILL, PILL_MAIN } from "@/components/profile/ProfileBox";
-import { useStockMarkets } from "@/hooks/useMarketsData";
-import MarketHighlights from "@/components/markets/terminal/MarketHighlights";
-import StockHeatmap from "@/components/markets/terminal/StockHeatmap";
-import { useMarketBoard } from "@/hooks/useMarketBoard";
-import { STOCK_LIST_HREF } from "@/lib/constants/destinations";
-import { mostTraded } from "@/lib/markets/most-traded";
-import { ENTRIES, GROUPS, PLACE_HREF } from "@/lib/nav/directory";
+import HomeTerminal from "@/components/home/HomeTerminal";
+import type { WalletAppState } from "@/hooks/useWalletApp";
+import ProfileBox, { CELL, CELLS, PILL } from "@/components/profile/ProfileBox";
+import { ENTRIES, GROUPS } from "@/lib/nav/directory";
 
 /** Names, notes and addresses come from the directory, so a thing is called the same everywhere. */
 const entry = (id: string) => ENTRIES.find((e) => e.id === id)!;
@@ -78,8 +73,6 @@ const NEW = new Set(["sell-many", "smart-deposit", "borrow"]);
 const START = ["swap", "sell-many", "smart-deposit", "borrow", "orders", "auto-invest", "index", "chart", "tokens", "lend", "vaults", "compare", "send-gift", "receive-gift", "launch"];
 const YOURS = ["holdings", "my-orders", "creator", "drops"];
 
-const usd = (n: number) => `$${n.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
-
 /** One folded row of the More box, the same as on the profile. */
 function Fold({ title, note, children }: { title: string; note?: string; children: React.ReactNode }) {
   return (
@@ -96,68 +89,12 @@ function Fold({ title, note, children }: { title: string; note?: string; childre
   );
 }
 
-/** Home, laid out like the profile: one navy box, the heat map, then plain boxes, extras folded at the bottom. */
-export default function SimpleStart() {
-  const { stocks, loading } = useStockMarkets();
-  const popular = mostTraded(stocks, 6);
-  const board = useMarketBoard();
+/** Home: the three-column ledger terminal, then every place to start, extras folded at the bottom. */
+export default function SimpleStart({ app, guest, onRequestConnect }: { app: WalletAppState; guest?: boolean; onRequestConnect?: () => void }) {
 
   return (
-    <div className="mx-auto w-full max-w-6xl space-y-5 pb-8">
-      <section aria-labelledby="home-title" className="pulse-surface pulse-solid w-full min-w-0 p-4 sm:p-7">
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-          <div className="min-w-0">
-            <h1 id="home-title" className="text-2xl font-black leading-tight sm:text-3xl">Tokenized US stocks on Base</h1>
-            <p className="pt-1 text-sm text-[var(--ink-soft)]">Buy with USDC or ETH. They stay in your own wallet.</p>
-          </div>
-          <div className="flex flex-wrap items-center gap-2">
-            <Link href={PLACE_HREF.swap} className={PILL}>Swap</Link>
-            <Link href={PLACE_HREF.earn} className={PILL}>Earn</Link>
-            <Link href={STOCK_LIST_HREF} className={PILL_MAIN}>Buy a stock</Link>
-          </div>
-        </div>
-
-        <div className="mt-5 border-t border-[var(--border-subtle)] pt-5">
-          <div className="flex items-center justify-between gap-3 pb-3">
-            <h2 className="text-sm font-bold">Popular today</h2>
-            <Link href={STOCK_LIST_HREF} className="flex min-h-11 items-center text-xs font-bold underline-offset-4 hover:underline">
-              See all stocks
-            </Link>
-          </div>
-          {popular.length === 0 ? (
-            <p role="status" className="text-xs text-[var(--ink-soft)]">{loading ? "Loading prices…" : "Prices are not available right now."}</p>
-          ) : (
-            <ul className="flex snap-x gap-2 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-              {popular.map((s) => (
-                <li key={s.address} className="shrink-0 snap-start">
-                  <Link href={`/trade?token=${s.address}`} className="flex min-h-12 items-center gap-2 rounded-full border border-[var(--border-subtle)] py-1.5 pl-1.5 pr-4 hover:bg-white/10">
-                    <TokenLogo address={s.address} symbol={s.symbol} size={32} />
-                    <span className="whitespace-nowrap text-xs tabular-nums">
-                      <span className="block font-bold">{s.symbol}</span>
-                      <span className="block text-[var(--ink-soft)]">
-                        {usd(s.price)}
-                        {/* The feed sends 0 when it has no change figure, so 0 is not shown. */}
-                        {s.change24h !== 0 && (
-                          <span className="ml-1 font-bold">
-                            {s.change24h > 0 ? "+" : ""}
-                            {s.change24h.toFixed(2)}%
-                          </span>
-                        )}
-                      </span>
-                    </span>
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          )}
-        </div>
-      </section>
-
-      <StockHeatmap items={board.items} loading={board.loading} />
-
-      <ProfileBox title="Market highlights" note="Live from Base" actions={<Link href="/explore" className={PILL}>Open Markets</Link>}>
-        <MarketHighlights items={board.items} loading={board.loading} />
-      </ProfileBox>
+    <div className="mx-auto w-full space-y-5 pb-8">
+      <HomeTerminal app={app} guest={guest} onRequestConnect={onRequestConnect} />
 
       <ProfileBox title="Start here" note="Everything you can do in the app">
         <nav aria-label="Start here">

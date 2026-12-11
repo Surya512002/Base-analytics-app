@@ -16,7 +16,7 @@ import {
   ExternalLink,
   Search,
 } from "lucide-react";
-import AppLogo from "@/components/ui/AppLogo";
+import NetworkPill from "@/components/shell/NetworkPill";
 import ThemeToggle from "@/components/ui/ThemeToggle";
 import LanguageSelector from "@/components/ui/LanguageSelector";
 import CommandPalette from "@/components/shell/CommandPalette";
@@ -93,14 +93,18 @@ export default function AppHeader({
   };
 
   return (
-    <header className="sticky top-0 z-50 w-full pt-[env(safe-area-inset-top,0px)]">
+    <header className="ledger-header sticky top-0 z-50 w-full pt-[env(safe-area-inset-top,0px)]">
       <div className="app-container">
-        <div className="mt-2.5 flex min-w-0 items-center justify-between gap-3 rounded-[20px] border border-[var(--card-edge)] bg-[var(--surface)]/85 px-2.5 py-2 shadow-[var(--card-shadow)] backdrop-blur-xl sm:px-3">
-          {/* Left: Brand Logo & Title */}
-          <Link href="/" className="group flex min-w-0 items-center gap-2.5 sm:shrink-0">
-            <AppLogo size="sm" />
-            <span className="font-display truncate text-base font-bold tracking-tight text-[var(--ink)] sm:text-xl">
-              Base Analytics
+        <div className="flex min-h-[60px] min-w-0 items-center justify-between gap-4">
+          {/* Left: crosshair mark and name */}
+          <Link href="/" className="group flex min-w-0 items-center gap-2.5 sm:shrink-0" aria-label="Base Analytics, home">
+            <svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" strokeWidth="1.4" aria-hidden className="shrink-0 text-[var(--ink)]">
+              <circle cx="11" cy="11" r="7.5" />
+              <path d="M11 0v6M11 16v6M0 11h6M16 11h6" />
+            </svg>
+            <span className="min-w-0 leading-tight">
+              <span className="ledger-brand block truncate text-[var(--ink)]">BASE ANALYTICS</span>
+              <span className="ledger-kicker hidden sm:block">Institutional · Base network 8453</span>
             </span>
           </Link>
 
@@ -108,14 +112,14 @@ export default function AppHeader({
           <nav aria-label="Main" className="hidden min-w-0 flex-1 text-[15px] lg:block">
             <ActivePlace tab={tab}>
               {(place) => (
-                <ul className="flex items-center gap-1">
+                <ul className="flex items-center gap-5">
                   {TOP_NAV.map((id) => (
                     <li key={id}>
                       <Link
                         href={id === "account" ? profileHref : PLACE_HREF[id]}
                         aria-current={place === id ? "page" : undefined}
-                        className={`block whitespace-nowrap rounded-xl px-3 py-2 font-bold transition-colors ${
-                          place === id ? "bg-[var(--select)] text-[var(--on-select)]" : "text-[var(--ink-muted)] hover:bg-[var(--surface-2)] hover:text-[var(--ink)]"
+                        className={`ledger-tab block whitespace-nowrap py-[19px] text-[13px] transition-colors ${
+                          place === id ? "ledger-tab-on text-[var(--ink)]" : "text-[var(--ink-muted)] hover:text-[var(--ink)]"
                         }`}
                       >
                         {t.nav[id]}
@@ -129,6 +133,7 @@ export default function AppHeader({
 
           {/* Right: ONE Unified Account Area */}
           <div className="flex shrink-0 items-center gap-2">
+            <NetworkPill />
             <button
               type="button"
               aria-label="Search tokens and pages"

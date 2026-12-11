@@ -8,7 +8,7 @@ vi.mock("@/hooks/useMarketsData", () => ({ useStockMarkets: () => ({ stocks: [],
 
 describe("Home", () => {
   it("links to every place in the app, and shows no price before one arrives", () => {
-    const html = renderToStaticMarkup(createElement(SimpleStart));
+    const html = renderToStaticMarkup(createElement(SimpleStart, { app: {} as never, guest: true }));
     const missing = ENTRIES.filter((e) => !html.includes(`href="${e.href.replace(/&/g, "&amp;")}"`));
     expect(missing.map((e) => e.id)).toEqual([]);
     expect(html).toContain("Loading prices…");

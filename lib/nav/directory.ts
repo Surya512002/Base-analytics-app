@@ -5,7 +5,7 @@
 import { AUTO_INVEST_HREF, BORROW_HREF, INDEX_HREF, LIMIT_ORDERS_HREF, MY_ORDERS_HREF, MY_STOCKS_HREF, SELL_MANY_HREF, SMART_DEPOSIT_HREF, STOCK_LIST_HREF } from "@/lib/constants/destinations";
 import { DROPS_CONTRACT } from "@/lib/drops/client";
 
-export type PlaceId = "home" | "swap" | "markets" | "earn" | "gifts" | "launch" | "account";
+export type PlaceId = "home" | "swap" | "markets" | "earn" | "automate" | "gifts" | "launch" | "account";
 
 /** Where each menu item goes. Labels come from the translations (`t.nav[id]`). */
 export const PLACE_HREF: Record<PlaceId, string> = {
@@ -13,6 +13,7 @@ export const PLACE_HREF: Record<PlaceId, string> = {
   swap: "/swap",
   markets: STOCK_LIST_HREF,
   earn: "/lend",
+  automate: LIMIT_ORDERS_HREF,
   gifts: "/?tab=basehub",
   launch: "/launch",
   account: "/profile",
@@ -22,7 +23,7 @@ export const PLACE_HREF: Record<PlaceId, string> = {
  * Computer menu and phone bottom bar. Swap lives inside Markets (buy and sell beside the chart, /swap for any
  * token pair), so trading is one place. Gifts and Launch are reached from Home and search on phones.
  */
-export const TOP_NAV: PlaceId[] = ["home", "markets", "earn", "gifts", "launch", "account"];
+export const TOP_NAV: PlaceId[] = ["home", "earn", "automate", "launch", "gifts", "markets", "account"];
 export const DOCK_NAV: PlaceId[] = ["home", "markets", "earn", "gifts", "account"];
 
 export type Entry = {

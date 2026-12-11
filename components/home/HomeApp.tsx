@@ -241,7 +241,7 @@ export default function HomeApp({ initialToken, forceTab, initialLaunchView }: H
         )}
 
         <div className="tab-content-enter w-full min-w-0">
-          {activeTab === "launchpad" && !forceTab && <SimpleStart />}
+          {activeTab === "launchpad" && !forceTab && <SimpleStart app={app} guest={guest} onRequestConnect={openConnect} />}
           {!booted ? (
             forceTab && <TabSkeleton />
           ) : (
