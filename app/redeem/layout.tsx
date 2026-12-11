@@ -33,7 +33,7 @@ export const metadata: Metadata = {
           name: "Redeem Base Voucher",
           url: `${APP_URL}/redeem`,
           splashImageUrl: `${APP_URL}/splash.png`,
-          splashBackgroundColor: "#0B0F19",
+          splashBackgroundColor: "#F5F3EE",
         },
       },
     }),

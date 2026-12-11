@@ -81,7 +81,7 @@ export const metadata: Metadata = {
           name: "Base Analytics",
           url: APP_URL,
           splashImageUrl: `${APP_URL}/splash.png`,
-          splashBackgroundColor: "#0B0F19",
+          splashBackgroundColor: "#F5F3EE",
         },
       },
     }),
