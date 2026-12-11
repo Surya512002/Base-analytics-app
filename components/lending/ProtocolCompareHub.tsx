@@ -318,6 +318,7 @@ export default function ProtocolCompareHub({
               <button
                 key={sym}
                 type="button"
+                aria-label={sym}
                 aria-pressed={selectedStockSymbol === sym}
                 // A chip only changes what is compared here; opening the stock's own markets is the button beside the title.
                 onClick={() => setSelectedStockSymbol(sym)}
