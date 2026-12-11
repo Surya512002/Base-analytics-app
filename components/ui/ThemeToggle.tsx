@@ -16,8 +16,8 @@ export function getInitialTheme(): ThemeMode {
   } catch {
     // ignore localStorage errors
   }
-  // Base blue night is the app look; light and system stay one tap away.
-  return "dark";
+  // Parchment (light) is the app look; the espresso dark version is one tap away.
+  return "light";
 }
 
 export function applyTheme(theme: ThemeMode) {

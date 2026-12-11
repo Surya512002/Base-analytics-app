@@ -24,6 +24,7 @@ export interface TranslationDictionary {
     markets: string;
     trade: string;
     earn: string;
+    automate: string;
     gifts: string;
     launch: string;
     account: string;

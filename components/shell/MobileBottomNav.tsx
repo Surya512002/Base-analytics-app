@@ -41,7 +41,7 @@ export default function MobileBottomNav({ tab, walletAddress }: { tab?: AppTab; 
                 >
                   {active && <ActivePill layoutId="mobile-dock-pill" className="bg-[var(--select)]" />}
                   <Icon size={19} aria-hidden strokeWidth={active ? 2.3 : 1.8} />
-                  <span className="dock-label max-w-full truncate text-[13px] leading-tight">{t.nav[id]}</span>
+                  <span className="dock-label max-w-full truncate text-[13px] leading-tight">{/* "Borrow & Earn" is too long for a dock slot; the dock shows "Earn". */ t.nav[id].split(" & ").pop()}</span>
                 </Link>
               );
             })}
