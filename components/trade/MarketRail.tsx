@@ -125,8 +125,8 @@ export default function MarketRail({
                 <span className="flex min-w-0 items-center gap-1.5">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   {m.iconUrl ? <img src={m.iconUrl} alt="" className="h-5 w-5 shrink-0 rounded-full" /> : <span className="grid h-5 w-5 shrink-0 place-items-center rounded-full bg-[var(--surface-2)] text-[8px] font-bold">{m.symbol.slice(0, 2)}</span>}
-                  <span className="truncate text-[13px] font-bold text-[var(--ink)]">{m.symbol}</span>
-                  {m.kind === "stock" && <span className="rounded bg-blue-500/10 px-1 text-[8px] font-bold uppercase text-blue-600">stock</span>}
+                  <span className="shrink-0 text-[13px] font-bold text-[var(--ink)]">{m.symbol}</span>
+                  {m.kind === "stock" && <span className="min-w-0 truncate rounded bg-blue-500/10 px-1 text-[8px] font-bold uppercase text-blue-600">stock</span>}
                 </span>
                 <span className="text-right text-xs font-semibold tabular-nums text-[var(--ink)]">{m.priceUsd != null ? formatPrice(m.priceUsd) : "—"}</span>
                 <span className={`flex items-center justify-end gap-0.5 text-[11px] font-semibold tabular-nums ${m.change24h == null ? "text-[var(--ink-muted)]" : up ? "text-green-600" : "text-red-600"}`}>

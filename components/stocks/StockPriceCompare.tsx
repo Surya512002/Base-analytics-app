@@ -33,8 +33,8 @@ export default function StockPriceCompare({
   const wide = gap != null && Math.abs(gap) >= WIDE_GAP_PCT;
 
   return (
-    <section aria-label={`${symbol} prices`} className={`rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-2)] p-3 text-xs ${className}`}>
-      <dl className={statusOnly ? "flex flex-wrap items-center gap-x-4 gap-y-1" : "grid grid-cols-3 gap-2"}>
+    <section aria-label={`${symbol} prices`} className={`@container rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-2)] p-3 text-xs ${className}`}>
+      <dl className={statusOnly ? "flex flex-wrap items-center gap-x-4 gap-y-1" : "grid grid-cols-2 gap-2 @sm:grid-cols-3"}>
         {!statusOnly && (
         <>
         <div>

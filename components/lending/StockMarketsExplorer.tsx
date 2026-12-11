@@ -81,6 +81,9 @@ const FIRST_STOCKS = 8;
 /** Markets shown when a stock opens, before "Show more". */
 const FIRST_MARKETS = 4;
 
+const SOURCE_NAMES: Record<string, string> = { aave_v4: "Aave V4", uniswap_v3: "Uniswap V3", uniswap_v4: "Uniswap V4", pancakeswap: "PancakeSwap", ipor: "IPOR" };
+const sourceName = (key: string) => SOURCE_NAMES[key] ?? key.charAt(0).toUpperCase() + key.slice(1).replace(/_/g, " ");
+
 export default function StockMarketsExplorer({
   markets,
   rows,
@@ -178,7 +181,10 @@ export default function StockMarketsExplorer({
       .filter((r) => !listed.has(r.address.toLowerCase()) && matches(r.symbol, r.name, r.address))
       .sort((a, b) => (sort === "price" ? (b.priceUsd ?? -1) - (a.priceUsd ?? -1) : a.symbol.localeCompare(b.symbol)));
   }, [showAllStocks, mode, venue, markets, rows, matches, sort]);
-  const failed = Object.entries(protocolErrors).filter(([, error]) => Boolean(error));
+  // Names only: a slow source is retried on the next refresh, so its raw error text is noise.
+  const failed = Object.entries(protocolErrors)
+    .filter(([, error]) => Boolean(error))
+    .map(([key]) => sourceName(key));
 
   const stats = useMemo(() => {
     const flat = allGroups.flatMap((g) => g.markets);
@@ -202,16 +208,17 @@ export default function StockMarketsExplorer({
 
   return (
     <section className="space-y-4">
-      {failed.map(([protocol, error]) => (
-        <div key={protocol} role="alert" className="flex items-center justify-between gap-2 rounded-xl border border-amber-500/20 bg-amber-500/10 p-3 text-xs text-amber-800 dark:text-amber-200">
-          <span className="flex items-center gap-2">
-            <AlertTriangle size={14} className="shrink-0" /> Couldn&apos;t load <strong>{protocol.toUpperCase()}</strong>: {error}
+      {failed.length > 0 && (
+        <p role="status" className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-[var(--ink-muted)]">
+          <AlertTriangle size={13} className="shrink-0" aria-hidden />
+          <span>
+            {failed.join(", ")} didn&apos;t answer in time. Their pools appear on the next refresh, every 20 seconds.
           </span>
-          <button type="button" onClick={onRetryProtocol} className="cursor-pointer rounded-lg bg-amber-500/20 px-2.5 py-1.5 font-bold hover:bg-amber-500/30">
-            Retry
+          <button type="button" onClick={onRetryProtocol} className="cursor-pointer font-bold text-[var(--ink)] underline underline-offset-2">
+            Try now
           </button>
-        </div>
-      ))}
+        </p>
+      )}
 
       {/* Summary */}
       <div className={`${CELLS} grid-cols-2 lg:grid-cols-4`}>

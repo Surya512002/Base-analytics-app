@@ -5,6 +5,7 @@ import Link from "next/link";
 import { formatUnits, parseUnits, type Address } from "viem";
 import { AlertTriangle, HandCoins, Loader2 } from "lucide-react";
 import StockRiskModal from "@/components/compliance/StockRiskModal";
+import TokenLogo from "@/components/ui/TokenLogo";
 import { useCompliance } from "@/hooks/useCompliance";
 import { readBorrowAccount, type useIndexBorrow } from "@/hooks/useIndexBorrow";
 import { INDEX_HREF } from "@/lib/constants/destinations";
@@ -195,6 +196,7 @@ export default function IndexBorrowCard({ walletAddress, connType, preferred, bo
               {held.map((s) => (
                 <label key={s.symbol} className="flex min-h-11 cursor-pointer items-center gap-2 rounded-xl border border-[var(--border-subtle)] px-3 text-xs">
                   <input type="checkbox" checked={!off.includes(s.symbol)} onChange={(e) => { setUnticked(e.target.checked ? off.filter((x) => x !== s.symbol) : [...off, s.symbol]); setAmount(null); setReviewing(false); }} />
+                  <TokenLogo address={s.address} symbol={s.symbol} size={20} alt="" />
                   <span className="font-black text-[var(--ink)]">{s.symbol}</span>
                   <span className="flex-1 text-right tabular-nums text-[var(--ink-muted)]">
                     {money(tokens(s.walletRaw, s.decimals) * s.priceUsd)} · {s.collateralFactor}% counts as security

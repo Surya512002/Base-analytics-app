@@ -228,7 +228,7 @@ export default function ProfileHeader({
             <a
               href={`/pay/${address.toLowerCase()}`}
               title={isOwner ? "View & share your personal Pay Link" : "Pay or tip this creator on Base"}
-              className="pop-pill flex-1 sm:flex-initial flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-full border border-white/25 bg-white/15 text-xs font-bold text-white hover:bg-white/25 transition cursor-pointer"
+              className="pop-pill flex-1 sm:flex-initial flex items-center justify-center gap-1.5 whitespace-nowrap px-2.5 sm:px-3.5 py-2.5 rounded-full border border-white/25 bg-white/15 text-xs font-bold text-white hover:bg-white/25 transition cursor-pointer"
             >
               <Zap size={14} className="text-emerald-200" />
               <span>{isOwner ? "My Pay Link" : "Pay / Tip"}</span>
@@ -238,7 +238,7 @@ export default function ProfileHeader({
             <button
               type="button"
               onClick={shareProfile}
-              className="pop-pill flex-1 sm:flex-initial flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-full border border-[var(--border-subtle)] bg-[var(--surface-2)] text-xs font-bold text-[var(--ink)] hover:bg-[var(--border-subtle)]/40 transition cursor-pointer"
+              className="pop-pill flex-1 sm:flex-initial flex items-center justify-center gap-1.5 whitespace-nowrap px-2.5 sm:px-3.5 py-2.5 rounded-full border border-[var(--border-subtle)] bg-[var(--surface-2)] text-xs font-bold text-[var(--ink)] hover:bg-[var(--border-subtle)]/40 transition cursor-pointer"
             >
               {copiedLink ? <Check size={14} className="text-emerald-500" /> : <Share2 size={14} />}
               <span>{copiedLink ? "Link Copied!" : "Share profile"}</span>
@@ -249,7 +249,7 @@ export default function ProfileHeader({
               <button
                 type="button"
                 onClick={() => setDrawerOpen(true)}
-                className="pop-pill flex-1 sm:flex-initial flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-full font-black text-xs bg-[var(--brand)] text-white hover:bg-[var(--brand-hover)] transition shadow-xs cursor-pointer"
+                className="pop-pill flex-1 sm:flex-initial flex items-center justify-center gap-1.5 whitespace-nowrap px-3 sm:px-4 py-2.5 rounded-full font-black text-xs bg-[var(--brand)] text-white hover:bg-[var(--brand-hover)] transition shadow-xs cursor-pointer"
               >
                 <Edit3 size={14} />
                 <span>Edit profile</span>
