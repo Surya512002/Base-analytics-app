@@ -1,7 +1,8 @@
 /**
- * Link-preview images (X, Farcaster, Telegram, iMessage…), v5: Clean Cobalt.
+ * Link-preview images (X, Farcaster, Telegram, iMessage…), v6: Parchment ledger, matching the site.
  *
- * Flat cobalt with white type; gold only on gifts. Rules: readable at X's ~500px preview width
+ * Ivory paper, ink type, 1px hairlines, square corners; Newsreader headlines, JetBrains Mono figures,
+ * sage for gains and terracotta for losses, ochre only on gifts. Rules: readable at X's ~500px preview width
  * (nothing under 20px), one message per card, real data only — prices carry their timestamp,
  * nothing is invented when data is missing. Satori: flexbox only, every multi-child div has
  * display:flex.
@@ -12,22 +13,26 @@ import { OG_SECTIONS, type OgSection } from "./sections";
 
 const SITE = "baseanalytics.app";
 
-/** White text tones on the blue stage. */
+/** The site's light (Parchment) tokens from app/globals.css. */
 const W = {
-  strong: "#FFFFFF",
-  soft: "rgba(255,255,255,0.88)",
-  muted: "rgba(255,255,255,0.70)",
-  glass: "rgba(255,255,255,0.14)",
-  glassBorder: "rgba(255,255,255,0.28)",
-  ink: "#3466F0",
-  gold: "#FDE68A",
-  up: "#86EFAC",
-  down: "#FECACA",
+  strong: "#141413",
+  soft: "#2E2D2A",
+  muted: "#5C5A54",
+  glass: "#EBE8E0",
+  glassBorder: "#D8D3C8",
+  ink: "#F5F3EE",
+  gold: "#7A5A22",
+  up: "#3F6B4C",
+  down: "#9A4A3E",
 } as const;
 
-const RIBBON = "linear-gradient(90deg, #FDE68A 0%, #F59E0B 50%, #FDE68A 100%)";
+export const OG_FONT = { serif: "Newsreader", mono: "JetBrains Mono", sans: "Figtree" } as const;
+const SERIF = { fontFamily: OG_FONT.serif, fontWeight: 500 } as const;
+const MONO = { fontFamily: OG_FONT.mono } as const;
 
-/** The flat cobalt surface. */
+const RIBBON = "linear-gradient(90deg, #C9A45C 0%, #8A6A2E 50%, #C9A45C 100%)";
+
+/** Ivory paper with a hairline-ruled sheet, as on the site. */
 export function Frame({ children }: { children: ReactElement | ReactElement[] }) {
   return (
     <div
@@ -37,7 +42,8 @@ export function Frame({ children }: { children: ReactElement | ReactElement[] })
         display: "flex",
         flexDirection: "column",
         position: "relative",
-        backgroundColor: "#2F5FE0",
+        backgroundColor: "#F5F3EE",
+        border: "1px solid #D8D3C8",
         padding: "46px 56px",
         color: W.strong,
         fontFamily: "Figtree",
@@ -51,12 +57,10 @@ export function Frame({ children }: { children: ReactElement | ReactElement[] })
 
 export function Brand({ right }: { right?: string }) {
   return (
-    <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
+    <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", paddingBottom: 22, borderBottom: `1px solid ${W.glassBorder}` }}>
       <div style={{ display: "flex", alignItems: "center", gap: 16 }}>
-        <div style={{ display: "flex", borderRadius: 14, border: "2px solid rgba(255,255,255,0.35)" }}>
-          <BrandLogoMark size={56} />
-        </div>
-        <div style={{ display: "flex", fontSize: 34, fontWeight: 800, letterSpacing: -0.5 }}>Base Analytics</div>
+        <BrandLogoMark size={52} />
+        <div style={{ display: "flex", fontSize: 26, fontWeight: 800, letterSpacing: 3 }}>BASE ANALYTICS</div>
       </div>
       {right ? (
         <div
@@ -64,15 +68,14 @@ export function Brand({ right }: { right?: string }) {
             display: "flex",
             alignItems: "center",
             gap: 10,
-            fontSize: 22,
+            fontSize: 20,
             fontWeight: 800,
-            padding: "10px 18px",
-            borderRadius: 999,
-            border: `1px solid ${W.glassBorder}`,
-            backgroundColor: W.glass,
+            letterSpacing: 2,
+            textTransform: "uppercase",
+            color: W.muted,
           }}
         >
-          <div style={{ display: "flex", width: 12, height: 12, borderRadius: 999, backgroundColor: W.gold }} />
+          <div style={{ display: "flex", width: 10, height: 10, borderRadius: 999, backgroundColor: "#6F9A7C" }} />
           {right}
         </div>
       ) : (
@@ -84,18 +87,17 @@ export function Brand({ right }: { right?: string }) {
 
 export function Footer({ left, cta }: { left: string; cta: string }) {
   return (
-    <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginTop: "auto" }}>
-      <div style={{ display: "flex", fontSize: 24, color: W.muted, fontWeight: 700 }}>{left}</div>
+    <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginTop: "auto", paddingTop: 22, borderTop: `1px solid ${W.glassBorder}` }}>
+      <div style={{ display: "flex", fontSize: 22, color: W.muted, fontWeight: 500 }}>{left}</div>
       <div
         style={{
           display: "flex",
           fontSize: 26,
           fontWeight: 800,
           color: W.ink,
-          backgroundColor: "#FFFFFF",
+          backgroundColor: W.strong,
           padding: "14px 28px",
-          borderRadius: 18,
-          boxShadow: "0 14px 30px rgba(0,0,0,0.25)",
+          borderRadius: 2,
         }}
       >
         {cta}
@@ -112,7 +114,8 @@ function Pill({ children }: { children: string }) {
         fontSize: 22,
         fontWeight: 800,
         padding: "8px 16px",
-        borderRadius: 14,
+        borderRadius: 2,
+        color: W.soft,
         backgroundColor: W.glass,
         border: `1px solid ${W.glassBorder}`,
       }}
@@ -123,7 +126,7 @@ function Pill({ children }: { children: string }) {
 }
 
 /** A small four-point sparkle (two crossed bars). */
-function Sparkle({ x, y, size, color = "rgba(255,255,255,0.8)" }: { x: number; y: number; size: number; color?: string }) {
+function Sparkle({ x, y, size, color = "rgba(20,20,19,0.35)" }: { x: number; y: number; size: number; color?: string }) {
   const bar = size * 0.2;
   return (
     <div style={{ position: "absolute", left: x, top: y, width: size, height: size, display: "flex" }}>
@@ -137,13 +140,23 @@ function Sparkle({ x, y, size, color = "rgba(255,255,255,0.8)" }: { x: number; y
  * The open gift box from the app's claim screen: lid tilted up, the gift card peeking out,
  * gold ribbon and bow, sparkles around it. 440 x 440.
  */
-export function OgGiftBox({ label = "GIFT", value = "For you", dim = false }: { label?: string; value?: string; dim?: boolean }) {
+export function OgGiftBox(props: { label?: string; value?: string; dim?: boolean }) {
+  return (
+    <div style={{ position: "relative", width: 374, height: 374, display: "flex" }}>
+      <div style={{ position: "absolute", left: -33, top: -33, width: 440, height: 440, display: "flex", transform: "scale(0.85)" }}>
+        <GiftBoxDrawing {...props} />
+      </div>
+    </div>
+  );
+}
+
+function GiftBoxDrawing({ label = "GIFT", value = "For you", dim = false }: { label?: string; value?: string; dim?: boolean }) {
   const body = dim
-    ? "linear-gradient(160deg, #6B7A99 0%, #4A5568 50%, #1F2937 100%)"
-    : "linear-gradient(160deg, #4C86FF 0%, #2F5FE0 45%, #0A3FB0 100%)";
-  const lid = dim ? "linear-gradient(160deg, #94A0B8 0%, #4A5568 100%)" : "linear-gradient(160deg, #6A97FF 0%, #3466F0 100%)";
-  const card = dim ? "linear-gradient(135deg, #4A5568 0%, #334155 100%)" : "linear-gradient(135deg, #3466F0 0%, #4C82FF 100%)";
-  const valueSize = value.length > 14 ? 28 : value.length > 9 ? 36 : 44;
+    ? "linear-gradient(160deg, #BDB7AB 0%, #A39C8F 50%, #8F897D 100%)"
+    : "linear-gradient(160deg, #3A3833 0%, #2E2D2A 45%, #141413 100%)";
+  const lid = dim ? "linear-gradient(160deg, #D6D0C4 0%, #A39C8F 100%)" : "linear-gradient(160deg, #46433D 0%, #2E2D2A 100%)";
+  const card = dim ? "linear-gradient(135deg, #EBE8E0 0%, #E2DED4 100%)" : "linear-gradient(135deg, #FAF9F6 0%, #F5F3EE 100%)";
+  const valueSize = value.length > 14 ? 24 : value.length > 7 ? 30 : 42;
   return (
     <div style={{ position: "relative", width: 440, height: 440, display: "flex" }}>
       <div
@@ -155,7 +168,7 @@ export function OgGiftBox({ label = "GIFT", value = "For you", dim = false }: { 
           height: 400,
           display: "flex",
           borderRadius: 999,
-          backgroundImage: "radial-gradient(circle, rgba(253,230,138,0.40) 0%, rgba(253,230,138,0) 62%)",
+          backgroundImage: "radial-gradient(circle, rgba(201,164,92,0.28) 0%, rgba(201,164,92,0) 62%)",
         }}
       />
       <Sparkle x={14} y={128} size={26} />
@@ -177,15 +190,16 @@ export function OgGiftBox({ label = "GIFT", value = "For you", dim = false }: { 
           flexDirection: "column",
           gap: 12,
           padding: "16px 20px",
-          borderRadius: 22,
+          borderRadius: 6,
+          color: W.strong,
           backgroundImage: card,
-          border: "2px solid rgba(255,255,255,0.38)",
-          boxShadow: "0 18px 40px rgba(0,0,0,0.25)",
+          border: "1px solid #D8D3C8",
+          boxShadow: "0 12px 28px rgba(20,20,19,0.14)",
           transform: "rotate(-6deg)",
         }}
       >
         <div style={{ display: "flex", fontSize: 20, fontWeight: 800, letterSpacing: 4 }}>{label}</div>
-        <div style={{ display: "flex", fontSize: valueSize, fontWeight: 800, letterSpacing: -1, lineHeight: 1 }}>{value}</div>
+        <div style={{ display: "flex", ...SERIF, fontSize: valueSize, letterSpacing: -1, lineHeight: 1 }}>{value}</div>
       </div>
 
       {/* box body */}
@@ -199,7 +213,7 @@ export function OgGiftBox({ label = "GIFT", value = "For you", dim = false }: { 
           display: "flex",
           borderRadius: 52,
           backgroundImage: body,
-          boxShadow: "0 30px 60px rgba(5,15,50,0.45)",
+          boxShadow: "0 24px 48px rgba(20,20,19,0.22)",
           overflow: "hidden",
         }}
       >
@@ -212,10 +226,10 @@ export function OgGiftBox({ label = "GIFT", value = "For you", dim = false }: { 
             width: 300,
             height: 80,
             display: "flex",
-            backgroundImage: "linear-gradient(180deg, rgba(255,255,255,0.20) 0%, rgba(255,255,255,0) 100%)",
+            backgroundImage: "linear-gradient(180deg, rgba(255,255,255,0.10) 0%, rgba(255,255,255,0) 100%)",
           }}
         />
-        <div style={{ position: "absolute", left: 30, top: 150, display: "flex", fontSize: 20, fontWeight: 800, letterSpacing: 4, color: "rgba(255,255,255,0.72)" }}>
+        <div style={{ position: "absolute", left: 30, top: 150, display: "flex", fontSize: 20, fontWeight: 800, letterSpacing: 4, color: dim ? "rgba(20,20,19,0.55)" : "rgba(245,243,238,0.72)" }}>
           BASE
         </div>
       </div>
@@ -231,8 +245,8 @@ export function OgGiftBox({ label = "GIFT", value = "For you", dim = false }: { 
             height: 54,
             display: "flex",
             borderRadius: "50% 50% 10% 50%",
-            border: "6px solid #FCD34D",
-            backgroundImage: "linear-gradient(135deg, #FDE68A 0%, #F59E0B 100%)",
+            border: "6px solid #C9A45C",
+            backgroundImage: "linear-gradient(135deg, #D9BD84 0%, #8A6A2E 100%)",
             transform: "rotate(-24deg)",
           }}
         />
@@ -245,8 +259,8 @@ export function OgGiftBox({ label = "GIFT", value = "For you", dim = false }: { 
             height: 54,
             display: "flex",
             borderRadius: "50% 50% 50% 10%",
-            border: "6px solid #FCD34D",
-            backgroundImage: "linear-gradient(225deg, #FDE68A 0%, #F59E0B 100%)",
+            border: "6px solid #C9A45C",
+            backgroundImage: "linear-gradient(225deg, #D9BD84 0%, #8A6A2E 100%)",
             transform: "rotate(24deg)",
           }}
         />
@@ -259,8 +273,8 @@ export function OgGiftBox({ label = "GIFT", value = "For you", dim = false }: { 
             height: 36,
             display: "flex",
             borderRadius: 999,
-            backgroundColor: "#FBBF24",
-            border: "4px solid #FDE68A",
+            backgroundColor: "#A9823F",
+            border: "4px solid #D9BD84",
           }}
         />
         <div
@@ -273,7 +287,7 @@ export function OgGiftBox({ label = "GIFT", value = "For you", dim = false }: { 
             display: "flex",
             borderRadius: 22,
             backgroundImage: lid,
-            boxShadow: "0 14px 30px rgba(5,15,50,0.35)",
+            boxShadow: "0 10px 24px rgba(20,20,19,0.18)",
             overflow: "hidden",
           }}
         >
@@ -286,7 +300,7 @@ export function OgGiftBox({ label = "GIFT", value = "For you", dim = false }: { 
               width: 340,
               height: 34,
               display: "flex",
-              backgroundImage: "linear-gradient(180deg, rgba(255,255,255,0.28) 0%, rgba(255,255,255,0) 100%)",
+              backgroundImage: "linear-gradient(180deg, rgba(255,255,255,0.12) 0%, rgba(255,255,255,0) 100%)",
             }}
           />
         </div>
@@ -303,7 +317,7 @@ export interface ShareStockRow {
   change24h: number;
 }
 
-const FEATURES = ["Markets", "Trade", "Earn", "Gifts"] as const;
+const FEATURES = ["Buy stocks", "Borrow USDC", "Earn", "Gifts"] as const;
 
 export function renderHomeShareCard(input: { stocks: ShareStockRow[]; asOf: Date | null }): ReactElement {
   const rows = input.stocks.slice(0, 4);
@@ -320,20 +334,16 @@ export function renderHomeShareCard(input: { stocks: ShareStockRow[]; asOf: Date
 
       <div style={{ display: "flex", flex: 1, alignItems: "center", gap: 20, marginTop: 6 }}>
         <div style={{ display: "flex", flexDirection: "column", flex: 1 }}>
-          <div style={{ display: "flex", flexDirection: "column", fontSize: 70, fontWeight: 800, lineHeight: 1.04, letterSpacing: -2 }}>
-            <div style={{ display: "flex" }}>Tokenized stocks,</div>
-            <div style={{ display: "flex" }}>
-              <span style={{ color: W.gold }}>simply</span>&nbsp;on Base.
-            </div>
-          </div>
-          <div style={{ display: "flex", fontSize: 28, color: W.soft, marginTop: 18, lineHeight: 1.35 }}>
-            Explore, swap, borrow and send gifts in one calm app.
+          <div style={{ display: "flex", fontSize: 20, fontWeight: 800, letterSpacing: 3, color: W.muted }}>PROGRAMMABLE STOCK MARKETS</div>
+          <div style={{ display: "flex", ...SERIF, fontSize: 68, lineHeight: 1.04, letterSpacing: -2, marginTop: 10 }}>Tokenized US Equities on Base.</div>
+          <div style={{ display: "flex", fontSize: 28, color: W.soft, marginTop: 12, lineHeight: 1.35 }}>
+            Own US stocks in your own wallet. Borrow USDC against them.
           </div>
 
           {hasPrices ? (
-            <div style={{ display: "flex", flexDirection: "column", marginTop: 26 }}>
-              <div style={{ display: "flex", gap: 12 }}>
-                {rows.map((r) => {
+            <div style={{ display: "flex", flexDirection: "column", marginTop: 22 }}>
+              <div style={{ display: "flex", borderTop: `1px solid ${W.glassBorder}`, borderBottom: `1px solid ${W.glassBorder}` }}>
+                {rows.map((r, i) => {
                   const up = r.change24h >= 0;
                   return (
                     <div
@@ -341,18 +351,17 @@ export function renderHomeShareCard(input: { stocks: ShareStockRow[]; asOf: Date
                       style={{
                         display: "flex",
                         flexDirection: "column",
-                        padding: "10px 14px",
-                        borderRadius: 16,
-                        backgroundColor: W.glass,
-                        border: `1px solid ${W.glassBorder}`,
+                        flex: 1,
+                        padding: "12px 16px",
+                        borderLeft: i === 0 ? "none" : `1px solid ${W.glassBorder}`,
                       }}
                     >
                       <div style={{ display: "flex", fontSize: 22, fontWeight: 800 }}>{r.symbol}</div>
-                      <div style={{ display: "flex", alignItems: "baseline", gap: 8 }}>
-                        <div style={{ display: "flex", fontSize: 20, color: W.soft }}>
+                      <div style={{ display: "flex", alignItems: "baseline", gap: 10, marginTop: 4, ...MONO }}>
+                        <div style={{ display: "flex", fontSize: 21, color: W.soft }}>
                           ${r.price.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                         </div>
-                        <div style={{ display: "flex", fontSize: 20, fontWeight: 800, color: up ? W.up : W.down }}>
+                        <div style={{ display: "flex", fontSize: 21, fontWeight: 700, color: up ? W.up : W.down }}>
                           {up ? "+" : ""}
                           {r.change24h.toFixed(1)}%
                         </div>
@@ -361,7 +370,7 @@ export function renderHomeShareCard(input: { stocks: ShareStockRow[]; asOf: Date
                   );
                 })}
               </div>
-              <div style={{ display: "flex", fontSize: 20, color: W.muted, marginTop: 8 }}>Prices as of {asOf}</div>
+              <div style={{ display: "flex", fontSize: 20, color: W.muted, marginTop: 10, ...MONO }}>Prices as of {asOf}</div>
             </div>
           ) : (
             <div style={{ display: "flex", gap: 12, marginTop: 28 }}>
@@ -386,7 +395,7 @@ export function renderSectionCard(section: OgSection): ReactElement {
     <Frame>
       <Brand right="Built on Base" />
       <div style={{ display: "flex", flexDirection: "column", flex: 1, justifyContent: "center", maxWidth: 860 }}>
-        <div style={{ display: "flex", fontSize: 88, fontWeight: 800, lineHeight: 1.05, letterSpacing: -2 }}>{headline}</div>
+        <div style={{ display: "flex", ...SERIF, fontSize: 88, lineHeight: 1.05, letterSpacing: -2 }}>{headline}</div>
         <div style={{ display: "flex", fontSize: 36, color: W.soft, marginTop: 22, lineHeight: 1.3 }}>{note}</div>
       </div>
       <Footer left="Independent app. Not affiliated with Base or Coinbase." cta={SITE} />
@@ -405,7 +414,7 @@ export function renderIndexCard(index: { weights: Record<string, number>; rules:
     <Frame>
       <Brand right="Built on Base" />
       <div style={{ display: "flex", flexDirection: "column", flex: 1, justifyContent: "center" }}>
-        <div style={{ display: "flex", fontSize: 58, fontWeight: 800, letterSpacing: -1.5 }}>A stock index on Base</div>
+        <div style={{ display: "flex", ...SERIF, fontSize: 62, letterSpacing: -1.5 }}>A stock index on Base</div>
         <div style={{ display: "flex", fontSize: 28, color: W.soft, marginTop: 6 }}>
           {`${rows.length} stocks · at least ${index.rules.cashPct}% cash · no company above ${index.rules.maxPct}%`}
         </div>
@@ -415,10 +424,10 @@ export function renderIndexCard(index: { weights: Record<string, number>; rules:
               {column.map(([symbol, pct]) => (
                 <div key={symbol} style={{ display: "flex", alignItems: "center", gap: 14 }}>
                   <div style={{ display: "flex", width: 150, fontSize: 28, fontWeight: 800 }}>{symbol}</div>
-                  <div style={{ display: "flex", flex: 1, height: 16, borderRadius: 999, backgroundColor: W.glass }}>
-                    <div style={{ display: "flex", width: `${(pct / widest) * 100}%`, height: 16, borderRadius: 999, backgroundColor: W.gold }} />
+                  <div style={{ display: "flex", flex: 1, height: 14, borderRadius: 1, backgroundColor: W.glass }}>
+                    <div style={{ display: "flex", width: `${(pct / widest) * 100}%`, height: 14, borderRadius: 1, backgroundColor: W.strong }} />
                   </div>
-                  <div style={{ display: "flex", width: 110, justifyContent: "flex-end", fontSize: 28, fontWeight: 800 }}>{`${pct}%`}</div>
+                  <div style={{ display: "flex", width: 110, justifyContent: "flex-end", fontSize: 26, fontWeight: 700, ...MONO }}>{`${pct}%`}</div>
                 </div>
               ))}
             </div>
@@ -464,7 +473,7 @@ export function renderGiftShareCard(data: GiftShareData | null): ReactElement {
         <Brand right="Base gift" />
         <div style={{ display: "flex", flex: 1, alignItems: "center", gap: 24 }}>
           <div style={{ display: "flex", flexDirection: "column", flex: 1 }}>
-            <div style={{ display: "flex", flexDirection: "column", fontSize: 72, fontWeight: 800, lineHeight: 1.04, letterSpacing: -2 }}>
+            <div style={{ display: "flex", flexDirection: "column", ...SERIF, fontSize: 76, lineHeight: 1.04, letterSpacing: -2 }}>
               <div style={{ display: "flex" }}>A gift is</div>
               <div style={{ display: "flex" }}>
                 waiting&nbsp;<span style={{ color: W.gold }}>for you.</span>
@@ -517,8 +526,8 @@ export function renderGiftShareCard(data: GiftShareData | null): ReactElement {
           <div
             style={{
               display: "flex",
-              fontSize: headline.length > 14 ? 58 : 78,
-              fontWeight: 800,
+              fontSize: headline.length > 14 ? 60 : 80,
+              ...SERIF,
               letterSpacing: -2,
               lineHeight: 1.05,
               marginTop: 6,
@@ -538,9 +547,9 @@ export function renderGiftShareCard(data: GiftShareData | null): ReactElement {
                     display: "flex",
                     fontSize: 20,
                     fontWeight: 800,
-                    color: "#065F46",
-                    backgroundColor: "#A7F3D0",
-                    borderRadius: 999,
+                    color: W.up,
+                    backgroundColor: "#E3EBE2",
+                    borderRadius: 2,
                     padding: "4px 12px",
                   }}
                 >
@@ -548,7 +557,7 @@ export function renderGiftShareCard(data: GiftShareData | null): ReactElement {
                 </span>
               ) : null}
             </div>
-            <div style={{ display: "flex", fontSize: 21, color: W.muted, marginTop: 8 }}>{data.senderAddress}</div>
+            <div style={{ display: "flex", fontSize: 20, color: W.muted, marginTop: 8, ...MONO }}>{data.senderAddress}</div>
           </div>
 
           <div style={{ display: "flex", gap: 12, marginTop: 22 }}>
@@ -592,8 +601,8 @@ export function renderProfitCard(data: {
     <Frame>
       <Brand right="Built on Base" />
       <div style={{ display: "flex", flexDirection: "column", flex: 1, justifyContent: "center" }}>
-        <div style={{ display: "flex", fontSize: 34, fontWeight: 700, color: W.soft }}>{words.heading}</div>
-        <div style={{ display: "flex", fontSize: 150, fontWeight: 800, letterSpacing: -4, marginTop: 4, color: up ? W.up : W.down }}>{pct}</div>
+        <div style={{ display: "flex", ...SERIF, fontSize: 44, color: W.strong }}>{words.heading}</div>
+        <div style={{ display: "flex", fontSize: 140, fontWeight: 700, letterSpacing: -6, marginTop: 4, color: up ? W.up : W.down, ...MONO }}>{pct}</div>
         <div style={{ display: "flex", fontSize: 26, color: W.muted, marginTop: 6 }}>
           {data.kind === "sale" ? words.detail : `${words.detail}, priced ${time} UTC`}
         </div>

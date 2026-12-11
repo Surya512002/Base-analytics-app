@@ -1,11 +1,11 @@
 /** One fixed sharing image per section: a headline and a line, no live numbers. */
 export const OG_SECTIONS = {
-  home: ["Tokenized stocks on Base", "Explore, trade, borrow and send gifts."],
+  home: ["Tokenized US Equities on Base", "Own US stocks in your own wallet. Borrow USDC against them."],
   markets: ["Stocks and tokens", "Live markets on Base, with a watchlist."],
   trade: ["Charts and orders", "Coins and tokenized stocks on Base."],
   swap: ["Swap on Base", "Exchange tokens and tokenized stocks."],
-  earn: ["Lend, borrow and earn", "Borrow cash against your stocks."],
-  launch: ["Launch a token", "Create one on Base and earn on trades."],
+  earn: ["Borrow & Earn", "Borrow USDC against your stocks, or lend and earn."],
+  launch: ["Launchpad", "Create one on Base and earn on trades."],
   drops: ["Drops", "Gifts with rules and tasks on Base."],
   docs: ["Documents and API", "Guides, contracts and developer tools."],
   help: ["Help", "How to buy, invest and earn, and the risks."],
