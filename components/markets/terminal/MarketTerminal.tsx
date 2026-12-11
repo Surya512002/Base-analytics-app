@@ -166,12 +166,14 @@ export default function MarketTerminal({
   // A menu link can arrive while this page is already open.
   useEffect(() => setFilter(filterForList(list)), [list]);
   const [query, setQuery] = useState("");
-  // A list link (?list=watch) opens the picker on that list.
-  const [open, setOpen] = useState(Boolean(list));
+  // A list link (?list=watch) opens the picker on that list. The Markets tab's plain stock list
+  // (?list=stocks) keeps it shut, so the chart shows first; the search box still opens it.
+  const opensPicker = Boolean(list) && list !== "stocks";
+  const [open, setOpen] = useState(opensPicker);
   const pickerRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
-    if (list) setOpen(true);
-  }, [list]);
+    if (opensPicker) setOpen(true);
+  }, [opensPicker, list]);
   useEffect(() => {
     if (!open) return;
     const close = (e: PointerEvent) => {

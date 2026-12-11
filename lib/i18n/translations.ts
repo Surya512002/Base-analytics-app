@@ -11,7 +11,7 @@ export const TRANSLATIONS: Record<SupportedLocale, TranslationDictionary> = {
       automate: "Automate",
       gifts: "Gifts",
       launch: "Launchpad",
-      account: "Analytics",
+      account: "Profile",
     },
     actions: {
       connectWallet: "Connect Wallet",

@@ -4645,7 +4645,7 @@ body,
   --silver: #A39C8F;
   --select: #EDE8DE;
   --on-select: #161412;
-  --tile-icon: #161412;
+  --tile-icon: #EDE8DE;
   --pulse-gradient: linear-gradient(#211E1A, #211E1A);
   --pulse-dot: #86B094;
   --pulse-radius: 4px;
@@ -4767,7 +4767,7 @@ body,
   --silver: #5C5A54;
   --select: #141413;
   --on-select: #F5F3EE;
-  --tile-icon: #F5F3EE;
+  --tile-icon: #141413;
   --pulse-gradient: linear-gradient(#EBE8E0, #EBE8E0);
   --pulse-dot: #6F9A7C;
   --pulse-radius: 4px;
@@ -4917,7 +4917,7 @@ h3 {
   --silver: #5C5A54;
   --select: #141413;
   --on-select: #F5F3EE;
-  --tile-icon: #F5F3EE;
+  --tile-icon: #141413;
   
   --pulse-dot: #6F9A7C;
   --pulse-radius: 4px;
@@ -5039,7 +5039,7 @@ h3 {
   --silver: #A39C8F;
   --select: #EDE8DE;
   --on-select: #161412;
-  --tile-icon: #161412;
+  --tile-icon: #EDE8DE;
   
   --pulse-dot: #86B094;
   --pulse-radius: 4px;
@@ -5326,7 +5326,7 @@ h3 {
 }
 
 /* Older header boxes hard-code white text for the old dark boxes; on ivory it becomes ink. */
-:root:not(.dark) .pulse-solid :is(.text-white, .pulse-chip, .pulse-chip-muted, .pulse-chip-up) {
+:root:not(.dark) .pulse-solid :is(.text-white, .pulse-chip, .pulse-chip-muted, .pulse-chip-up):not([class*="bg-[var(--brand)]"], [class*="bg-[var(--select)]"], [class*="bg-[var(--ink)]"], [class*="bg-black"], .btn-primary) {
   color: var(--ink);
 }
 :root:not(.dark) .pulse-solid :is(.pulse-chip, [class*="bg-white/"]) {
@@ -5338,10 +5338,50 @@ h3 {
   color: var(--background);
   box-shadow: none;
 }
-/* The credit table sits in the middle column: tighter cells so all five columns fit. */
+/* The credit table sits in the middle column: tight cells and wrapping headers so all five columns fit without scrolling. */
 .ledger-table :is(th, td) {
-  padding-inline: 14px;
+  padding-inline: 10px;
+}
+.ledger-table th {
+  white-space: normal;
 }
 .ledger-table :is(th, td):first-child {
   padding-left: 24px;
+}
+.ledger-table :is(th, td):last-child {
+  padding-right: 24px;
+}
+
+/* Home: most traded stocks under the market ledger, one hairline row each. */
+.ledger-movers {
+  margin-top: 6px;
+  border-top: 1px solid var(--border);
+}
+.ledger-movers a {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 48px;
+  border-bottom: 1px solid var(--border);
+  font-size: 13px;
+  color: var(--ink);
+}
+.ledger-movers a:hover {
+  background: var(--bg-hover);
+}
+.ledger-movers b {
+  font-weight: 500;
+}
+
+/* Header boxes also use faded white text and pale accent icons; on ivory they become muted ink. */
+:root:not(.dark) .pulse-solid :is([class*="text-white/"], [class*="text-amber-2"], [class*="text-emerald-2"]):not([class*="bg-[var(--brand)]"], [class*="bg-[var(--select)]"], [class*="bg-black"]) {
+  color: var(--ink-muted);
+}
+:root:not(.dark) .pulse-solid [class*="ring-white/"] {
+  --tw-ring-color: var(--border);
+}
+/* Red action fills (Sell) in espresso: a deep terracotta, so white text stays readable. */
+:root.dark :is([class~="bg-red-600"], [class~="bg-rose-600"], [class~="bg-red-500"]) {
+  background-color: #A35A4E;
+  color: #ffffff;
 }

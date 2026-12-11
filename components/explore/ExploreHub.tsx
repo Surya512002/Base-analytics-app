@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useEffect, useMemo, useCallback, useRef } from "react";
+import { LIVE_STOCK_COUNT } from "@/lib/stocks/stock-count";
 import dynamic from "next/dynamic";
 import { ArrowLeftRight, CandlestickChart, Flame, List, ListChecks, LineChart, PieChart, Radar, Repeat, Target, TrendingDown, TrendingUp, Wallet, type LucideIcon } from "lucide-react";
 import FoldBox from "@/components/ui/FoldBox";
@@ -132,6 +133,8 @@ export default function ExploreHub({
   const selected = useMemo(
     () =>
       board.items.find((i) => i.address.toLowerCase() === picked) ??
+      // NVIDIA first, so the chart opens on a well-known stock; then the most traded one.
+      board.items.find((i) => i.kind === "stock" && i.symbol === "NVDAc") ??
       mostTradedItems(board.items.filter((i) => i.kind === "stock"), 1)[0] ??
       null,
     [board.items, picked]
@@ -405,7 +408,7 @@ export default function ExploreHub({
               <h1 id="markets-title" className="text-2xl font-black leading-tight sm:text-3xl">Markets</h1>
               <p className="pt-1 text-sm text-[var(--ink-soft)]">
                 {board.items.length > 0
-                  ? `${counts.stocks} stocks and ${counts.tokens} tokens${counts.launched > 0 ? `, plus ${counts.launched} launched here` : ""}. Pick one to see its chart and buy or sell it right here.`
+                  ? `${LIVE_STOCK_COUNT} stocks (${counts.stocks} trading with a live price now) and ${counts.tokens} tokens${counts.launched > 0 ? `, plus ${counts.launched} launched here` : ""}. Pick one to see its chart and buy or sell it.`
                   : "Pick any stock or token on Base to see its chart and buy or sell it right here."}
               </p>
             </div>

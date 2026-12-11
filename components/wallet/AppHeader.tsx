@@ -16,6 +16,7 @@ import {
   ExternalLink,
   Search,
 } from "lucide-react";
+import AppLogo from "@/components/ui/AppLogo";
 import NetworkPill from "@/components/shell/NetworkPill";
 import ThemeToggle from "@/components/ui/ThemeToggle";
 import LanguageSelector from "@/components/ui/LanguageSelector";
@@ -96,16 +97,10 @@ export default function AppHeader({
     <header className="ledger-header sticky top-0 z-50 w-full pt-[env(safe-area-inset-top,0px)]">
       <div className="app-container">
         <div className="flex min-h-[60px] min-w-0 items-center justify-between gap-4">
-          {/* Left: crosshair mark and name */}
+          {/* Left: the app logo and name */}
           <Link href="/" className="group flex min-w-0 items-center gap-2.5 sm:shrink-0" aria-label="Base Analytics, home">
-            <svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" strokeWidth="1.4" aria-hidden className="shrink-0 text-[var(--ink)]">
-              <circle cx="11" cy="11" r="7.5" />
-              <path d="M11 0v6M11 16v6M0 11h6M16 11h6" />
-            </svg>
-            <span className="min-w-0 leading-tight">
-              <span className="ledger-brand block truncate text-[var(--ink)]">BASE ANALYTICS</span>
-              <span className="ledger-kicker hidden sm:block">Institutional · Base network 8453</span>
-            </span>
+            <AppLogo size="sm" />
+            <span className="ledger-brand truncate text-[var(--ink)]">BASE ANALYTICS</span>
           </Link>
 
           {/* Computer menu */}
