@@ -4,7 +4,7 @@
   "description": "Swaps, tokenized stocks, lending and gift vouchers on Base.",
   "icons": [
     {
-      "src": "/icon.png",
+      "src": "/logo-1024.png",
       "sizes": "1024x1024",
       "type": "image/png",
       "purpose": "any maskable"
