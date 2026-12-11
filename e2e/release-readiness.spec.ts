@@ -8,12 +8,12 @@ test.describe("Release Readiness E2E Suite", () => {
     await page.goto(`${BASE}/`);
   });
 
-  test("0. Home: the navy box, the tile grid and a way to the stock list", async ({ page }) => {
+  test("0. Home: the ledger terminal, the tile grid and a way to the stock list", async ({ page }) => {
     await page.goto(`${BASE}/`);
     const start = page.getByRole("navigation", { name: "Start here" });
-    await expect(page.getByRole("link", { name: /buy a stock/i }).first()).toBeVisible({ timeout: 15_000 });
+    await expect(page.getByRole("heading", { name: /tokenized us equities on base/i })).toBeVisible({ timeout: 15_000 });
     await expect(start.getByRole("link")).toHaveCount(15);
-    await expect(page.getByRole("link", { name: /see all stocks/i })).toBeVisible();
+    await expect(page.getByRole("link", { name: /see every stock/i })).toBeVisible();
   });
 
   test("1. Explore section: search, filtering, and token table", async ({ page }) => {
