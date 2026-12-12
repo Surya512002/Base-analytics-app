@@ -1,5 +1,5 @@
 /**
- * Wallet debug mode. Open the site with ?debug=wallet (and ?debug=off to stop): every request the app sends
+ * Wallet debug mode. Open the site with ?debug=wallet (and ?debug=off to stop; it also ends when the tab closes): every request the app sends
  * the wallet, and the wallet's raw answer, is kept in memory and shown in a panel to screenshot. It exists
  * because wallets (the Base app) answer a failed build with one vague line, "make sure you have enough funds".
  * Nothing leaves the device.
@@ -15,9 +15,11 @@ export function isTxDebug(): boolean {
   if (typeof window === "undefined") return false;
   try {
     const q = new URLSearchParams(window.location.search).get("debug");
-    if (q === "wallet") localStorage.setItem(KEY, "1");
-    if (q === "off") localStorage.removeItem(KEY);
-    return localStorage.getItem(KEY) === "1";
+    // Session only, so the panel never sticks on a phone; the old flag kept it on for good.
+    localStorage.removeItem(KEY);
+    if (q === "wallet") sessionStorage.setItem(KEY, "1");
+    if (q === "off") sessionStorage.removeItem(KEY);
+    return sessionStorage.getItem(KEY) === "1";
   } catch {
     return false;
   }

@@ -25,7 +25,7 @@ export default function TxDebugPanel() {
   };
   const off = () => {
     try {
-      localStorage.removeItem("ba-debug-wallet");
+      sessionStorage.removeItem("ba-debug-wallet");
     } catch {
       /* private mode */
     }

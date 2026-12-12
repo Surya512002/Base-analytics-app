@@ -17,7 +17,8 @@ afterEach(() => {
 it("in wallet debug mode a refused trade leaves the app's request and the wallet's raw answer in the log", async () => {
   const store = new Map<string, string>();
   (globalThis as { window?: unknown }).window = { location: { search: "?debug=wallet" } };
-  (globalThis as { localStorage?: unknown }).localStorage = { getItem: (k: string) => store.get(k) ?? null, setItem: (k: string, v: string) => store.set(k, v), removeItem: (k: string) => store.delete(k) };
+  (globalThis as { sessionStorage?: unknown }).sessionStorage = { getItem: (k: string) => store.get(k) ?? null, setItem: (k: string, v: string) => store.set(k, v), removeItem: (k: string) => store.delete(k) };
+  (globalThis as { localStorage?: unknown }).localStorage = { removeItem: () => {} };
   const refusal = Object.assign(new Error("Error generating transaction. Please make sure you have enough funds"), { code: -32603 });
   const provider = {
     request: async ({ method }: { method: string }) => {
