@@ -2,6 +2,7 @@ import { getEip1193Provider } from "@/app/connection";
 import type { ConnectionType } from "@/lib/types/wallet";
 import { PAYMASTER_URL } from "@/lib/constants/env";
 import { assertTrustedApprovals } from "@/lib/security/trusted-spenders";
+import { txDebug, withTxDebug } from "@/lib/utils/tx-debug";
 import { getSendCallsCapabilities, supportsPaymaster } from "@/lib/utils/paymaster";
 import type { ContractCall } from "@/lib/utils/tx";
 import {
@@ -781,9 +782,10 @@ async function sendAppTransactionsUnconfirmed(
   }).map(withStockGasHint);
   assertBuilderAttribution(batch);
 
-  const provider =
+  const provider = withTxDebug(
     options?.provider ??
-    ((await getEip1193Provider(connType)) as unknown as Eip1193);
+    ((await getEip1193Provider(connType)) as unknown as Eip1193)
+  );
 
   const net = netFor(options?.targetChainId);
   await ensureBaseNetwork(provider, net.chainId);
@@ -794,6 +796,7 @@ async function sendAppTransactionsUnconfirmed(
     ? await walletDoesAtomicBatch(provider)
     : prefersWalletSendCalls(connType, inMiniApp);
   const atomicBatch = options?.atomicBatch !== false;
+  txDebug("send", { connType, inMiniApp, preferSendCalls, from, calls: batch.map((c) => ({ to: c.to, value: c.value, gas: c.gas, data: c.data })) });
 
   const { preflight, main } = partitionB20PreflightCalls(batch);
   let workBatch = batch;
