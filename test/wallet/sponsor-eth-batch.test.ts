@@ -43,12 +43,14 @@ it("a trade paid in ETH goes without the sponsor; a USDC trade still asks it", a
   expect(usdcBuy[0]!.paymasterService).toEqual({ url: "https://sponsor.example" });
 });
 
-it("Base Account gets no per-call gas limits on a stock trade; Coinbase Wallet keeps them", async () => {
+it("a stock trade's limit goes only as gasLimitOverride when the wallet offers it, never also as a bare gas field", async () => {
   const NVDA = "b20000000000000000000078ee7ce2fe4908108c";
   const stockBuy = () => [buildContractCall(ROUTER, `0xa026383e${"0".repeat(24)}${NVDA}`), buildContractCall(ROUTER, "0xa9059cbb")];
-  sentCalls.length = 0;
-  await sentCaps(stockBuy(), "baseAccount");
-  expect(JSON.stringify(sentCalls[0])).not.toMatch(/"gas"|gasLimitOverride/);
-  await sentCaps(stockBuy(), "coinbase");
-  expect(JSON.stringify(sentCalls.at(-1))).toContain("gasLimitOverride");
+  for (const conn of ["baseAccount", "coinbase"] as const) {
+    sentCalls.length = 0;
+    await sentCaps(stockBuy(), conn);
+    const swap = (sentCalls[0] as Array<Record<string, unknown>>)[0]!;
+    expect(swap.capabilities).toEqual({ gasLimitOverride: { value: "0x16e360" } });
+    expect(swap.gas).toBeUndefined();
+  }
 });
