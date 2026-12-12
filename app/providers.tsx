@@ -1,6 +1,7 @@
 'use client';
 
 import ScrollPerf from '@/components/ui/ScrollPerf';
+import TxDebugPanel from '@/components/ui/TxDebugPanel';
 import { ReactNode } from 'react';
 import { WagmiProvider } from 'wagmi';
 import { MotionConfig } from 'motion/react';
@@ -19,6 +20,7 @@ export function Providers({ children }: { children: ReactNode }) {
           <WalletAppProvider>
             <I18nProvider>
               <ScrollPerf />
+              <TxDebugPanel />
               {children}
             </I18nProvider>
           </WalletAppProvider>

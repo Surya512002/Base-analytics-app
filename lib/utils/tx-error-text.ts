@@ -1,3 +1,4 @@
+import { txDebug } from "@/lib/utils/tx-debug";
 import { isRpcInfrastructureError } from "@/lib/utils/base-rpc";
 
 const raw = (e: unknown) => {
@@ -24,6 +25,7 @@ const RULES: Array<[RegExp, string]> = [
  * Unknown errors keep the wallet's own first line, so nothing useful is hidden.
  */
 export function txErrorText(e: unknown, fallback: string): string | null {
+  txDebug("failed", e);
   const text = raw(e);
   if (/reject|user denied|\b4001\b/i.test(text) && !/paymaster|sponsor/i.test(text)) return null;
   if (isRpcInfrastructureError(e) || /rpc request failed|fetch failed|\b429\b|rate limit|capacity/i.test(text)) {
