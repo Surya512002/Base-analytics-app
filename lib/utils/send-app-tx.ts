@@ -504,6 +504,9 @@ function isAttributionCompanionBatch(calls: ContractCall[]): boolean {
 
 function batchCanTryPaymaster(calls: ContractCall[]): boolean {
   if (calls.length === 0) return false;
+  // A batch that spends ETH pays its own gas: the sponsor refuses the ETH fee transfer to the treasury
+  // ("called address not in allowlist"), and the Base Account popup turns that into a user rejection.
+  if (calls.some((c) => (c.value ?? BigInt(0)) > BigInt(0))) return false;
   return !calls.every((c) => isB20FactoryAddress(c.to));
 }
 
