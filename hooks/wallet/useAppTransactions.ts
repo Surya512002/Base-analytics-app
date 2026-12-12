@@ -649,7 +649,16 @@ export function useAppTransactions({
         );
         const { net: netAmount, fee } = splitGrossAmount(grossAmount, feeBps);
         const swapFee = fee;
-        const buySwapAmount = isAggregator ? grossAmount : netAmount;
+        // Every route swaps only the net and pays the fee with its own transfers. The 0x quote is
+        // asked for the net (app/api/launchpad/quote) and pays this app nothing itself.
+        const buySwapAmount = netAmount;
+        const feeOpts = {
+          creator: isLaunched ? creator : null,
+          referrer,
+          referrerBoostBps,
+          payer: recipient,
+          inviter,
+        };
         const swapFeeAsset: "eth" | "usdc" | "token" =
           args.direction === "buy"
             ? (payAsset === "usdc" ? "usdc" : payAsset === "eth" ? "eth" : "token")
@@ -680,8 +689,7 @@ export function useAppTransactions({
               functionName: "allowance",
               args: [recipient, spender],
             });
-            // Exactly what the swap pulls: the gross for the aggregator (its fee is inside the
-            // quote), the net for router paths (the fee is a separate transfer).
+            // Exactly what the swap pulls; the fee is a separate transfer.
             if (allowance < buySwapAmount) {
               calls.push(
                 buildContractCall(
@@ -715,20 +723,10 @@ export function useAppTransactions({
             const swapCall = buildContractCall(router, swapData, payIsNative ? buySwapAmount : BigInt(0));
             // Paid in ETH with the user named as recipient, so it may share one Multicall3 tx with the ETH fees.
             calls.push(payIsNative ? { ...swapCall, anyCaller: true } : swapCall);
-            if (!isAggregator && swapFee > BigInt(0)) {
-              pushFeeSplitCalls(calls, swapFee, {
-                native: payIsNative,
-                token: payIsNative ? token : payTokenAddr,
-                creator: isLaunched ? creator : null,
-                referrer,
-                referrerBoostBps,
-                payer: recipient,
-                inviter,
-              });
-            }
           }
+          pushFeeSplitCalls(calls, swapFee, { ...feeOpts, native: payIsNative, token: payIsNative ? token : payTokenAddr });
         } else {
-          const sellAmount = isAggregator ? grossAmount : netAmount;
+          const sellAmount = netAmount;
           const spender = (
             isAggregator ? quote.allowanceSpender ?? quote.tx?.to : router
           ) as `0x${string}` | undefined;
@@ -831,18 +829,8 @@ export function useAppTransactions({
                           fee: uniFee,
                         });
             calls.push(buildContractCall(router, swapData));
-            if (!isAggregator && swapFee > BigInt(0)) {
-              pushFeeSplitCalls(calls, swapFee, {
-                native: false,
-                token,
-                creator: isLaunched ? creator : null,
-                referrer,
-                referrerBoostBps,
-                payer: recipient,
-                inviter,
-              });
-            }
           }
+          pushFeeSplitCalls(calls, swapFee, { ...feeOpts, native: false, token });
         }
 
         // Most swaps are not sponsored, so the wallet pays the network fee in ETH. With none left (it all
@@ -868,8 +856,7 @@ export function useAppTransactions({
         // Browser wallets sign each call separately: approve, swap and every fee transfer
         // would be its own prompt, and a failed swap would leave the approval behind. Run the
         // same calls as one atomic Beefy Zap Router order instead (≤ 2 prompts, 1 for ETH).
-        // Smart wallets already sign the whole batch at once, and the aggregator path is
-        // already approve + swap with its fee inside the quote.
+        // Smart wallets already sign the whole batch at once, and the 0x route is sent exactly as quoted.
         let toSend = calls;
         if (!isAggregator && calls.length > 1 && !(await walletBatchesCalls(activeConn))) {
           const wrapped = await wrapSwapBatchForBrowserWallet(
