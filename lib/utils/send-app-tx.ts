@@ -780,9 +780,11 @@ async function sendAppTransactionsUnconfirmed(
   }
   assertTrustedApprovals(calls);
 
+  // Base Account's bundler estimates stock calls itself, and its popup refuses a batch carrying our
+  // per-call gas limits ("make sure you have enough funds"); other wallets need them for the 0xef precompile.
   const batch = finalizeAppTransactionBatch(calls, {
     skipCompanion: options?.skipBuilderCompanion,
-  }).map(withStockGasHint);
+  }).map((c) => (connType === "baseAccount" ? { ...c, gas: undefined } : withStockGasHint(c)));
   assertBuilderAttribution(batch);
 
   const provider = withTxDebug(
