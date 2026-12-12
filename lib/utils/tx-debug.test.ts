@@ -4,7 +4,8 @@ import { clearTxDebug, describe as show, txDebug, txDebugLines, withTxDebug } fr
 const store = new Map<string, string>();
 const setUrl = (search: string) => {
   (globalThis as { window?: unknown }).window = { location: { search } };
-  (globalThis as { localStorage?: unknown }).localStorage = { getItem: (k: string) => store.get(k) ?? null, setItem: (k: string, v: string) => store.set(k, v), removeItem: (k: string) => store.delete(k) };
+  (globalThis as { sessionStorage?: unknown }).sessionStorage = { getItem: (k: string) => store.get(k) ?? null, setItem: (k: string, v: string) => store.set(k, v), removeItem: (k: string) => store.delete(k) };
+  (globalThis as { localStorage?: unknown }).localStorage = { removeItem: () => {} };
 };
 
 afterEach(() => {
