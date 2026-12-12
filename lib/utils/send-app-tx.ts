@@ -363,11 +363,8 @@ async function sendViaWalletSendCalls(
       value: valueHex,
     };
     if (call.gas && call.gas > BigInt(0)) {
-      // The standard override alone: Base Account's popup refused every batch that also had a bare `gas`
-      // field ("make sure you have enough funds"), and without a limit its estimate leaves a stock call
-      // short of the gas the token checks for ("IG").
+      entry.gas = `0x${call.gas.toString(16)}`;
       if (override) entry.capabilities = { gasLimitOverride: { value: `0x${call.gas.toString(16)}` } };
-      else entry.gas = `0x${call.gas.toString(16)}`;
     }
     return entry;
   });
@@ -783,9 +780,11 @@ async function sendAppTransactionsUnconfirmed(
   }
   assertTrustedApprovals(calls);
 
+  // Base Account's bundler estimates stock calls itself, and its popup refuses a batch carrying our
+  // per-call gas limits ("make sure you have enough funds"); other wallets need them for the 0xef precompile.
   const batch = finalizeAppTransactionBatch(calls, {
     skipCompanion: options?.skipBuilderCompanion,
-  }).map(withStockGasHint);
+  }).map((c) => (connType === "baseAccount" ? { ...c, gas: undefined } : withStockGasHint(c)));
   assertBuilderAttribution(batch);
 
   const provider = withTxDebug(
