@@ -7,7 +7,7 @@ vi.mock("@/lib/utils/base-rpc", () => ({
 }));
 
 import { sendAppTransactions } from "@/lib/utils/send-app-tx";
-import { buildContractCall, buildNativeTransferCall } from "@/lib/utils/tx";
+import { buildContractCall, buildNativeTransferCall, STOCK_GAS_GATE, STOCK_SWAP_GAS } from "@/lib/utils/tx";
 
 const USER = "0x1111111111111111111111111111111111111111" as const;
 const ROUTER = "0x9Ee35Bf1bd69a03c6F0393582030fCe8Bb93D418" as const;
@@ -43,12 +43,16 @@ it("a trade paid in ETH goes without the sponsor; a USDC trade still asks it", a
   expect(usdcBuy[0]!.paymasterService).toEqual({ url: "https://sponsor.example" });
 });
 
-it("Base Account gets no per-call gas limits on a stock trade; Coinbase Wallet keeps them", async () => {
+it("Base Account gets a gas gate instead of per-call gas limits on a stock trade; Coinbase Wallet keeps them", async () => {
   const NVDA = "b20000000000000000000078ee7ce2fe4908108c";
   const stockBuy = () => [buildContractCall(ROUTER, `0xa026383e${"0".repeat(24)}${NVDA}`), buildContractCall(ROUTER, "0xa9059cbb")];
   sentCalls.length = 0;
   await sentCaps(stockBuy(), "baseAccount");
   expect(JSON.stringify(sentCalls[0])).not.toMatch(/"gas"|gasLimitOverride/);
+  // instead a gas gate (check(1.5M)) goes right before the stock swap, and only there
+  const sent = sentCalls[0] as Array<{ to: string; data: string }>;
+  expect(sent.map((c) => c.to.toLowerCase())).toEqual([STOCK_GAS_GATE.toLowerCase(), ROUTER.toLowerCase(), ROUTER.toLowerCase()]);
+  expect(BigInt(`0x${sent[0]!.data.slice(10, 74)}`)).toBe(STOCK_SWAP_GAS);
   await sentCaps(stockBuy(), "coinbase");
   expect(JSON.stringify(sentCalls.at(-1))).toContain("gasLimitOverride");
 });

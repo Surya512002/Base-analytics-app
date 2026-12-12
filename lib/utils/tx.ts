@@ -319,7 +319,26 @@ export function bundleCallsViaMulticall3(calls: ContractCall[]): ContractCall {
  * the limit instead, which leaves the stock calls before it well over what they need. It is Multicall3
  * calling the ecrecover precompile (about $0.01 on Base), runs after the swap, and cannot change it.
  */
-const ECRECOVER_PRECOMPILE = "0x0000000000000000000000000000000000000001" as const;
+/**
+ * Base Account sets the batch gas to the least the batch succeeds with and refuses our per-call limits and
+ * gasLimitOverride, so a stock call there fails "IG" whenever the pool moves in the same block. A gate call
+ * before each stock call reverts unless that much gas is left, so the bundler's own search has to leave the
+ * stock call its full limit. The gate is 14 bytes (revert if gasleft() < arg), deployed with CREATE2 by the
+ * deterministic deployer 0x4e59b448…956C, salt 0, init 0x600e600c600039600e6000f36004355a10600957005b600080fd.
+ */
+export const STOCK_GAS_GATE = "0xa57ea2a91005E292854adda92ceFA6Cdf0B115F7" as const;
+
+export function withStockGasGate(call: ContractCall): ContractCall[] {
+  const bare = { ...call, gas: undefined };
+  if (isB20FactoryAddress(call.to)) return [bare];
+  const need = withStockGasHint(bare).gas;
+  if (!need) return [bare];
+  return [buildContractCall(STOCK_GAS_GATE, encodeFunctionData({ abi: STOCK_GAS_GATE_ABI, functionName: "check", args: [need] })), bare];
+}
+
+const STOCK_GAS_GATE_ABI = parseAbi(["function check(uint256 minGas) view"]);
+
+const ECRECOVER_PRECOMPILE ="0x0000000000000000000000000000000000000001" as const;
 const GAS_PAD_CALLS = 80;
 
 export function withStockGasPad(calls: ContractCall[]): ContractCall[] {
