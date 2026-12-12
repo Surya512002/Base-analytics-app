@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { decodeFunctionData, encodeFunctionData, erc20Abi, type Address } from "viem";
-import { buildContractCall, buildNativeTransferCall, hasBuilderSuffix } from "@/lib/utils/tx";
+import { buildContractCall, buildExternalSwapCall, buildNativeTransferCall, hasBuilderSuffix, ZEROX_ALLOWANCE_HOLDER } from "@/lib/utils/tx";
 import { BEEFY_TOKEN_MANAGER, BEEFY_ZAP_ROUTER, ZAP_ROUTER_ABI } from "@/lib/lending/zap/zap-router";
 import { buildSwapZapOrder, orderGas, wrapSwapBatchForBrowserWallet } from "./zap-batch";
 import { STOCK_SWAP_GAS } from "@/lib/utils/tx";
@@ -46,6 +46,15 @@ describe("buildSwapZapOrder", () => {
   it("supports native ETH swaps with a native fee", () => {
     const built = buildSwapZapOrder(USER, [buildContractCall(ROUTER, SWAP_DATA, BigInt(990)), buildNativeTransferCall(TREASURY, BigInt(10))]);
     expect(built!.inputs).toEqual([{ token: "0x0000000000000000000000000000000000000000", amount: BigInt(1000) }]);
+  });
+
+  it("folds a 0x trade and its fee into one order (real run: test/fork/zerox-zap-fork.test.ts)", () => {
+    const zx = buildExternalSwapCall(ZEROX_ALLOWANCE_HOLDER, SWAP_DATA);
+    const built = buildSwapZapOrder(USER, [approve(USDC, ZEROX_ALLOWANCE_HOLDER, BigInt(999)), zx, transfer(USDC, TREASURY, BigInt(1))]);
+    expect(built!.inputs).toEqual([{ token: USDC, amount: BigInt(1000) }]);
+    expect(built!.route[0]).toMatchObject({ target: ZEROX_ALLOWANCE_HOLDER, tokens: [{ token: USDC, index: -1 }] });
+    // Any other 0x target is sent exactly as quoted, so it stays out of the order.
+    expect(buildSwapZapOrder(USER, [approve(USDC, ROUTER, BigInt(999)), buildExternalSwapCall(ROUTER, SWAP_DATA), transfer(USDC, TREASURY, BigInt(1))])).toBeNull();
   });
 
   it("refuses batches it doesn't understand", () => {

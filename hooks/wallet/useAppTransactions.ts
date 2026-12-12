@@ -640,6 +640,9 @@ export function useAppTransactions({
         // Whoever invited this trader (first ?ref= link they opened) earns part of the fee on stock trades.
         const inviter = !quote.isLaunchedToken && getTokenizedStockByAddress(token) ? await resolveInviter(recipient) : null;
         const calls = [];
+        // A browser wallet's calls are folded into one router order below, which needs every approval
+        // listed, so an allowance the wallet already gave is ignored there (as for baskets).
+        const batches = await walletBatchesCalls(activeConn);
         const payIsNative = payAsset === "eth";
         const isLaunched = Boolean(quote.isLaunchedToken);
         const feeBps = getPlatformFeeBps(isLaunched);
@@ -690,7 +693,7 @@ export function useAppTransactions({
               args: [recipient, spender],
             });
             // Exactly what the swap pulls; the fee is a separate transfer.
-            if (allowance < buySwapAmount) {
+            if (!batches || allowance < buySwapAmount) {
               calls.push(
                 buildContractCall(
                   payTokenAddr,
@@ -738,7 +741,7 @@ export function useAppTransactions({
               functionName: "allowance",
               args: [recipient, spender],
             });
-            if (allowance < sellAmount) {
+            if (!batches || allowance < sellAmount) {
               calls.push(
                 buildContractCall(
                   token,
@@ -855,10 +858,11 @@ export function useAppTransactions({
 
         // Browser wallets sign each call separately: approve, swap and every fee transfer
         // would be its own prompt, and a failed swap would leave the approval behind. Run the
-        // same calls as one atomic Beefy Zap Router order instead (≤ 2 prompts, 1 for ETH).
-        // Smart wallets already sign the whole batch at once, and the 0x route is sent exactly as quoted.
+        // same calls as one atomic Beefy Zap Router order instead (≤ 2 prompts, 1 for ETH). The 0x
+        // route too: the order runs its swap and the fee together (test/fork/zerox-zap-fork.test.ts).
+        // Smart wallets already sign the whole batch at once.
         let toSend = calls;
-        if (!isAggregator && calls.length > 1 && !(await walletBatchesCalls(activeConn))) {
+        if (!batches && calls.length > 1) {
           const wrapped = await wrapSwapBatchForBrowserWallet(
             createBasePublicClient() as never,
             recipient,
