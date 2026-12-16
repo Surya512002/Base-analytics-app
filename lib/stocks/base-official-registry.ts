@@ -525,4 +525,15 @@ export const BASE_OFFICIAL_REGISTRY: ReadonlyArray<readonly [string, string, `0x
   ["SGOVc", "iShares 0-3 Month Treasury Bond ETF", "0xb2000000000000000000007f82332A8339284597"],
   ["SLVc", "iShares Silver Trust", "0xb2000000000000000000007A1715f7C6CBa6A3d9"],
   ["SOXXc", "iShares Semiconductor ETF", "0xb200000000000000000000eFd976D1442314Ec82"],
+  // Added 2026-12-16 by `npm run stocks:sync` from Coinbase's list.
+  ["BKNGc", "Booking Holdings Inc.", "0xb20000000000000000000099848066f3661091Fc"],
+  ["CNXCc", "Concentrix Corporation", "0xb20000000000000000000024C32f1808451E66c9"],
+  ["CTSHc", "Cognizant Technology Solutions Corporation", "0xb200000000000000000000F32003b8f361c06C64"],
+  ["DVAc", "DaVita Inc.", "0xB200000000000000000000b2A888E1d61B711Fe0"],
+  ["ETHBc", "iShares Staked Ethereum Trust ETF", "0xb200000000000000000000085153f8368608a8B3"],
+  ["EXPEc", "Expedia Group, Inc.", "0xB2000000000000000000003224Aca1da7E1cdeCF"],
+  ["IBTAc", "Ibotta, Inc.", "0xB2000000000000000000000C5700F72f222e23c2"],
+  ["LRNc", "Stride, Inc.", "0xb20000000000000000000026185b1c66138F8fF0"],
+  ["TLTc", "iShares 20+ Year Treasury Bond ETF", "0xB20000000000000000000062f9450166B8366F3c"],
+  ["UPWKc", "Upwork Inc.", "0xB200000000000000000000529D9fd98eE11480a5"],
 ];
