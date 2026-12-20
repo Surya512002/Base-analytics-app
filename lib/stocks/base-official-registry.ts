@@ -548,4 +548,15 @@ export const BASE_OFFICIAL_REGISTRY: ReadonlyArray<readonly [string, string, `0x
   ["NETc", "Cloudflare, Inc.", "0xb200000000000000000000310c4cE428aF371286"],
   ["NTRAc", "Natera, Inc.", "0xb200000000000000000000Fbf345C17219ABf4a9"],
   ["TXGc", "10x Genomics, Inc.", "0xb200000000000000000000238865cf9d3940AC07"],
+  // Added 2026-12-20 by `npm run stocks:sync` from Coinbase's list.
+  ["AAc", "Alcoa Corporation", "0xb2000000000000000000006E49FF8cD63cE4A987"],
+  ["AKAMc", "Akamai Technologies, Inc.", "0xB20000000000000000000000F0903148c534ed56"],
+  ["DBXc", "Dropbox, Inc.", "0xb2000000000000000000002129176e7cBD126bF1"],
+  ["FICOc", "Fair Isaac Corporation", "0xB200000000000000000000b1ffe5d6AbEDfF3562"],
+  ["KVYOc", "Klaviyo, Inc.", "0xB2000000000000000000007557d0fA8971419237"],
+  ["RNGc", "RingCentral, Inc.", "0xb2000000000000000000002e7208E01aE5733f2C"],
+  ["SNPSc", "Synopsys, Inc.", "0xb200000000000000000000031caB777329555FC7"],
+  ["TTANc", "ServiceTitan, Inc.", "0xb200000000000000000000Db58A53a8A20e8BC7a"],
+  ["VYXc", "NCR Voyix Corporation", "0xb200000000000000000000e9Ef1161CFb33FB308"],
+  ["ZETAc", "Zeta Global Holdings Corp", "0xb2000000000000000000009eB8930c8A25742891"],
 ];
